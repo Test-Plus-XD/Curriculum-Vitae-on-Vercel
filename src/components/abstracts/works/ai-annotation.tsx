@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -77,9 +78,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <rect className="knob" x="255" y="264" width="10" height="24" fill={PRESS.ink} />
       <g className="tag">
         <rect x="118" y="82" width="100" height="28" fill={PRESS.red} />
-        <text x="168" y="102" textAnchor="middle" fontSize="18" fill={PRESS.paper} className="poster-type">
+        <Label x="168" y="102" textAnchor="middle" fontSize="18" fill={PRESS.paper} className="poster-type">
           {pick(TAG, locale)}
-        </text>
+        </Label>
       </g>
       <polygon className="cursor" points="260,276 260,304 267,298 273,311 279,308 273,295 282,295" fill={PRESS.paper} stroke={PRESS.ink} strokeWidth="2.5" strokeLinejoin="round" />
       <circle className="halo" cx="500" cy="78" r="40" fill="none" stroke={PRESS.red} strokeWidth="3" />
@@ -103,15 +104,15 @@ export default function Abstract({ locale }: { locale: string }) {
         <circle cx="425" cy="235" r="30" fill={PRESS.ink} />
         <polyline className="check" points="412,236 421,246 440,224" fill="none" stroke={PRESS.paper} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
-      <text className="lbl-test poster-display" x="548" y="84" fontSize="17" fill={PRESS.ink}>
+      <Label className="lbl-test poster-display" x="548" y="84" fontSize="17" fill={PRESS.ink}>
         {pick(TEST, locale)}
-      </text>
-      <text className="lbl-code poster-display" x="575" y="284" textAnchor="middle" fontSize="17" fill={PRESS.ink}>
+      </Label>
+      <Label className="lbl-code poster-display" x="575" y="284" textAnchor="middle" fontSize="17" fill={PRESS.ink}>
         {pick(CODE, locale)}
-      </text>
-      <text className="lbl-pass poster-display" x="425" y="284" textAnchor="middle" fontSize="17" fill={PRESS.ink}>
+      </Label>
+      <Label className="lbl-pass poster-display" x="425" y="284" textAnchor="middle" fontSize="17" fill={PRESS.ink}>
         {pick(PASS, locale)}
-      </text>
+      </Label>
     </AbstractStage>
   );
 }

@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -117,12 +118,12 @@ export default function Abstract({ locale }: { locale: string }) {
       <rect width={640} height={360} fill={PRESS.newsprint} />
       <polygon points="28,340 288,250 288,340" fill={PRESS.red} />
       <rect x={308} y={40} width={4} height={270} fill={PRESS.ink} />
-      <text className="cg-plus poster-display" x={28} y={52} fontSize={40} fill={PRESS.red}>
+      <Label className="cg-plus poster-display" x={28} y={52} fontSize={40} fill={PRESS.red}>
         +10
-      </text>
-      <text className="poster-type" x={170} y={34} fontSize={16} fill={PRESS.ink}>
+      </Label>
+      <Label className="poster-type" x={170} y={34} fontSize={16} fill={PRESS.ink}>
         {pick(bi('1 s', '1 秒'), locale)}
-      </text>
+      </Label>
       <rect className="cg-bar" x={170} y={40} width={118} height={8} fill={PRESS.red} />
       <line x1={170} y1={54} x2={288} y2={54} stroke={PRESS.ink} strokeWidth={2} />
       {SHAPES.map((kind, index) => {
@@ -138,9 +139,9 @@ export default function Abstract({ locale }: { locale: string }) {
           </g>
         );
       })}
-      <text className="poster-display" x={330} y={60} fontSize={26} fill={PRESS.ink}>
+      <Label className="poster-display" x={330} y={60} fontSize={26} fill={PRESS.ink}>
         {pick(bi('5 levels', '五個關卡'), locale)}
-      </text>
+      </Label>
       <rect x={330} y={68} width={120} height={6} fill={PRESS.red} />
       {LEVELS.map(([columns, rows], level) => {
         const [startX, startY] = LEVEL_AT[level];
@@ -154,14 +155,14 @@ export default function Abstract({ locale }: { locale: string }) {
           <g key={level} className="cg-level">
             {cells}
             {level === 0 && (
-              <text className="poster-display" x={startX} y={176} fontSize={20} fill={PRESS.ink}>
+              <Label className="poster-display" x={startX} y={176} fontSize={20} fill={PRESS.ink}>
                 8
-              </text>
+              </Label>
             )}
             {level === 4 && (
-              <text className="poster-display" x={startX} y={294} fontSize={24} fill={PRESS.red}>
+              <Label className="poster-display" x={startX} y={294} fontSize={24} fill={PRESS.red}>
                 28
-              </text>
+              </Label>
             )}
           </g>
         );

@@ -1,4 +1,7 @@
+'use client';
+
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../abstracts/Label';
 import { HalftoneField, PRESS, PosterSheet } from './press';
 
 /// Draws the six Cantonese tones as the poster's only subject. Each tone is one thick stroke on the five-level
@@ -40,18 +43,18 @@ export default function VtuberxPoster({ locale }: { locale: string }) {
       </g>
       <g className="poster-display" fontSize={17} fill={PRESS.ink} textAnchor="middle">
         {TONES.map((_, index) => (
-          <text key={index} x={FIRST_X + STROKE_LENGTH / 2 + index * PITCH_X} y={306}>
+          <Label key={index} x={FIRST_X + STROKE_LENGTH / 2 + index * PITCH_X} y={306}>
             {index + 1}
-          </text>
+          </Label>
         ))}
       </g>
       <path d="M384 136L376 14L468 78Z" fill={PRESS.ink} />
       <path d="M598 136L606 14L514 78Z" fill={PRESS.ink} />
       <circle cx={491} cy={176} r={98} fill={PRESS.paper} stroke={PRESS.ink} strokeWidth={42} />
       <path d="M356 330L604 0H640V20L392 350Z" fill={PRESS.red} />
-      <text x={22} y={42} className="poster-type" fontSize={21} fill={PRESS.ink}>
+      <Label x={22} y={42} className="poster-type" fontSize={21} fill={PRESS.ink}>
         {pick(CAPTION, locale)}
-      </text>
+      </Label>
     </PosterSheet>
   );
 }

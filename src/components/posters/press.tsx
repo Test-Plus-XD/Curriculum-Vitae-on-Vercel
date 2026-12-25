@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 /// a glimpse of a repository with no recorded video. Colours are literal rather than theme tokens because the
 /// print stays paper in both themes. No poster may use `id`, `<defs>`, patterns or gradients: the gazette's page
 /// turn copies pages with their ids dropped, so any `url(#…)` reference would lose its target mid-turn.
+/// The words printed on a poster are `Label`s, which only the browser draws. Every poster is a client component for the same
+/// reason: as a server component it would send those words inside the page as data.
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
@@ -16,13 +18,17 @@ export const PRESS = {
   ink: '#17120f',
 } as const;
 
-// The sheet every poster prints on: a 16:9 SVG exposed to assistive tech as one image described by `label`.
+// The sheet every poster prints on: a 16:9 SVG. `label` says in full sentences what the poster shows. It is real text kept off
+// the screen, and the drawing itself is hidden from assistive technology, for the reasons given in the abstracts' stage.
 export function PosterSheet({ label, ground = PRESS.paper, children }: { label: string; ground?: string; children: ReactNode }) {
   return (
-    <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="repo-poster" role="img" aria-label={label} preserveAspectRatio="xMidYMid slice">
-      <rect width={WIDTH} height={HEIGHT} fill={ground} />
-      {children}
-    </svg>
+    <>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="repo-poster" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+        <rect width={WIDTH} height={HEIGHT} fill={ground} />
+        {children}
+      </svg>
+      <p className="sr-only">{label}</p>
+    </>
   );
 }
 

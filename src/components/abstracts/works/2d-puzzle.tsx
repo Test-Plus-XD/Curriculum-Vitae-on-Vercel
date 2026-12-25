@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -108,22 +109,22 @@ export default function Abstract({ locale }: { locale: string }) {
         ))}
         <g className="clock">
           <circle cx="440" cy="56" r="28" fill={PRESS.ink} />
-          <text x="440" y="64" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">60</text>
+          <Label x="440" y="64" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">60</Label>
         </g>
         <g className="tag">
           <rect x="486" y="34" width="80" height="38" fill={PRESS.red} />
-          <text x="526" y="61" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">{pick(BONUS, locale)}</text>
+          <Label x="526" y="61" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">{pick(BONUS, locale)}</Label>
         </g>
         {TIERS.map((tier) => (
           <g key={tier.digit}>
             <rect className="bar" x={tier.x} y={BASE - tier.height} width="60" height={tier.height} fill={tier.fill} />
-            <text className="digit poster-type" x={tier.x + 30} y="326" textAnchor="middle" fontSize="20" fill={PRESS.ink}>
+            <Label className="digit poster-type" x={tier.x + 30} y="326" textAnchor="middle" fontSize="20" fill={PRESS.ink}>
               {tier.digit}
-            </text>
+            </Label>
             {tier.mult && (
-              <text className="mult poster-display" x={tier.x + 30} y={BASE - tier.height - 10} textAnchor="middle" fontSize="26" fill={PRESS.ink}>
+              <Label className="mult poster-display" x={tier.x + 30} y={BASE - tier.height - 10} textAnchor="middle" fontSize="26" fill={PRESS.ink}>
                 {tier.mult}
-              </text>
+              </Label>
             )}
           </g>
         ))}

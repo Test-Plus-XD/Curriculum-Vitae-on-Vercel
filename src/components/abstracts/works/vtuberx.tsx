@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -95,9 +96,9 @@ export default function Abstract({ locale }: { locale: string }) {
       </g>
       <g fontSize="25" fontWeight="700" textAnchor="middle" fill={PRESS.ink} lang="zh-HK">
         {TONES.map((tone, index) => (
-          <text key={tone.character} className="character" x={FIRST_X + STROKE_LENGTH / 2 + index * PITCH_X} y="236">
+          <Label key={tone.character} className="character" x={FIRST_X + STROKE_LENGTH / 2 + index * PITCH_X} y="236">
             {tone.character}
-          </text>
+          </Label>
         ))}
       </g>
       <rect className="reader" x="30" y="50" width="4" height="196" fill={PRESS.red} opacity="0" />
@@ -112,16 +113,16 @@ export default function Abstract({ locale }: { locale: string }) {
       </g>
       {OUTPUTS.map((output, index) => (
         <g key={output.en} className="output" transform={`translate(${34 + index * 150} 296)`}>
-          <text className="poster-display" fontSize="13" fill={PRESS.ink}>
+          <Label className="poster-display" fontSize="13" fill={PRESS.ink}>
             {pick(output, locale)}
-          </text>
+          </Label>
           <rect y="11" width={BAR_LENGTH} height="16" fill={PRESS.paper} stroke={PRESS.ink} strokeWidth="2" />
           <rect className="fill" y="11" width={BAR_LENGTH * 0.8} height="16" fill={PRESS.red} />
         </g>
       ))}
-      <text className="poster-display" x="606" y="324" fontSize="36" textAnchor="end" fill={PRESS.ink}>
+      <Label className="poster-display" x="606" y="324" fontSize="36" textAnchor="end" fill={PRESS.ink}>
         0.8
-      </text>
+      </Label>
     </AbstractStage>
   );
 }

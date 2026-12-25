@@ -6,11 +6,13 @@ import { Pause, Play } from '../icons';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
 import { playOnReveal } from '@/lib/reveal';
 import { Tape } from '../collage/Paper';
+import { useDrawn } from './Label';
 
 /// The stage every animated abstract plays on. A work supplies its drawing and a `build` function; the stage owns
 /// everything shared, so no work has to get it right alone: the page-reveal wait, playing only while on screen,
 /// the pause control and the GSAP context. The markup a work renders must be its finished, readable frame, because
-/// that is what no-JavaScript and reduced-motion visitors get: under reduced motion `build` never runs at all.
+/// that is what reduced-motion visitors get: for them `build` never runs at all. The words in that frame are `Label`s,
+/// which only the browser draws, so the page's HTML holds the bare drawing and one sentence that says what it shows.
 /// The stage also closes each loop on itself: see `closeLoop`.
 
 export const VIEW_WIDTH = 640;
@@ -21,6 +23,7 @@ const DISSOLVE = 0.4;
 // Selects inside this work's SVG only, so two works can never touch each other's elements.
 export type AbstractSelector = (selector: string) => Element[];
 
+// What a work hands to the stage. `label` is one full sentence that stands for the drawing wherever the drawing is not seen.
 interface StageProps {
   label: string;
   caption: string;
@@ -43,9 +46,14 @@ function closeLoop(loop: gsap.core.Timeline, svg: SVGSVGElement) {
 
 // A taped print holding one looping SVG. The loop runs only while the figure is on screen, and a visitor's pause
 // (required for any motion over five seconds) outlives scrolling away and back. `build` runs inside the handler's
-// context, so its tweens are reverted with everything else when the page changes.
+// context, so its tweens are reverted with everything else when the page changes. It has to find the labels it moves, so it
+// waits for them to be drawn.
+// The describing sentence is a paragraph of its own, kept off the screen because the drawing says the same there, and the
+// drawing is hidden from assistive technology. A screen reader therefore meets the sentence once, as ordinary text, and so does
+// a program that turns the page into plain text: those drop attributes, and many drop a whole drawing with any <desc> inside.
 export default function AbstractStage({ label, caption, build, children }: StageProps) {
   const t = useTranslations('project');
+  const drawn = useDrawn();
   const root = useRef<HTMLElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const userPaused = useRef(false);
@@ -65,7 +73,7 @@ export default function AbstractStage({ label, caption, build, children }: Stage
     () => {
       const figure = root.current;
       const svg = figure?.querySelector('svg');
-      if (!figure || !svg) return;
+      if (!drawn || !figure || !svg) return;
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, (_context, contextSafe) => {
         const loop = build(gsap.utils.selector(svg) as AbstractSelector);
@@ -92,7 +100,7 @@ export default function AbstractStage({ label, caption, build, children }: Stage
         };
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [drawn] },
   );
 
   // Flip the visitor's choice and apply it to the running loop.
@@ -106,7 +114,7 @@ export default function AbstractStage({ label, caption, build, children }: Stage
     <figure ref={root} className="abstract-figure no-print">
       <Tape className="tape-top" />
       <div className="abstract-plate">
-        <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} className="abstract-svg" role="img" aria-label={label}>
+        <svg viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} className="abstract-svg" aria-hidden="true">
           {children}
           <rect className="abstract-veil" width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="none" opacity="0" />
         </svg>
@@ -116,6 +124,7 @@ export default function AbstractStage({ label, caption, build, children }: Stage
           </button>
         )}
       </div>
+      <p className="sr-only">{label}</p>
       <figcaption>{caption}</figcaption>
     </figure>
   );

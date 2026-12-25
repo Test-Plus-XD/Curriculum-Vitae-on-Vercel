@@ -1,4 +1,7 @@
+'use client';
+
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../abstracts/Label';
 import { HalftoneField, PosterSheet, PRESS } from './press';
 
 /// The real map of the Zuul game, taken from `createRooms()` in `Zuul.java`: every room below sits on the grid its
@@ -141,19 +144,19 @@ export default function ZuulGamePoster({ locale }: { locale: string }) {
       ))}
       <polyline points={pointsOf(ROUTE)} fill="none" stroke={PRESS.red} strokeWidth="8" strokeLinejoin="miter" />
       <circle cx={grove.x} cy={grove.y} r="9" fill={PRESS.paper} stroke={PRESS.red} strokeWidth="5" />
-      <text transform={`translate(404 192) rotate(${angle})`} className="poster-type" fontSize="24" fill={PRESS.paper}>
+      <Label transform={`translate(404 192) rotate(${angle})`} className="poster-type" fontSize="24" fill={PRESS.paper}>
         &gt; go east
-      </text>
-      <text x="622" y="340" className="poster-display" fontSize="54" textAnchor="end" fill={PRESS.paper}>
+      </Label>
+      <Label x="622" y="340" className="poster-display" fontSize="54" textAnchor="end" fill={PRESS.paper}>
         ZUUL
-      </text>
-      <text x="26" y="40" className="poster-type" fontSize="20" fill={PRESS.ink}>
+      </Label>
+      <Label x="26" y="40" className="poster-type" fontSize="20" fill={PRESS.ink}>
         setExit × 18
-      </text>
+      </Label>
       <polygon points="52,110 72.2,135.2 65.5,137.3 70.8,154.6 61.2,157.5 55.9,140.2 49.2,142.2" fill={PRESS.ink} />
-      <text x="26" y="118" className="poster-display" fontSize="18" fill={PRESS.ink}>
+      <Label x="26" y="118" className="poster-display" fontSize="18" fill={PRESS.ink}>
         N
-      </text>
+      </Label>
     </PosterSheet>
   );
 }

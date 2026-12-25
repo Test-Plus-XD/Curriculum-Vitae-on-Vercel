@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -81,7 +82,7 @@ export default function Abstract({ locale }: { locale: string }) {
   return (
     <AbstractStage label={pick(LABEL, locale)} caption={pick(CAPTION, locale)} build={build}>
       <rect width="640" height="360" fill={PRESS.paper} />
-      <text className="board-label poster-display" x="46" y="46" fontSize="22" fill={PRESS.ink}>{pick(bi('Board', '棋盤'), locale)}</text>
+      <Label className="board-label poster-display" x="46" y="46" fontSize="22" fill={PRESS.ink}>{pick(bi('Board', '棋盤'), locale)}</Label>
       {TILES.map(([tileQ, tileR]) => {
         const [cx, cy] = centre(tileQ, tileR);
         return <polygon key={`${tileQ},${tileR}`} className="hex" points={hexPoints(cx, cy, 24)} fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="2" strokeLinejoin="miter" />;
@@ -102,12 +103,12 @@ export default function Abstract({ locale }: { locale: string }) {
         <circle cx="150" cy="180" r="11" fill={PRESS.ink} />
         <circle cx="150" cy="180" r="4" fill={PRESS.paper} />
       </g>
-      <text className="board-label poster-type" x="150" y="322" fontSize="16" textAnchor="middle" fill={PRESS.ink}>(q, r)</text>
+      <Label className="board-label poster-type" x="150" y="322" fontSize="16" textAnchor="middle" fill={PRESS.ink}>(q, r)</Label>
 
       <polygon className="wedge" points="264,152 340,180 264,208" fill={PRESS.red} />
       <rect className="wedge-bar" x="264" y="214" width="76" height="8" fill={PRESS.ink} />
 
-      <text className="duel-label poster-display" x="352" y="46" fontSize="22" fill={PRESS.ink}>{pick(bi('Duel', '對決'), locale)}</text>
+      <Label className="duel-label poster-display" x="352" y="46" fontSize="22" fill={PRESS.ink}>{pick(bi('Duel', '對決'), locale)}</Label>
       <rect className="arena" x="352" y="62" width="236" height="240" fill={PRESS.newsprint} />
       <rect className="arena" x="352" y="286" width="236" height="16" fill={PRESS.ink} />
       <line className="axis" x1="470" y1="140" x2="470" y2="282" stroke={PRESS.ink} strokeWidth="2" strokeDasharray="4 6" opacity="0.5" />
@@ -126,14 +127,14 @@ export default function Abstract({ locale }: { locale: string }) {
       <circle className="bullet" cx="450" cy="213" r="5" fill={PRESS.ink} />
 
       <g className="gauge-track">
-        <text className="poster-type" x="356" y="341" fontSize="16" fill={PRESS.ink}>{pick(bi('Time', '時間'), locale)}</text>
+        <Label className="poster-type" x="356" y="341" fontSize="16" fill={PRESS.ink}>{pick(bi('Time', '時間'), locale)}</Label>
         <line x1="420" y1="336" x2="570" y2="336" stroke={PRESS.ink} strokeWidth="3" />
         <rect x="418" y="329" width="4" height="14" fill={PRESS.ink} />
         <rect x="568" y="329" width="4" height="14" fill={PRESS.ink} />
       </g>
       <g className="gauge-marker">
         <rect x="461" y="327" width="8" height="18" fill={PRESS.red} />
-        <text className="poster-type" x="465" y="322" fontSize="15" textAnchor="middle" fill={PRESS.ink}>0.3</text>
+        <Label className="poster-type" x="465" y="322" fontSize="15" textAnchor="middle" fill={PRESS.ink}>0.3</Label>
       </g>
     </AbstractStage>
   );

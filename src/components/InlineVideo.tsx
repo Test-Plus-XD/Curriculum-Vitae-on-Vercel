@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
 import { Play, X } from './icons';
@@ -9,21 +9,23 @@ import { formatDate, pick } from '@/lib/i18n-text';
 import { embedUrl, parseYouTube, thumbnailUrl } from '@/lib/youtube';
 import type { Video } from '@/lib/projects';
 
-/**
- * YouTube thumbnail that opens a player. The player frame grows out of the thumbnail (FLIP: measured from
- * the thumbnail's rectangle to its final one), the iframe loads only once the frame has landed, and closing
- * shrinks it back. Escape, the backdrop and the close button all close it; focus returns to the thumbnail.
- * `press` is the bare thumbnail (picture and play mark only) for a newspaper photograph.
- */
+// A YouTube thumbnail that opens a player. The player frame grows out of the thumbnail (FLIP: measured from the thumbnail's
+// rectangle to its final one), the iframe loads only once the frame has landed, and closing shrinks it back. Escape, the
+// backdrop and the close button all close it; focus returns to the thumbnail.
+// The thumbnail is a link to the video on YouTube, so its address can be read, copied and opened in a tab of its own, and it
+// works without JavaScript. Only a plain click opens the player instead. The link has a full name of its own, which screen
+// readers speak in place of what is inside it; the picture's alt text is for programs that keep the words of a page and drop
+// such names.
+// `press` is the bare thumbnail (picture and play mark only) for a newspaper photograph.
 export default function InlineVideo({ video, variant = 'card' }: { video: Video; variant?: 'card' | 'press' }) {
   const locale = useLocale();
   const t = useTranslations('controls');
   const tp = useTranslations('project');
-  const yt = parseYouTube(video.url);
+  const youtube = parseYouTube(video.url);
   const title = pick(video.title, locale);
   const [open, setOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const thumbRef = useRef<HTMLButtonElement>(null);
+  const thumbRef = useRef<HTMLAnchorElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const closingRef = useRef(false);
@@ -107,19 +109,19 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-      if (e.key === 'Tab' && modalRef.current) {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
+      if (event.key === 'Tab' && modalRef.current) {
         // Keep focus inside the dialog.
         const focusables = modalRef.current.querySelectorAll<HTMLElement>('button, iframe');
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
           last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
           first.focus();
         }
       }
@@ -130,19 +132,26 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
 
   useEffect(() => () => document.documentElement.classList.remove('is-modal-open'), []);
 
-  if (!yt) return null;
+  if (!youtube) return null;
+
+  // Plays the video here on a plain click. Any other click, such as one for a new tab, stays an ordinary click on a link.
+  const play = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    setOpen(true);
+  };
 
   return (
     <>
-      <button
+      <a
         ref={thumbRef}
-        type="button"
-        className={variant === 'press' ? 'press-thumb' : `video-thumb ${yt.isShort ? 'is-short' : ''}`}
-        onClick={() => setOpen(true)}
+        href={`https://www.youtube.com/watch?v=${youtube.id}`}
+        className={variant === 'press' ? 'press-thumb' : `video-thumb ${youtube.isShort ? 'is-short' : ''}`}
+        onClick={play}
         aria-label={t('play', { title })}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- YouTube CDN thumbnail */}
-        <img src={thumbnailUrl(yt.id)} alt="" loading="lazy" decoding="async" />
+        <img src={thumbnailUrl(youtube.id)} alt={title} loading="lazy" decoding="async" />
         <span className="video-thumb-play" aria-hidden="true">
           <Play size={20} fill="currentColor" />
         </span>
@@ -153,17 +162,17 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
             </span>
           </span>
         )}
-      </button>
+      </a>
 
       {open &&
         createPortal(
           <div ref={modalRef} className="video-modal" role="dialog" aria-modal="true" aria-label={title}>
             <div data-backdrop className="video-backdrop" onClick={close} />
             <div className="video-stage">
-              <div data-frame className={`video-frame ${yt.isShort ? 'is-short' : ''}`}>
+              <div data-frame className={`video-frame ${youtube.isShort ? 'is-short' : ''}`}>
                 {playing ? (
                   <iframe
-                    src={embedUrl(yt.id)}
+                    src={embedUrl(youtube.id)}
                     title={title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -171,7 +180,7 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- poster while the frame animates
-                  <img src={thumbnailUrl(yt.id)} alt="" />
+                  <img src={thumbnailUrl(youtube.id)} alt="" />
                 )}
               </div>
               <div className="video-chrome">

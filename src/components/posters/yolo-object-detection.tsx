@@ -1,4 +1,7 @@
+'use client';
+
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../abstracts/Label';
 import { HalftoneField, PosterSheet, PRESS } from './press';
 
 /// Poster for the YOLO26 object-detection repository. Every figure printed here comes from the owner's own
@@ -64,26 +67,26 @@ export default function YoloObjectDetectionPoster({ locale }: { locale: string }
       {SHOAL.map(([x, y, scale]) => (
         <Fish key={`${x}-${y}`} x={x} y={y} scale={scale} fill={PRESS.paper} eye={scale > 0.5 ? PRESS.ink : undefined} />
       ))}
-      <text transform={`translate(18 196) rotate(${CURRENT_ANGLE})`} fill={PRESS.ink}>
+      <Label transform={`translate(18 196) rotate(${CURRENT_ANGLE})`} fill={PRESS.ink}>
         <tspan className="poster-display" fontSize="28">
           YOLO26n
         </tspan>
         <tspan className="poster-type" fontSize="18" dx="10">
           mAP50 0.584
         </tspan>
-      </text>
+      </Label>
       <rect x="282" y="50" width="240" height="166" fill={PRESS.paper} stroke={PRESS.red} strokeWidth="10" />
       <rect x="277" y="20" width="150" height="32" fill={PRESS.red} />
-      <text x="287" y="43" className="poster-type" fontSize="21" fill={PRESS.paper}>
+      <Label x="287" y="43" className="poster-type" fontSize="21" fill={PRESS.paper}>
         fish 0.878
-      </text>
+      </Label>
       <Fish x={416} y={129} scale={1.8} fill={PRESS.ink} />
       <Fish x={410} y={124} scale={1.8} fill={PRESS.red} eye={PRESS.paper} />
       <rect x="474" y="260" width="148" height="86" fill="none" stroke={PRESS.ink} strokeWidth="4" strokeDasharray="14 9" />
       <rect x="472" y="232" width="140" height="30" fill={PRESS.ink} />
-      <text x="482" y="254" className="poster-type" fontSize="20" fill={PRESS.paper}>
+      <Label x="482" y="254" className="poster-type" fontSize="20" fill={PRESS.paper}>
         crab 0.000
-      </text>
+      </Label>
       <Crab x={548} y={311} />
     </PosterSheet>
   );

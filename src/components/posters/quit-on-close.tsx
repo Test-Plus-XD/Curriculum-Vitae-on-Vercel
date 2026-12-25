@@ -1,4 +1,7 @@
+'use client';
+
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../abstracts/Label';
 import { HalftoneField, PRESS, PosterSheet } from './press';
 
 /// One button is the whole project, so it is the whole poster: the red close button of a Mac window, blown up until it
@@ -26,9 +29,9 @@ export default function QuitOnClosePoster({ locale }: { locale: string }) {
         <path d="M232 92L116 208" />
       </g>
       <path d="M214 176L396 252L320 271L364 344L328 366L284 292L232 346Z" fill={PRESS.ink} stroke={PRESS.paper} strokeWidth={9} strokeLinejoin="round" />
-      <text x={618} y={42} className="poster-type" fontSize={18} fill={PRESS.ink} textAnchor="end">
+      <Label x={618} y={42} className="poster-type" fontSize={18} fill={PRESS.ink} textAnchor="end">
         {pick(CAPTION, locale)}
-      </text>
+      </Label>
     </PosterSheet>
   );
 }

@@ -11,16 +11,34 @@ const nextConfig = {
     root: projectRoot,
   },
   // Keep old links working: the Swift iOS app is now part of the Pour Rice case study, and the VTuber project that
-  // began as the Kaguya companion is now NØXELIA.
+  // began as the Kaguya companion is now NØXELIA. Their plain-text pages moved with them. The folder that writes those pages is not
+  // an address of its own, so it leads back to the public one.
   async redirects() {
     const moved = { 'pourrice-ios': 'pourrice', 'gaming-ai-companion': 'vtuberx' };
-    return ['en', 'zh-hk'].flatMap((locale) =>
-      Object.entries(moved).map(([from, to]) => ({
-        source: `/${locale}/projects/${from}`,
-        destination: `/${locale}/projects/${to}`,
-        permanent: true,
-      })),
+    const renamed = ['en', 'zh-hk'].flatMap((locale) =>
+      Object.entries(moved).flatMap(([from, to]) =>
+        ['', '.md'].map((ending) => ({
+          source: `/${locale}/projects/${from}${ending}`,
+          destination: `/${locale}/projects/${to}${ending}`,
+          permanent: true,
+        })),
+      ),
     );
+    return [...renamed, { source: '/plain/:path(.*)', destination: '/:path.md', permanent: true }];
+  },
+  // Every page is also written as Markdown, in src/app/plain. It answers at the page's address with .md added, and at the page's own
+  // address when the request asks for Markdown, which browsers never do.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: '/:path(.*).md', destination: '/plain/:path' },
+        {
+          source: '/:locale(en|zh-hk)/:path*',
+          has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }],
+          destination: '/plain/:locale/:path*',
+        },
+      ],
+    };
   },
 };
 

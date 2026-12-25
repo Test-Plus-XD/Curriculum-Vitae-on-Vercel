@@ -46,7 +46,7 @@ export function glance(): Bilingual[] {
     bi(`${contest.award.en}, ${contest.title.en}.`, `${contest.title.zh}：${contest.award.zh}。`),
     bi(
       `${COUNTS.projects} projects to read here, with ${COUNTS.videos} recorded demonstrations. ${COUNTS.caseFiles} have a case file of measured figures and engineering notes, and the ${COUNTS.coauthored} co-authored ones say which part is his.`,
-      `網站收錄 ${COUNTS.projects} 個項目及 ${COUNTS.videos} 段示範影片，其中 ${COUNTS.caseFiles} 個附有實測數據及工程筆記；${COUNTS.coauthored} 個合作項目均註明哪些部分由他負責。`,
+      `網站收錄 ${COUNTS.projects} 個項目及 ${COUNTS.videos} 段示範影片，其中 ${COUNTS.caseFiles} 個附有實測數據及工程札記；${COUNTS.coauthored} 個合作項目均註明哪些部分由他負責。`,
     ),
     bi(
       'Works in TypeScript, Dart, Swift, C#, Python, PHP and Java, across the web, Android and iOS.',

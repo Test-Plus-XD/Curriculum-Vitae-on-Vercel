@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -138,9 +139,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <path className="wall" d="M120 72H432" fill="none" stroke={PRESS.red} strokeWidth="3" />
       <path className="wall" d="M120 114H432" fill="none" stroke={PRESS.red} strokeWidth="3" />
       {LANES.map((lane, index) => (
-        <text key={`label-${index}`} className="lane-label poster-display" x="444" y={lane.y + 22} fontSize="18" fill={lane.color}>
+        <Label key={`label-${index}`} className="lane-label poster-display" x="444" y={lane.y + 22} fontSize="18" fill={lane.color}>
           {pick(laneNames[index], locale)}
-        </text>
+        </Label>
       ))}
       <g className="panel">
         <rect x="24" y="176" width="276" height="152" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="3" />
@@ -158,18 +159,18 @@ export default function Abstract({ locale }: { locale: string }) {
         <path d="M332 182q6-6 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0M332 224q6-6 12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0t12 0" fill="none" stroke={PRESS.ink} strokeWidth="2" />
         <polygon points="389,190 402,203 389,216 376,203" fill={PRESS.ink} />
         <rect className="probe-a" x="373" y="187" width="32" height="32" fill="none" stroke={PRESS.red} strokeWidth="3" />
-        <text className="poster-type" x="389" y="242" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
+        <Label className="poster-type" x="389" y="242" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
           {pick(cellNames[0], locale)}
-        </text>
+        </Label>
       </g>
       <g className="cell-b">
         <rect x="462" y="176" width="130" height="72" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="2" />
         <path d="M476 184l-5 14M490 196l-5 14M504 184l-5 14M552 184l-5 14M566 196l-5 14M580 184l-5 14" fill="none" stroke={PRESS.ink} strokeWidth="2" />
         <polygon points="527,190 540,203 527,216 514,203" fill={PRESS.ink} />
         <rect className="probe-b" x="511" y="187" width="32" height="32" fill="none" stroke={PRESS.red} strokeWidth="3" />
-        <text className="poster-type" x="527" y="242" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
+        <Label className="poster-type" x="527" y="242" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
           {pick(cellNames[1], locale)}
-        </text>
+        </Label>
       </g>
       <g className="cell-c">
         <rect x="324" y="256" width="130" height="72" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="2" />
@@ -177,18 +178,18 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect x="414" y="268" width="30" height="26" fill={PRESS.kraft} />
         <polygon points="389,279 393,283 389,287 385,283" fill={PRESS.ink} />
         <rect className="probe-c" x="377" y="271" width="24" height="24" fill="none" stroke={PRESS.red} strokeWidth="3" />
-        <text className="poster-type" x="389" y="322" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
+        <Label className="poster-type" x="389" y="322" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
           {pick(cellNames[2], locale)}
-        </text>
+        </Label>
       </g>
       <g className="cell-d">
         <rect x="462" y="256" width="130" height="72" fill={PRESS.kraft} stroke={PRESS.ink} strokeWidth="2" />
         <path d="M472 298l14-14M486 298l14-14M472 276l12-12M556 298l14-14M570 298l14-14M556 276l12-12M570 276l12-12" fill="none" stroke={PRESS.ink} strokeWidth="2" opacity="0.45" />
         <polygon points="527,266 544,283 527,300 510,283" fill={PRESS.kraft} stroke={PRESS.ink} strokeWidth="1.5" strokeDasharray="3 3" />
         <rect className="probe-d" x="505" y="261" width="44" height="44" fill="none" stroke={PRESS.red} strokeWidth="3" />
-        <text className="poster-type" x="527" y="322" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
+        <Label className="poster-type" x="527" y="322" textAnchor="middle" fontSize="15" fill={PRESS.ink}>
           {pick(cellNames[3], locale)}
-        </text>
+        </Label>
       </g>
     </AbstractStage>
   );

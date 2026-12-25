@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -90,9 +91,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <polygon points="0,360 640,286 640,360" fill={PRESS.newsprint} />
       {SCREENS.map((x, index) => (
         <g key={x} className="screen">
-          <text className="poster-display" x={x} y="42" fontSize="14" fill={PRESS.ink}>
+          <Label className="poster-display" x={x} y="42" fontSize="14" fill={PRESS.ink}>
             {`${index + 1}  ${pick(TITLES[index], locale)}`}
-          </text>
+          </Label>
           <rect x={x} y="58" width={WIDTH} height="184" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="4" />
           <rect x={x + WIDTH / 2 - 21} y="256" width="42" height="42" fill={index === 2 ? PRESS.red : PRESS.ink} />
           <path d={`M${x + WIDTH / 2 - 10} 277H${x + WIDTH / 2 + 10}M${x + WIDTH / 2} 267V287`} stroke={PRESS.paper} strokeWidth="5" />
@@ -109,9 +110,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <Window x={SCREENS[2]} y={58} width={WIDTH} height={184} className="full" />
       <g className="poster-display" fontSize="19" textAnchor="middle">
         {RESULTS.map((result, index) => (
-          <text key={result.en} className="result" x={SCREENS[index] + WIDTH / 2} y="342" fill={index === 0 ? PRESS.red : PRESS.ink}>
+          <Label key={result.en} className="result" x={SCREENS[index] + WIDTH / 2} y="342" fill={index === 0 ? PRESS.red : PRESS.ink}>
             {pick(result, locale)}
-          </text>
+          </Label>
         ))}
       </g>
       <g opacity="0" className="pointer">

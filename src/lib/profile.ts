@@ -41,6 +41,8 @@ export type ContactKind = 'email' | 'phone' | 'github' | 'linkedin' | 'youtube' 
 export interface ContactLink {
   kind: ContactKind;
   label: string;
+  // The label on the Chinese pages, where it is a description and not an address or a name.
+  labelZh?: string;
   /** Short form printed on paper, where links cannot be clicked. */
   print: string;
   href: string;
@@ -59,11 +61,17 @@ export const CONTACTS: ContactLink[] = [
   {
     kind: 'youtube',
     label: 'Portfolio videos',
+    labelZh: '作品影片',
     print: 'YouTube: portfolio playlist',
     href: 'https://youtube.com/playlist?list=PLkzUf67y42SM-JlZk4eJEDIYPdb7VKbVo',
   },
   { kind: 'discord', label: 'test_plus', print: 'Discord: test_plus', href: 'https://discord.com/users/589711219162873857' },
 ];
+
+// What one way to reach him is called on the pages of one language.
+export function contactLabel({ label, labelZh }: ContactLink, locale: string): string {
+  return locale === 'zh-hk' && labelZh ? labelZh : label;
+}
 
 export const SITE = {
   url: 'https://www.test-plus.work',

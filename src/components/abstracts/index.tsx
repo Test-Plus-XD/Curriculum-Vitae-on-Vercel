@@ -3,10 +3,11 @@
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
 
+// What every work is: a component that only needs to know the language.
 type Work = ComponentType<{ locale: string }>;
 
 // One entry per project id (tested). Each work loads as its own chunk, so a page ships only its own drawing,
-// and it is still rendered on the server, so the finished frame arrives with the HTML.
+// and it is still rendered on the server, so the finished frame arrives with the HTML and only its labels follow.
 const WORKS: Record<string, Work> = {
   pourrice: dynamic(() => import('./works/pourrice')),
   'steam-platform': dynamic(() => import('./works/steam-platform')),
