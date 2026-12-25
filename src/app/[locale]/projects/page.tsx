@@ -41,18 +41,21 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
 
   return (
     <div className="page page-projects">
-      <section className="page-hero has-readymade" data-shape="circle">
-        <p className="eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          <Scramble text={t('eyebrow')} />
-        </p>
+      <section className="poster-hero" data-shape="circle">
+        <div className="poster-intro">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <Scramble text={t('eyebrow')} />
+          </p>
+          <p className="hero-lede">{t('intro')}</p>
+        </div>
         <DadaTypography as="h1" text={t('title')} className="hero-title font-title" colorShift intensity={1} />
-        <p className="hero-lede">{t('intro')}</p>
-        <ObjetsFigure />
         <ReadymadeFigure work="duchamp" number={2} />
       </section>
 
       <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={issueDate} />
+
+      <ObjetsFigure />
     </div>
   );
 }

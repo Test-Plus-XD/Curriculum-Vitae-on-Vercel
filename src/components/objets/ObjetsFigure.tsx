@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Tape } from '../collage/Paper';
 import { onPageSettled } from '@/lib/reveal';
 import Stamp from '../collage/Stamp';
 import { FOUND_OBJECTS } from './objects';
@@ -19,7 +18,7 @@ interface Props {
 /**
  * The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page.
  * The WebGL code (and three.js) is only fetched once the page is idle and the figure is near the viewport;
- * until then a dotted cutting line holds its place. If WebGL is unavailable the figure removes itself.
+ * until then baked prints of the same four hang in their place, and stay for good if WebGL is unavailable.
  * Screen only.
  */
 export default function ObjetsFigure({ className = '' }: Props) {
@@ -86,7 +85,12 @@ export default function ObjetsFigure({ className = '' }: Props) {
           })}
         </svg>
         {(state === 'loading' || state === 'ready') && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
-        <span className="objets-cut" aria-hidden="true" />
+        <div className="objets-prints" aria-hidden="true">
+          {FOUND_OBJECTS.map((object) => (
+            // eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size
+            <img key={object.key} src={`/images/press/${object.key}.webp`} alt="" loading="lazy" draggable={false} />
+          ))}
+        </div>
         <Stamp
           className="objets-stamp"
           ring={t('stampRing')}
@@ -96,15 +100,17 @@ export default function ObjetsFigure({ className = '' }: Props) {
           rotate={-13}
         />
       </div>
-      <figcaption className="objets-label">
-        <Tape className="tape-tl" />
-        <span className="objets-kicker">
-          {t('series')}
-        </span>
-        <span className="objets-after">{t('after')}</span>
-        <span className="objets-note">{t('note')}</span>
-        <span className="objets-catalogue">{catalogue}</span>
-        <span className="objets-hint">{t('swingHint')}</span>
+      <figcaption className="readymade-label objets-label">
+        <details className="readymade-details">
+          <summary>
+            <span className="readymade-kicker">{t('series')}</span>
+            <span className="readymade-title font-title">{t('label')}</span>
+          </summary>
+          <p className="readymade-artist">{t('after')}</p>
+          <p className="readymade-note">{t('note')}</p>
+          <p className="readymade-note">{catalogue}</p>
+        </details>
+        <p className="objets-hint">{t('swingHint')}</p>
       </figcaption>
     </figure>
   );
