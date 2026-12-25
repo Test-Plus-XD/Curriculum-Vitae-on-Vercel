@@ -6,6 +6,8 @@
 import { rng } from './collage';
 import { TOWER } from './tower';
 
+// Below this width a page is one column, and a shape has no margin of its own to stand in.
+const NARROW = 700;
 // How many points every outline has. Corners always fall exactly on a point, so straight edges stay straight.
 export const SHAPE_POINTS = 96;
 
@@ -358,8 +360,13 @@ export const POSES: Record<PoseName, Pose> = {
   bar: {
     drift: 1,
     outline: ({ width, height, box }) => {
-      const thickness = clamp(Math.min(width, height) * 0.17, 56, 190);
-      return sampleOutline(slab(box.x + box.width * 0.5, box.y + box.height * 0.5, thickness, Math.hypot(width, height) * 1.6, 28));
+      const length = Math.hypot(width, height) * 1.6;
+      if (width >= NARROW) return sampleOutline(slab(box.x + box.width * 0.5, box.y + box.height * 0.5, clamp(Math.min(width, height) * 0.17, 56, 190), length, 28));
+      // On a phone the words stand right above the photograph, so the strip begins just over its edge and only runs down from there.
+      const [thickness, angle] = [92, (28 * Math.PI) / 180];
+      const above = (box.height * 0.5 + 46 - (thickness / 2) * Math.sin(angle)) / Math.cos(angle);
+      const middle = above - length / 2;
+      return sampleOutline(slab(box.x + box.width * 0.5 + middle * Math.sin(angle), box.y + box.height * 0.5 - middle * Math.cos(angle), thickness, length, 28));
     },
     entrance: ({ width, height, box }) => {
       const thickness = clamp(Math.min(width, height) * 0.17, 56, 190);

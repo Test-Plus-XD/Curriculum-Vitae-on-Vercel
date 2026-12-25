@@ -34,7 +34,7 @@
   --sheet-ink: #1a1613;
   --ink: #1f1b17;
   --ink-2: #4a4239;
-  --muted: #6f6656;
+  --muted: #5a5244;
   --line: rgba(31, 27, 23, 0.13);
   --line-strong: rgba(31, 27, 23, 0.3);
 
@@ -95,7 +95,7 @@
   --sheet-ink: #f3ede4;
   --ink: #f1ece4;
   --ink-2: #cfc5b6;
-  --muted: #9b907f;
+  --muted: #a59a88;
   --line: rgba(241, 236, 228, 0.11);
   --line-strong: rgba(241, 236, 228, 0.26);
 
@@ -369,8 +369,8 @@
   .thread-rail {
     position: absolute;
     top: 0;
-    left: -14px;
-    width: 26px;
+    left: -16px;
+    width: 14px;
     height: 1px;
     pointer-events: none;
   }
@@ -2088,6 +2088,11 @@
     display: block;
   }
 
+  @media (max-width: 1023px) {
+    .semester-panel:nth-child(4n + 3) { --numeral: color-mix(in srgb, var(--ink-black) 26%, var(--field-kraft)); }
+    .semester-panel:nth-child(4n + 4) { --numeral: color-mix(in srgb, var(--on-paper) 17%, var(--field-scrap)); }
+  }
+
   .panel-body {
     position: relative;
   }
@@ -2527,9 +2532,9 @@
   .gazette-sheet {
     --ink: var(--ink-black);
     --ink-2: #3d342c;
-    --muted: #5f5446;
-    --red: var(--vermilion);
-    --accent-text: var(--vermilion);
+    --muted: #4a4136;
+    --red: #a3150f;
+    --accent-text: #a3150f;
     --line: rgba(23, 18, 15, 0.16);
     --line-strong: rgba(23, 18, 15, 0.4);
     --rule: rgba(23, 18, 15, 0.78);
@@ -2549,6 +2554,10 @@
   }
 
   .dark .gazette-sheet {
+    --ink-2: #2f2820;
+    --muted: #403830;
+    --red: #7a0000;
+    --accent-text: #7a0000;
     box-shadow:
       0 2px 5px rgba(0, 0, 0, 0.4),
       0 34px 70px -30px rgba(0, 0, 0, 0.85);
@@ -4813,7 +4822,7 @@
     width: 58px;
     height: 58px;
     translate: -50% -50%;
-    background: var(--red);
+    background: var(--vermilion);
     color: var(--cream);
     clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
     transition: scale 0.4s var(--ease-out), background 0.3s;
@@ -4975,6 +4984,7 @@
   }
 
   .dark .cv-sheet {
+    --red: var(--red-ink);
     border-color: rgba(198, 42, 31, 0.35);
     box-shadow:
       0 50px 90px -40px rgba(0, 0, 0, 0.9),
@@ -6252,8 +6262,8 @@
   /* A sheet of kraft paper, torn along the top, from edge to edge of the window. The slips lie straight on it. */
   .cutup {
     --ink: var(--ink-black);
-    --ink-2: #3d2c17;
-    --muted: #55401f;
+    --ink-2: #2a1d0e;
+    --muted: #2a1d0e;
     position: relative;
     z-index: 1;
     width: 100vw;

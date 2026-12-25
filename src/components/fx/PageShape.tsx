@@ -47,6 +47,20 @@ const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 // Whether an outline is still a single point, waiting outside the window.
 const isPoint = (outline: Outline) => outline[0] === outline[2] && outline[1] === outline[3];
 
+// Where an element will come to rest: its place on screen without the distance it still has to travel in its entrance.
+function restingPlace(element: HTMLElement): Box {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  const place = { x: left, y: top, width, height };
+  for (let node: Element | null = element; node && node !== document.body; node = node.parentElement) {
+    const { transform } = getComputedStyle(node);
+    if (transform === 'none') continue;
+    const { e: across, f: down } = new DOMMatrixReadOnly(transform);
+    place.x -= across;
+    place.y -= down;
+  }
+  return place;
+}
+
 // Measures the cues of the page on screen. A pinned scene is measured from its pin, so the scroll it happens to be at when
 // the page is resized does not matter.
 function readCues(height: number): Cue[] {
@@ -55,9 +69,9 @@ function readCues(height: number): Cue[] {
     const bounds = element.getBoundingClientRect();
     const anchor = element.querySelector<HTMLElement>('[data-shape-anchor]');
     const pin = element.querySelector<HTMLElement>('[data-shape-pin]');
-    const place = (anchor ?? element).getBoundingClientRect();
+    const place = restingPlace(anchor ?? element);
     const top = bounds.top + scroll;
-    const offset = pin ? place.top - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) : place.top + scroll;
+    const offset = pin ? place.y - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) : place.y + scroll;
     const rest = index === 0 ? 0 : top - height * 0.2;
     return {
       pose: element.dataset.shape as PoseName,
@@ -65,7 +79,7 @@ function readCues(height: number): Cue[] {
       height: bounds.height,
       rest,
       turn: 0,
-      box: { x: place.left, y: pin ? offset : offset - rest, width: place.width, height: place.height },
+      box: { ...place, y: pin ? offset : offset - rest },
     };
   });
 }
