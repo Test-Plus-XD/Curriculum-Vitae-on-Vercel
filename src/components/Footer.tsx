@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { Github, Linkedin, Mail, MessageCircle, Phone, Youtube } from 'lucide-react';
+import { Github, Linkedin, Mail, MessageCircle, Phone, Youtube } from './icons';
 import { CONTACTS, SITE, type ContactKind } from '@/lib/profile';
 import MorseCodeTicker from './fx/MorseCodeTicker';
 import DadaTypography from './fx/DadaTypography';

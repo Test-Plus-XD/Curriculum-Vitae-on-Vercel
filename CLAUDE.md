@@ -16,14 +16,14 @@ Bilingual (Traditional Chinese / British English) CV and portfolio built with Ne
 8. **Privacy**: never render the birth date (only the computed age) or the street address.
 
 ## Tech Stack
-- Next.js 16.4 (App Router, Turbopack), React 19, TypeScript 5
+- Next.js 16.5 (App Router, Turbopack), React 19, TypeScript 7 (the native compiler: no `baseUrl` in `tsconfig.json`)
 - Tailwind CSS 4 (`@import "tailwindcss"`, `@custom-variant dark`, `@theme` tokens; no `tailwind.config.js`)
-- next-intl 4.8 (`src/i18n/routing.ts`, `navigation.ts`, `request.ts`; locale routing in `src/proxy.ts` — Next 16's replacement for `middleware.ts`)
+- next-intl 4.17 (`src/i18n/routing.ts`, `navigation.ts`, `request.ts`; locale routing in `src/proxy.ts` — Next 16's replacement for `middleware.ts`)
 - next-themes 0.4 (class strategy, `enableColorScheme={false}`)
 - **gsap 3.15 + @gsap/react 2.1** — plugins: ScrollTrigger, SplitText, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia (all free, from the public `gsap` package)
-- **three 0.186** — the Merzbau scene, the readymades and the found-object mobile, lazy-loaded (`next/dynamic`, `ssr: false`) once the page is idle and the figure is near the viewport; CC0 glTF models from Poly Haven in `public/models/`, plus the MIT WebXR generic hand for the opening (credits in `public/models/CREDITS.txt`); the opening loads three.js at once when it plays
-- lucide-react icons, @vercel/analytics, @vercel/speed-insights
-- vitest + @testing-library + fast-check (`npm test`)
+- **three 0.188** — the Merzbau scene, the readymades and the found-object mobile, lazy-loaded (`next/dynamic`, `ssr: false`) once the page is idle and the figure is near the viewport; CC0 glTF models from Poly Haven in `public/models/`, plus the MIT WebXR generic hand for the opening (credits in `public/models/CREDITS.txt`); the opening loads three.js at once when it plays
+- lucide-react 1.x icons (the brand marks it dropped and the glyphs it redrew are kept in `src/components/icons.ts`), @vercel/analytics, @vercel/speed-insights
+- vitest 5 + @testing-library + fast-check 5 (`npm test`; `fc.assert` returns a promise, so await it)
 
 ## File Structure
 ```
@@ -41,7 +41,7 @@ src/
 │       ├── projects/[id]/page.tsx # Case study: highlights, platforms, timeline, sidebar
 │       ├── not-found.tsx · [...rest]/page.tsx
 ├── components/
-│   ├── Header · Footer · Telemetry · ThemeProvider · ThemeToggle · LanguageToggle · PrintButton
+│   ├── Header · Footer · Telemetry · ThemeProvider · ThemeToggle · LanguageToggle · PrintButton · icons
 │   ├── CvSection · SheetIntro                 # CV sheet building blocks
 │   ├── SemesterTrack                          # Education: pinned horizontal track
 │   ├── ProjectsGazette · PosterArt              # Projects: newspaper pages with a GSAP page turn

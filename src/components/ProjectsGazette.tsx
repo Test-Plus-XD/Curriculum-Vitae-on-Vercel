@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, PlayCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { PlayCircle } from './icons';
 import {
   gsap,
   useGSAP,

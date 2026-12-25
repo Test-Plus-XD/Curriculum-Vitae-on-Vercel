@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   BAUHAUS_GLYPHS,
   GLITCH_CHARS,
@@ -34,12 +34,12 @@ describe('segmentText', () => {
     ]);
   });
 
-  it('is lossless for any text', () => {
-    fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
+  it('is lossless for any text', async () => {
+    await fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
   });
 
-  it('never puts a space or CJK character inside a word segment', () => {
-    fc.assert(
+  it('never puts a space or CJK character inside a word segment', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), (s) =>
         segmentText(s).every((seg) => seg.type !== 'word' || seg.chars.every((c) => c !== ' ' && !/[一-鿿]/.test(c))),
       ),

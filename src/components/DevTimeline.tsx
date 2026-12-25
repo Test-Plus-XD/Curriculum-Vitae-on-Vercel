@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Flag } from 'lucide-react';
+import { Flag } from './icons';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import { formatDate, formatMonth, pick } from '@/lib/i18n-text';

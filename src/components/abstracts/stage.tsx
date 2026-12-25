@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play } from '../icons';
 import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
 import { playOnReveal } from '@/lib/reveal';
 import { Tape } from '../collage/Paper';

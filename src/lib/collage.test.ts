@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { cutUp, hashSeed, ransomGlyphs, rng, shuffled, tornCirclePath, tornClipPath, tornPolygonPath, tornSlab } from './collage';
 
 describe('rng', () => {
@@ -16,8 +16,8 @@ describe('rng', () => {
 });
 
 describe('shuffled', () => {
-  it('returns a permutation and leaves the input alone', () => {
-    fc.assert(
+  it('returns a permutation and leaves the input alone', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.integer(), { maxLength: 40 }), fc.integer({ min: 1 }), (items, seed) => {
         const copy = [...items];
         const out = shuffled(items, seed);
@@ -57,8 +57,8 @@ describe('ransomGlyphs', () => {
     expect(ransomGlyphs('NG YU HAM', hashSeed('name'))).toEqual(glyphs);
   });
 
-  it('never repeats a paper on adjacent letters', () => {
-    fc.assert(
+  it('never repeats a paper on adjacent letters', async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 2, maxLength: 30 }), fc.integer({ min: 1 }), (text, seed) => {
         const letters = ransomGlyphs(text, seed).filter((g) => !g.space);
         return letters.every((g, i) => i === 0 || g.paper !== letters[i - 1].paper);

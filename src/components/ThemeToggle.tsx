@@ -4,7 +4,8 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { Moon, Sun } from 'lucide-react';
+import { Sun } from 'lucide-react';
+import { Moon } from './icons';
 import { prefersReducedMotion } from '@/lib/gsap';
 
 type ViewTransitionDocument = Document & {
