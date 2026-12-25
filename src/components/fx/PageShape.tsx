@@ -3,11 +3,13 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { gsap, prefersReducedMotion, ScrollTrigger } from '@/lib/gsap';
+import { pageShape } from '@/lib/pageShape';
 import { onPageReveal } from '@/lib/reveal';
 import {
   POSES,
   bestTurn,
   entranceOutline,
+  floodOutline,
   mixOutlines,
   outlinePoints,
   scaleOutline,
@@ -66,7 +68,8 @@ function readCues(height: number): Cue[] {
 
 /**
  * The page's one solid shape, printed in vermilion behind everything, with a halftone plate slipping out of register behind
- * it. Drawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is simply
+ * it. On navigation it comes out of the page cover, which is the same ink. Drawn only when something has moved: a page at
+ * rest costs nothing. Under reduced motion the first pose is simply
  * printed on the page and scrolls away with it.
  */
 export default function PageShape() {
@@ -124,6 +127,7 @@ export default function PageShape() {
       const goal = live ?? (departed ? scaleOutline(departed, 0) : null);
       if (!goal) return;
       drawn = departed && change.amount < 1 ? mixOutlines(departed, goal, change.amount) : goal;
+      pageShape.drawn = drawn;
       const points = outlinePoints(drawn);
       ink.setAttribute('points', points);
       plate.setAttribute('points', points);
@@ -161,7 +165,16 @@ export default function PageShape() {
       measuring = requestAnimationFrame(() => !held && measure());
     };
 
-    const melt = gsap.to(change, { amount: 1, duration: 1.25, ease: 'expo.inOut', paused: true, onUpdate: () => void (dirty = true) });
+    // Changing from one shape to another. Out of the page cover it lets go quickly; from the wings it winds up first.
+    let melt: gsap.core.Tween | null = null;
+    const startMelt = (fromCover: boolean) => {
+      melt?.kill();
+      melt = gsap.fromTo(
+        change,
+        { amount: 0 },
+        { amount: 1, duration: fromCover ? 1.05 : 1.25, ease: fromCover ? 'power4.inOut' : 'expo.inOut', onUpdate: () => void (dirty = true) },
+      );
+    };
 
     engine.current = {
       // The page is about to change: keep the shape as it stands until the cover lifts.
@@ -173,11 +186,13 @@ export default function PageShape() {
         width = stage.clientWidth;
         height = stage.clientHeight;
         const cue = readCues(height)[0];
-        departed = drawn ?? (cue ? entranceOutline(cue.pose, { width, height, box: cue.box }) : null);
+        const fromCover = pageShape.flooded && !reduced;
+        pageShape.flooded = false;
+        departed = fromCover ? floodOutline(width, height) : (drawn ?? (cue ? entranceOutline(cue.pose, { width, height, box: cue.box }) : null));
         scroll = window.scrollY;
         change.amount = reduced || !departed ? 1 : 0;
         measure();
-        if (change.amount < 1) melt.invalidate().restart();
+        if (change.amount < 1) startMelt(fromCover);
       },
     };
 
@@ -190,7 +205,7 @@ export default function PageShape() {
 
     return () => {
       engine.current = null;
-      melt.kill();
+      melt?.kill();
       cancelAnimationFrame(measuring);
       resized.disconnect();
       ScrollTrigger.removeEventListener('refresh', measureSoon);

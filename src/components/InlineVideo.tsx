@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale, useTranslations } from 'next-intl';
-import { X } from 'lucide-react';
-import { Play } from './icons';
+import { Play, X } from './icons';
 import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import { formatDate, pick } from '@/lib/i18n-text';
 import { embedUrl, parseYouTube, thumbnailUrl } from '@/lib/youtube';

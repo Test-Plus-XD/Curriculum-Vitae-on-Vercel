@@ -1,6 +1,6 @@
+import { ArrowUpRight } from '@/components/icons';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowUpRight } from 'lucide-react';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';

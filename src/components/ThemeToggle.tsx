@@ -4,8 +4,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { Sun } from 'lucide-react';
-import { Moon } from './icons';
+import { Moon, Sun } from './icons';
 import { prefersReducedMotion } from '@/lib/gsap';
 
 type ViewTransitionDocument = Document & {
@@ -56,7 +55,7 @@ export default function ThemeToggle() {
       aria-label={isDark ? t('toLight') : t('toDark')}
       title={isDark ? t('toLight') : t('toDark')}
     >
-      {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+      {isDark ? <Sun size={20} /> : <Moon size={17} />}
     </button>
   );
 }

@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Github, Radio } from '@/components/icons';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Radio } from '@/components/icons';
 import { PROJECTS, PROJECT_IDS, buildTimeline, getProject, videosNewestFirst } from '@/lib/projects';
 import { getCaseFile } from '@/lib/casefiles';
 import { getCourse } from '@/lib/education';
@@ -72,7 +71,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   return (
     <div className="page page-detail">
       <TransitionLink href="/projects" label={tn('projects')} className="back-link">
-        <ArrowLeft size={16} aria-hidden="true" />
+        <span className="back-link-mark">
+          <ArrowLeft size={13} />
+        </span>
         {tc('back')}
       </TransitionLink>
 
@@ -104,20 +105,28 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 {project.live && (
                   <Magnetic>
                     <a href={project.live.url} target="_blank" rel="noopener noreferrer" className="action-button action-primary">
-                      <Radio size={16} aria-hidden="true" />
+                      <Radio size={20} />
                       {L(project.live.label)}
-                      <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
                   </Magnetic>
                 )}
-                {project.repos.map((r) => (
-                  <Magnetic key={r.url} strength={0.2}>
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="action-button">
-                      <Github size={16} aria-hidden="true" />
-                      {L(r.label)}
-                    </a>
-                  </Magnetic>
-                ))}
+                {project.repos.length > 0 && (
+                  <div className="repo-strip">
+                    <span className="repo-strip-mark" aria-hidden="true">
+                      <Github size={27} />
+                    </span>
+                    <ul aria-label={t('repos')}>
+                      {project.repos.map((r) => (
+                        <li key={r.url}>
+                          <a href={r.url} target="_blank" rel="noopener noreferrer">
+                            {L(r.label)}
+                            <ArrowUpRight size={12} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
           </div>

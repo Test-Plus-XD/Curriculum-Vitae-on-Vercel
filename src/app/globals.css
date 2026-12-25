@@ -713,48 +713,75 @@
     }
   }
 
+  /* The header's switches are solid blocks: the language in use is inked, the other is bare paper. */
   .lang-toggle {
     display: inline-flex;
-    border: 1px solid var(--line-strong);
+    background: var(--scrap);
+    color: var(--ink-black);
   }
 
   .lang-option {
-    min-width: 36px;
-    padding: 6px 10px;
-    text-align: center;
-    font-size: 12px;
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 38px;
+    padding: 0 10px;
+    color: inherit;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--ink-2);
+    letter-spacing: 0.04em;
     text-decoration: none;
-    transition: background 0.3s, color 0.3s;
+    transition: background-color 0.2s, color 0.2s;
   }
 
   a.lang-option:hover {
-    background: var(--surface-2);
-    color: var(--ink);
+    background: var(--vermilion);
+    color: var(--scrap);
   }
 
   .lang-option.is-active {
-    background: var(--ink);
-    color: var(--bg);
+    background: var(--ink-black);
+    color: var(--scrap);
+  }
+
+  .dark .lang-option.is-active {
+    background: var(--vermilion);
   }
 
   .icon-button {
     display: inline-grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line-strong);
-    color: var(--ink);
-    background: transparent;
-    transition: background 0.3s, color 0.3s, border-color 0.3s;
+    width: 38px;
+    height: 38px;
+    background: var(--ink-black);
+    color: var(--scrap);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .icon-button .icon {
+    transition: rotate 0.5s var(--ease-out);
   }
 
   .icon-button:hover {
-    background: var(--red);
-    border-color: var(--red);
-    color: var(--cream);
+    background: var(--vermilion);
+  }
+
+  .icon-button:hover .icon {
+    rotate: 90deg;
+  }
+
+  .icon-button:hover .icon-moon {
+    rotate: -24deg;
+  }
+
+  .dark .icon-button {
+    background: var(--scrap);
+    color: var(--ink-black);
+  }
+
+  .dark .icon-button:hover {
+    background: var(--vermilion);
+    color: var(--scrap);
   }
 
   .scroll-progress {
@@ -881,24 +908,21 @@
     pointer-events: auto;
   }
 
-  /* Positioned by GSAP (xPercent) only; the hidden cover keeps them out of sight until first use. */
-  .cover-slab {
+  /* The page's shape, grown over the page: the red sheet and its slipped halftone plate, both cut to one outline. */
+  .cover-sheet,
+  .cover-plate {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -15%;
-    width: 130%;
+    inset: 0;
+    overflow: hidden;
   }
 
-  .cover-slab-red {
-    background: var(--red);
+  .cover-sheet {
+    background: var(--shape);
   }
 
-  .cover-slab-ink {
-    background:
-      linear-gradient(rgba(255, 165, 0, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, rgba(255, 165, 0, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
-      #141210;
+  .cover-plate {
+    translate: clamp(9px, 1.1vw, 18px) clamp(10px, 1.3vw, 20px);
+    background: radial-gradient(circle, var(--shape-plate) 0 2.7px, transparent 3px) 0 0 / 9px 9px;
   }
 
   .cover-content {
@@ -911,33 +935,24 @@
     color: var(--cream);
   }
 
-  .cover-star {
-    width: 64px;
-    height: 64px;
-    fill: var(--red-bright);
-    filter: drop-shadow(0 0 18px rgba(255, 120, 40, 0.6));
-  }
-
   .cover-label {
+    --size: clamp(30px, 5.4vw, 80px);
     justify-content: center;
-    max-width: 92vw;
-    padding: 0 16px;
-    font-size: clamp(30px, 5.4vw, 70px);
+    max-width: 94vw;
+    font-size: min(var(--size), calc(90vw / (var(--letters, 9) * 0.92)));
   }
 
-  .cover-label .ransom-gap {
-    display: inline-block;
-    width: 0.3em;
-  }
+  .cover-label[data-length="short"] { --size: clamp(56px, 11vw, 200px); }
+  .cover-label[data-length="medium"] { --size: clamp(44px, 8vw, 140px); }
 
-  /* On the black slab, ink and bare letters need their own contrast. */
-  .cover-label .ransom-ink {
-    background: #2b231e;
-    box-shadow: 0 0 0 1px rgba(255, 233, 194, 0.3);
+  /* On red, a red or a bare letter needs another paper. */
+  .cover-label .ransom-red {
+    background: var(--ink-black);
   }
 
   .cover-label .ransom-bare {
-    color: var(--cream);
+    background: var(--kraft);
+    color: var(--ink-black);
   }
 
   .footnote + .dev-timeline {
@@ -1263,51 +1278,188 @@
     gap: 6px;
   }
 
+  /* Buttons are printed in two plates: a solid label and a halftone one slipped out from under it. Pointing at a button
+     pulls the plates apart; pressing it brings them into register. The main action is cut to a point, like a signpost. */
   .action-button {
+    --button-ground: var(--ink-black);
+    --button-ink: var(--scrap);
+    --button-plate: rgba(23, 18, 15, 0.72);
+    --button-cut: polygon(0 0, 100% 4%, 99.2% 100%, 0.6% 96%);
     position: relative;
     isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 18px;
-    border: 1.5px solid var(--ink);
-    background: var(--surface);
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    gap: 11px;
+    min-height: 50px;
+    padding: 11px 22px 11px 19px;
+    color: var(--button-ink);
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.25;
+    text-align: left;
     text-decoration: none;
-    transition: color 0.35s, border-color 0.35s;
+    text-transform: uppercase;
+    transition: translate 0.25s var(--ease-out);
   }
 
-  .action-button::before {
+  .action-button .icon {
+    flex: none;
+  }
+
+  .action-button::before,
+  .action-button::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--ink);
-    transform: translateY(101%);
-    transition: transform 0.45s var(--ease-in-out);
+    background: var(--button-ground);
+    clip-path: var(--button-cut);
+  }
+
+  .action-button::after {
+    z-index: -2;
+    background: radial-gradient(circle, var(--button-plate) 0 1.25px, transparent 1.55px) 0 0 / 4.6px 4.6px;
+    translate: 6px 7px;
+    transition: translate 0.25s var(--ease-out);
   }
 
   .action-button:hover {
-    color: var(--bg);
+    translate: -2px -3px;
   }
 
-  .action-button:hover::before {
-    transform: translateY(0);
+  .action-button:hover::after {
+    translate: 10px 12px;
+  }
+
+  .action-button:active {
+    translate: 6px 7px;
+    transition-duration: 0.06s;
+  }
+
+  .action-button:active::after {
+    translate: 0 0;
+    transition-duration: 0.06s;
+  }
+
+  .action-button:disabled {
+    pointer-events: none;
   }
 
   .action-primary {
-    background: var(--red);
-    border-color: var(--red);
-    color: var(--cream);
+    --button-ground: var(--vermilion);
+    --button-cut: polygon(0 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 0 100%);
+    min-height: 58px;
+    padding-right: 38px;
+    font-size: 14px;
   }
 
-  .action-primary:hover {
-    border-color: var(--ink);
+  .locale-zh .action-button {
+    font-size: 15px;
+    letter-spacing: 0.06em;
+  }
+
+  .dark .action-button {
+    --button-plate: rgba(241, 236, 228, 0.5);
+  }
+
+  .dark .action-button:not(.action-primary) {
+    --button-ground: var(--scrap);
+    --button-ink: var(--ink-black);
+  }
+
+  /* The repositories are one paper strip of tickets, torn off along the perforations. */
+  .repo-strip {
+    display: flex;
+    max-width: 100%;
+    color: var(--ink-black);
+    filter: drop-shadow(0 6px 9px rgba(23, 18, 15, 0.24));
+  }
+
+  .repo-strip-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 58px;
+    background: var(--ink-black);
+    color: var(--scrap);
+  }
+
+  .repo-strip ul {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+  }
+
+  .repo-strip li {
+    flex: 1 1 auto;
+    background: repeating-linear-gradient(90deg, rgba(23, 18, 15, 0.04) 0 1px, transparent 1px 6px), var(--scrap);
+    transition: background-color 0.25s, color 0.25s;
+  }
+
+  .repo-strip li + li {
+    border-left: 2px dashed rgba(23, 18, 15, 0.34);
+    -webkit-mask: radial-gradient(circle 6px at 0 0, transparent 97%, #000), radial-gradient(circle 6px at 0 100%, transparent 97%, #000);
+    -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle 6px at 0 0, transparent 97%, #000), radial-gradient(circle 6px at 0 100%, transparent 97%, #000);
+    mask-composite: intersect;
+  }
+
+  .repo-strip li:hover,
+  .repo-strip li:focus-within {
+    background-color: var(--kraft);
+  }
+
+  .repo-strip a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 58px;
+    padding: 8px 18px;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+  }
+
+  .repo-strip a .icon {
+    flex: none;
+    color: var(--vermilion);
+    transition: translate 0.25s var(--ease-out);
+  }
+
+  .repo-strip a:hover .icon {
+    translate: 3px -3px;
+  }
+
+  @media (max-width: 640px) {
+    .repo-strip {
+      width: 100%;
+    }
+
+    .repo-strip ul {
+      display: grid;
+    }
+
+    .repo-strip li + li {
+      border-top: 2px dashed rgba(23, 18, 15, 0.34);
+      border-left: 0;
+      -webkit-mask: radial-gradient(circle 6px at 0 0, transparent 97%, #000), radial-gradient(circle 6px at 100% 0, transparent 97%, #000);
+      -webkit-mask-composite: source-in;
+      mask: radial-gradient(circle 6px at 0 0, transparent 97%, #000), radial-gradient(circle 6px at 100% 0, transparent 97%, #000);
+      mask-composite: intersect;
+    }
+
+    .repo-strip a {
+      min-height: 52px;
+    }
+
+    .detail-actions .action-primary {
+      width: 100%;
+    }
   }
 
   /* --------------------------------------------------------- page hero */
@@ -2690,60 +2842,53 @@
   }
 
   .pager-step {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 14px;
-    border: 1px solid var(--line-strong);
-    background: var(--surface);
-    color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    transition: border-color 0.3s, color 0.3s;
+    min-height: 44px;
+    padding: 9px 26px;
+    font-size: 11.5px;
   }
 
-  .pager-step:hover:not(:disabled) {
-    border-color: var(--red);
-    color: var(--red);
+  .pager-back {
+    --button-cut: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%);
+  }
+
+  .pager-on {
+    --button-cut: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
   }
 
   .pager-step:disabled {
-    opacity: 0.35;
+    opacity: 0.28;
   }
 
   .pager-pages {
     display: flex;
-    gap: 6px;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* Page numbers are set as type. The page in hand is the red disc that stands for this whole section. */
   .pager-page {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line-strong);
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
-    background: var(--surface);
-    color: var(--ink-2);
+    color: var(--ink);
     font-family: var(--font-title);
-    font-size: 16px;
-    font-weight: 800;
-    transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+    font-size: 25px;
+    font-stretch: 75%;
+    font-weight: 900;
+    line-height: 1;
+    transition: background-color 0.2s, color 0.2s, scale 0.35s var(--ease-out);
   }
 
   .pager-page:hover {
-    border-color: var(--red);
-    color: var(--red);
+    color: var(--accent-text);
+    scale: 1.14;
   }
 
   .pager-page[aria-current="page"] {
-    border-color: var(--red);
-    background: var(--red);
-    color: var(--cream);
+    background: var(--vermilion);
+    color: var(--scrap);
   }
 
   .card-cats {
@@ -3309,30 +3454,33 @@
   .badge-coauthored { color: var(--ink); }
 
   /* ---------------------------------------------------------- detail */
+  /* A way back: an arrow cut out of a block, like the plates on a station platform. */
   .back-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 32px;
-    font-size: 12.5px;
+    gap: 12px;
+    margin-top: 28px;
+    color: var(--ink);
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--ink-2);
     text-decoration: none;
-    transition: color 0.3s;
   }
 
-  .back-link svg {
-    transition: transform 0.35s var(--ease-out);
+  .back-link-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 32px;
+    background: var(--ink);
+    color: var(--bg);
+    clip-path: polygon(11px 0, 100% 0, 100% 100%, 11px 100%, 0 50%);
+    transition: background-color 0.2s, translate 0.35s var(--ease-out);
   }
 
-  .back-link:hover {
-    color: var(--red);
-  }
-
-  .back-link:hover svg {
-    transform: translateX(-5px);
+  .back-link:hover .back-link-mark {
+    background: var(--vermilion);
+    color: var(--scrap);
+    translate: -7px 0;
   }
 
   .detail-hero {
@@ -4273,8 +4421,7 @@
 
   .video-close {
     flex-shrink: 0;
-    color: #f1ece4;
-    border-color: rgba(241, 236, 228, 0.4);
+    background: var(--vermilion);
   }
 
   html.is-modal-open {

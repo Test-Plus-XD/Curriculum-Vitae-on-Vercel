@@ -2,8 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { PlayCircle } from './icons';
+import { ArrowLeft, ArrowRight, PlayCircle } from './icons';
 import {
   gsap,
   useGSAP,
@@ -925,8 +924,8 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
 
       {pages.length > 1 && (
         <nav className="gazette-pager no-print" aria-label={t('gazette.pageOf', { page: page + 1, total: pages.length })}>
-          <button type="button" className="pager-step" disabled={page === 0} onClick={() => go({ ...view, page: page - 1 })}>
-            <ArrowLeft size={14} aria-hidden="true" /> {t('gazette.previous')}
+          <button type="button" className="action-button pager-step pager-back" disabled={page === 0} onClick={() => go({ ...view, page: page - 1 })}>
+            <ArrowLeft size={13} /> {t('gazette.previous')}
           </button>
           <ol className="pager-pages">
             {pages.map((_, i) => (
@@ -943,8 +942,8 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
               </li>
             ))}
           </ol>
-          <button type="button" className="pager-step" disabled={page === last} onClick={() => go({ ...view, page: page + 1 })}>
-            {t('gazette.next')} <ArrowRight size={14} aria-hidden="true" />
+          <button type="button" className="action-button pager-step pager-on" disabled={page === last} onClick={() => go({ ...view, page: page + 1 })}>
+            {t('gazette.next')} <ArrowRight size={13} />
           </button>
           <p className="sr-only" aria-live="polite">
             {t('gazette.pageOf', { page: page + 1, total: pages.length })}

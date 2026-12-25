@@ -157,6 +157,29 @@ export function outlinePoints(outline: Outline, unit = ''): string {
   return points.join(unit ? ',' : ' ');
 }
 
+// A window full of ink, a little larger than the window so no edge ever shows.
+export function floodOutline(width: number, height: number): Outline {
+  return sampleOutline([[width * -0.05, height * -0.05], [width * 1.05, height * -0.05], [width * 1.05, height * 1.05], [width * -0.05, height * 1.05]]);
+}
+
+// Whether any of an outline can be seen, and whether it leaves no paper showing at the window's corners. The shape can only
+// grow into the page cover if it starts from something visible that has somewhere left to go.
+export function canGrow(outline: Outline, width: number, height: number): boolean {
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (let index = 0; index < outline.length; index += 2) {
+    left = Math.min(left, outline[index]);
+    right = Math.max(right, outline[index]);
+    top = Math.min(top, outline[index + 1]);
+    bottom = Math.max(bottom, outline[index + 1]);
+  }
+  const seen = right > 0 && left < width && bottom > 0 && top < height;
+  const fills = left <= 0 && right >= width && top <= 0 && bottom >= height;
+  return seen && !fills;
+}
+
 // Lissitzky's wedge, driven in from the right. Reading on opens it until it fills the window, and it stays a true wedge
 // all the way: the tip runs far out to the left while the mouth widens.
 function wedge({ width, height, box }: Stage, read: number): Outline {

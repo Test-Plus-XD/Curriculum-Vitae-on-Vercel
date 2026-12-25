@@ -1,6 +1,6 @@
+import { ArrowDown, ArrowUpRight } from '@/components/icons';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { Dispatch, Excerpt, Exhibit, FlowStep } from '@/lib/casefile';
 import { pick } from '@/lib/i18n-text';
 import { LabelTape, Tape, Torn } from './collage/Paper';
