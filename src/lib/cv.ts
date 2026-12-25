@@ -174,7 +174,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     ),
     year: '2026',
     award: bi('Semi-finalist · College Student Group', '準決賽入圍・大專學生組'),
-    detail: bi('Organised by HKITJS.', '由 HKITJS 主辦。'),
+    detail: bi('Organised by HKITJC.', '由 HKITJC 主辦。'),
   },
   {
     id: 'scmp-journalist',
