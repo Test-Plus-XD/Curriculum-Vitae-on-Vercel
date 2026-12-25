@@ -6,8 +6,8 @@ import type { CaseFile } from '../casefile';
 // Nothing here claims passing tests or continuous integration, and the Stripe advertising check is described for iOS alone.
 const caseFile: CaseFile = {
   role: bi(
-    'Sole human developer across the web, Android and iOS apps and their shared back end, working with Claude and Codex coding agents. All 104 merged pull requests in the five repositories were opened and merged from one human account, and 103 of them came from branches named for Claude or Codex. The history cannot tell hand-written code from agent-written code, so no share is claimed.',
-    '網頁、Android 及 iOS 應用程式及其共用後端的唯一人類開發者，與 Claude 及 Codex 編碼代理合作。五個儲存庫中全部 104 個已合併的拉取請求，均由同一個人類帳戶開啟並合併，其中 103 個來自以 Claude 或 Codex 命名的分支。版本記錄無法分辨手寫與代理撰寫的程式碼，因此不聲稱任何比例。',
+    'Sole human developer across the web, Android and iOS apps and their shared back end, working with Claude and Codex coding agents. All 104 merged pull requests in the five repositories (the three apps linked here, and the private ones of the API and the real-time server) were opened and merged from one human account, and 103 of them came from branches named for Claude or Codex. The history cannot tell hand-written code from agent-written code, so no share is claimed.',
+    '網頁、Android 及 iOS 應用程式及其共用後端的唯一人類開發者，與 Claude 及 Codex 編碼代理合作。五個儲存庫（此處連結的三個應用程式，以及不公開的 API 及即時伺服器）中全部 104 個已合併的拉取請求，均由同一個人類帳戶開啟並合併，其中 103 個來自以 Claude 或 Codex 命名的分支。版本記錄無法分辨手寫與代理撰寫的程式碼，因此不聲稱任何比例。',
   ),
   facts: [
     { value: 572, label: bi('commits across five repositories', '個提交（涵蓋五個儲存庫）') },

@@ -5,7 +5,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     "Made 123 of the repository's 124 commits, building version 1 in Express and rebuilding it in Next.js, with AI coding assistance throughout: Claude Code is credited on two version 2 commits, a Kiro specification guided the interface phase, and the course declaration for version 1 records over 75 % of its code as AI-generated.",
-    '程式庫共 124 次提交，其中 123 次由本人完成：先以 Express 建立第一版，再以 Next.js 重建，全程使用 AI 編程輔助。第二版有兩次提交列明 Claude Code 為共同作者，介面階段依循 Kiro 規格，而第一版的課程聲明則列明逾 75 % 程式碼由 AI 生成。',
+    '儲存庫共 124 次提交，其中 123 次由本人完成：先以 Express 建立第一版，再以 Next.js 重建，全程使用 AI 編程輔助。第二版有兩次提交列明 Claude Code 為共同作者，介面階段依循 Kiro 規格，而第一版的課程聲明則列明逾 75 % 程式碼由 AI 生成。',
   ),
   facts: [
     { value: 25, suffix: '/34', label: bi('feature commits straight after a test commit', '次功能提交緊接測試提交') },
@@ -76,7 +76,7 @@ const caseFile: CaseFile = {
       ),
       result: bi(
         '25 of the 34 feature commits come straight after a test commit, and in 17 of those pairs the test imports a module that first appears in the feature commit. The median gap is under two minutes, which suggests AI-assisted work committed in batches, not a red-green cycle run by hand. The history proves order only: there is no CI or saved passing run, and the one Playwright run saved in the repository failed.',
-        '34 次功能提交之中，有 25 次緊接測試提交；其中 17 組的測試所引入的模組，要到功能提交才首次出現。兩者相隔的中位數不足兩分鐘，顯示這可能是 AI 輔助下分批提交的工作，而非人手逐步完成紅綠循環。提交紀錄只能證明先後次序：項目沒有 CI，亦沒有保存任何通過紀錄，而程式庫內唯一保存的 Playwright 執行結果為失敗。',
+        '34 次功能提交之中，有 25 次緊接測試提交；其中 17 組的測試所引入的模組，要到功能提交才首次出現。兩者相隔的中位數不足兩分鐘，顯示這可能是 AI 輔助下分批提交的工作，而非人手逐步完成紅綠循環。提交紀錄只能證明先後次序：項目沒有 CI，亦沒有保存任何通過紀錄，而儲存庫內唯一保存的 Playwright 執行結果為失敗。',
       ),
     },
     {

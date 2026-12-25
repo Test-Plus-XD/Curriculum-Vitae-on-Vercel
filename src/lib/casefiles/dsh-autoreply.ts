@@ -5,7 +5,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     "Committed and published the plugin as the repository's only contributor, with AI coding assistance: Claude is the credited co-author on 8 of the 9 commits, and the README also credits DeepSeek Harness. All nine commits fall on one day.",
-    '以程式庫唯一貢獻者的身分提交及發佈此外掛，並使用 AI 編程輔助：9 次提交中有 8 次列明 Claude 為共同作者，README 亦註明 DeepSeek Harness 的協助。全部 9 次提交均在同一天完成。',
+    '以儲存庫唯一貢獻者的身分提交及發佈此外掛，並使用 AI 編程輔助：9 次提交中有 8 次列明 Claude 為共同作者，README 亦註明 DeepSeek Harness 的協助。全部 9 次提交均在同一天完成。',
   ),
   facts: [
     { value: 872, label: bi('lines of TypeScript code', '行 TypeScript 程式碼') },

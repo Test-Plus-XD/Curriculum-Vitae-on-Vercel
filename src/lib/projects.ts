@@ -63,6 +63,8 @@ export interface Project {
   platforms?: Platform[];
   milestones: Milestone[];
   videos: Video[];
+  // The address of the film whose still stands for the project, where the latest one makes a poor picture.
+  cover?: string;
 }
 
 export const PROJECTS: Project[] = [
@@ -70,14 +72,14 @@ export const PROJECTS: Project[] = [
     id: 'pourrice',
     title: bi('Pour Rice', 'Pour Rice 倒米'),
     tagline: bi('Final Year Project · One developer, AI coding agents', '畢業專題・一位開發者與 AI 編碼代理合作'),
-    categories: ['mobile', 'backend'],
+    categories: ['mobile', 'web', 'backend'],
     summary: bi(
       'A full-stack, cross-platform vegetarian restaurant discovery, booking and promotion platform for Hong Kong, built by one human developer working with AI coding agents.',
       '為香港而設的全端跨平台素食餐廳搜尋、訂座及推廣平台，由一位開發者與 AI 編碼代理合作開發。',
     ),
     description: bi(
       'A full-stack, cross-platform vegetarian restaurant discovery, booking and promotion platform for Hong Kong, built as the Final Year Project by one human developer working with AI coding agents. It supports bilingual diner and restaurant-owner workflows across a web app (also packaged for Android), a Flutter Android app and a native iOS app on one shared backend, including Google sign-in through Firebase, reservation updates through push notifications, AI-assisted questions about restaurant menus, real-time diner–owner chat, QR-code menu scanning in every app (with menu deep links on iOS and in the web app’s Android build) and restaurant advertisements paid through Stripe-hosted checkout, with the post-payment status check built into the iOS app, plus location-based services.',
-      '一個全面的全端跨平台素食餐廳搜尋、訂座及推廣平台，為畢業專題，由一位開發者與 AI 編碼代理合作完成。平台為網頁應用程式（另有 Android 版本）、Flutter Android 應用程式及原生 iOS 應用程式提供雙語的食客及餐廳東主流程，三者共用同一後端，包括透過 Firebase 的 Google 登入、以推送通知更新訂座狀態、以 AI 解答餐牌相關問題、食客與東主之間的即時聊天、三個應用程式皆有的 QR 碼餐牌掃描（iOS 及網頁應用程式的 Android 版本另支援餐牌深層連結），以及以 Stripe 託管結帳頁面付款的餐廳廣告（付款後的狀態核實見於 iOS 應用程式），並提供定位服務。',
+      '一個全端跨平台素食餐廳搜尋、訂座及推廣平台，為畢業專題，由一位開發者與 AI 編碼代理合作完成。平台為網頁應用程式（另有 Android 版本）、Flutter Android 應用程式及原生 iOS 應用程式提供雙語的食客及餐廳東主流程，三者共用同一後端，包括透過 Firebase 的 Google 登入、以推送通知更新訂座狀態、以 AI 解答餐牌相關問題、食客與東主之間的即時聊天、三個應用程式皆有的 QR 碼餐牌掃描（iOS 及網頁應用程式的 Android 版本另支援餐牌深層連結），以及以 Stripe 託管結帳頁面付款的餐廳廣告（付款後的狀態核實見於 iOS 應用程式），並提供定位服務。',
     ),
     details: [
       bi(
@@ -132,6 +134,7 @@ export const PROJECTS: Project[] = [
       { url: 'https://youtu.be/r9jqsguKJlE', date: '2026-04-28', kind: 'operation', title: bi('Swift iOS Project Operation', 'Swift iOS 項目操作示範') },
       { url: 'https://youtu.be/DMCyLYqmvcw', date: '2026-05-07', kind: 'demo', title: bi('FYP PWA Demo', '畢業專題 PWA 示範') },
     ],
+    cover: 'https://youtube.com/shorts/c5yJIbbt8Wg',
   },
   {
     id: 'steam-platform',
@@ -187,6 +190,7 @@ export const PROJECTS: Project[] = [
       { url: 'https://youtu.be/lzrNLRafMHg', date: '2025-05-12', kind: 'presentation', title: bi('3D Game Presentation', '3D 遊戲簡報') },
       { url: 'https://youtu.be/Rf3YQ5JqGh8', date: '2025-05-12', kind: 'operation', title: bi('3D Shooter Gameplay', '3D 射擊遊戲實機') },
     ],
+    cover: 'https://youtu.be/Rf3YQ5JqGh8',
   },
   {
     id: '2d-puzzle',
@@ -319,7 +323,7 @@ export const PROJECTS: Project[] = [
       { date: '2025-12-23', title: bi('Hand-written database wrapper replaces the ORM library', '自行編寫的數據庫封裝層取代 ORM 程式庫') },
       { date: '2025-12-23', title: bi('Version 2 begins in Next.js; first failing-test commit', '第二版以 Next.js 展開；首次提交失敗測試') },
       { date: '2025-11-18', title: bi('Version 1 begins: SQLite schema and Express server', '第一版展開：SQLite 資料表結構及 Express 伺服器') },
-      { date: '2025-09-16', title: bi('Course repository created', '建立課程程式庫') },
+      { date: '2025-09-16', title: bi('Course repository created', '建立課程儲存庫') },
     ],
     videos: [
       { url: 'https://youtu.be/mgE3mYxxpYw', date: '2025-12-26', kind: 'operation', title: bi('Software Engineering Assignment 2 Operation', '軟件工程作業二操作示範') },
@@ -337,7 +341,7 @@ export const PROJECTS: Project[] = [
     ),
     description: bi(
       'A four-person HKMU final-year team is studying how well computer-vision models find objects underwater, in adverse weather, at small scale and under camouflage, in one shared repository with a four-tab demo app. My part, built with Claude Code, was the shared training, evaluation and results code and the first real-data baseline: YOLO26n on Brackish, 20 epochs, one seed, validation mAP50 0.584 and mAP50-95 0.345. Crab AP was 0.000 in that same run, and the cause is still unknown. I then ran the Phase 1 baselines of all four plans through a remote session on a teammate’s faster PC (PR #4, still open), seed 0 only: mAP50 0.635 on DAWN, 0.291 on VisDrone and S-measure 0.853 on COD10K. These are baselines: the team’s attention, distillation and edge methods have not yet been trained on real data.',
-      '一支四人香港都會大學畢業專題團隊正研究電腦視覺模型在水底、惡劣天氣、細小物件及偽裝情況下的偵測能力，所有工作集中於同一程式庫，並設有四分頁示範程式。本人借助 Claude Code 負責共用的訓練、評估及結果紀錄程式碼，並完成首個真實數據基準模型：YOLO26n 於 Brackish 訓練 20 個 epoch，單一隨機種子，驗證 mAP50 為 0.584、mAP50-95 為 0.345。同一次訓練中，蟹的 AP 為 0.000，原因至今未明。其後本人透過遙距連線，在隊友效能較佳的電腦上完成全部四個方案的第一階段基準訓練（PR #4，尚未合併），僅使用種子 0：DAWN 的 mAP50 為 0.635、VisDrone 為 0.291，COD10K 的 S-measure 為 0.853。這些只是基準模型：團隊的注意力、知識蒸餾及邊緣方法尚未以真實數據訓練。',
+      '一支四人香港都會大學畢業專題團隊正研究電腦視覺模型在水底、惡劣天氣、細小物件及偽裝情況下的偵測能力，所有工作集中於同一儲存庫，並設有四分頁示範程式。本人借助 Claude Code 負責共用的訓練、評估及結果紀錄程式碼，並完成首個真實數據基準模型：YOLO26n 於 Brackish 訓練 20 個 epoch，單一隨機種子，驗證 mAP50 為 0.584、mAP50-95 為 0.345。同一次訓練中，蟹的 AP 為 0.000，原因至今未明。其後本人透過遙距連線，在隊友效能較佳的電腦上完成全部四個方案的第一階段基準訓練（PR #4，尚未合併），僅使用種子 0：DAWN 的 mAP50 為 0.635、VisDrone 為 0.291，COD10K 的 S-measure 為 0.853。這些只是基準模型：團隊的注意力、知識蒸餾及邊緣方法尚未以真實數據訓練。',
     ),
     courses: [],
     tech: ['Python', 'PyTorch', 'Ultralytics YOLO26', 'OpenCV', 'Gradio', 'Matplotlib', 'timm', 'pycocotools', 'PySODMetrics', 'pytest'],
@@ -363,11 +367,11 @@ export const PROJECTS: Project[] = [
     categories: ['ai'],
     summary: bi(
       'A Cantonese-speaking AI character for streaming, built with keithku321. I made the engine that turns her words into movement, reading the six tones straight from the text, and rebuilt her Live2D rig. She is not on air yet.',
-      '與 keithku321 共同開發、以廣東話直播的 AI 角色。本人編寫了把文字化為動作的引擎，直接從文字讀出六個聲調，並重建她的 Live2D 綁定。角色尚未開播。',
+      '與 keithku321 共同開發的廣東話 AI 角色，為直播而設。本人編寫了把文字化為動作的引擎，直接從文字讀出六個聲調，並重建她的 Live2D 綁定。角色尚未開播。',
     ),
     description: bi(
       'NØXELIA is a mischievous AI character meant to stream in natural Hong Kong Cantonese. keithku321 trains her language model on a home computer. My part begins where the text ends: a motion engine reads the tones of every sentence, settles on one mood and its strength, and moves her face, head and hands to match. I also rebuilt her Live2D rig, wrote live Cantonese speech-to-text for Discord and share the work of testing the model. She has no voice of her own yet and is not on air: safety filters must come first. The repository is private, so this page carries prose and counts only.',
-      'NØXELIA 是一個鬼馬的 AI 角色，目標是以地道香港廣東話直播。keithku321 在家用電腦上訓練她的語言模型，而本人的工作由文字完成後開始：動作引擎讀出每句的聲調，定出一種語氣及其強度，再帶動相應的表情、頭部及雙手。本人亦重建了她的 Live2D 綁定、為 Discord 編寫即時廣東話語音轉文字，並分擔模型測試工作。她目前未有自己的聲音，亦尚未開播，因為必須先完成安全過濾。由於程式庫為私人性質，本頁只提供文字說明及統計數字。',
+      'NØXELIA 是一個鬼馬的 AI 角色，目標是以地道香港廣東話直播。keithku321 在家用電腦上訓練她的語言模型，而本人的工作由文字完成後開始：動作引擎讀出每句的聲調，定出一種語氣及其強度，再帶動相應的表情、頭部及雙手。本人亦重建了她的 Live2D 綁定、為 Discord 編寫即時廣東話語音轉文字，並分擔模型測試工作。她目前未有自己的聲音，亦尚未開播，因為必須先完成安全過濾。由於儲存庫為私人性質，本頁只提供文字說明及統計數字。',
     ),
     courses: [],
     tech: ['Python', 'VTube Studio API', 'Live2D', 'Swift', 'ToJyutping', 'Qwen3.5', 'QLoRA', 'PyTorch', 'Ollama', 'llama.cpp', 'pytest'],
@@ -411,7 +415,7 @@ export const PROJECTS: Project[] = [
       ),
       bi(
         'Chat data stays out of the public repository: the style file and session state live in the user\'s home folder, and the project\'s rules forbid committing them.',
-        '聊天資料不會進入公開程式庫：風格檔及工作階段狀態存放於用戶的主資料夾，項目規則亦禁止提交這些內容。',
+        '聊天資料不會進入公開儲存庫：風格檔及工作階段狀態存放於用戶的主資料夾，項目規則亦禁止提交這些內容。',
       ),
       bi(
         'Written with AI assistance: Claude is the credited co-author on 8 of the 9 commits, all of which fall on one day.',
@@ -583,6 +587,11 @@ export function getProject(id: string): Project | undefined {
 // Newest videos first.
 export function videosNewestFirst(project: Project): Video[] {
   return [...project.videos].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// The film whose still stands for a project: the one its record names, or else the latest.
+export function coverFilm(project: Project): Video | undefined {
+  return project.videos.find((video) => video.url === project.cover) ?? videosNewestFirst(project)[0];
 }
 
 export type TimelineEntry =

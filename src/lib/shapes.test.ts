@@ -143,6 +143,32 @@ describe.each([
   });
 });
 
+describe('the strip behind a photograph', () => {
+  // Three case studies: the words beside the photograph on a wide sheet, and above it on a tablet and on a telephone.
+  const layouts: [string, Stage][] = [
+    ['desktop', { width: 1440, height: 900, box: { x: 740, y: 560, width: 560, height: 360 }, clear: { x: 148, y: 560, width: 530, height: 330 } }],
+    ['narrow desktop', { width: 1024, height: 768, box: { x: 520, y: 470, width: 464, height: 300 }, clear: { x: 40, y: 470, width: 420, height: 460 } }],
+    ['tablet', { width: 820, height: 1180, box: { x: 40, y: 760, width: 740, height: 470 }, clear: { x: 40, y: 420, width: 740, height: 292 } }],
+    ['telephone', { width: 390, height: 844, box: { x: 16, y: 600, width: 358, height: 240 }, clear: { x: 16, y: 330, width: 358, height: 222 } }],
+  ];
+
+  it.each(layouts)('never runs behind the words on a %s, and still shows', (_name, stage) => {
+    const strip = POSES.bar.outline(stage, 0);
+    const clear = stage.clear!;
+    for (let across = 0; across <= 24; across += 1) {
+      for (let down = 0; down <= 24; down += 1) {
+        expect(insideOutline(strip, clear.x + (clear.width * across) / 24, clear.y + (clear.height * down) / 24)).toBe(false);
+      }
+    }
+    // It can be seen past the edges of the photograph, or there would be no line at all.
+    const { box } = stage;
+    const outside = Array.from({ length: strip.length / 2 }, (_, index) => [strip[index * 2], strip[index * 2 + 1]]).filter(
+      ([x, y]) => x > 0 && x < stage.width && y > 0 && (x < box.x || x > box.x + box.width || y < box.y || y > box.y + box.height),
+    );
+    expect(outside.length).toBeGreaterThan(0);
+  });
+});
+
 describe('tearing an edge', () => {
   it('tears the same way every time, and never further than it is told to', async () => {
     const outline = POSES.square.outline(DESKTOP, 0);

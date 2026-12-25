@@ -21,9 +21,10 @@ import {
 } from '@/lib/shapes';
 
 /// How the shape finds its place. A page says which shape it owns with `data-shape="square"` on a section, and may mark
-/// the object the shape stands behind with `data-shape-anchor`. The sections are the shape's cues, in reading order: it
-/// holds the first one's pose and moves to the next as that section scrolls in. On navigation the page changes under the
-/// cover, and once the cover is ripped away the last page's shape melts into the new one's.
+/// the object the shape stands behind with `data-shape-anchor` and the words it must keep off with `data-shape-clear`. The
+/// sections are the shape's cues, in reading order: it holds the first one's pose and moves to the next as that section scrolls
+/// in. On navigation the page changes under the cover, and once the cover is ripped away the last page's shape melts into the
+/// new one's.
 
 // A section that owns the shape for a while, measured in page coordinates.
 interface Cue {
@@ -31,6 +32,8 @@ interface Cue {
   top: number;
   height: number;
   box: Box;
+  // The words that the shape must not run behind, marked with `data-shape-clear`.
+  clear?: Box;
   // Where the scroll stands when the pose is at rest.
   rest: number;
   // Which point of the outline is paired with the first point of the shape before it.
@@ -69,7 +72,9 @@ function readCues(height: number): Cue[] {
     const bounds = element.getBoundingClientRect();
     const anchor = element.querySelector<HTMLElement>('[data-shape-anchor]');
     const pin = element.querySelector<HTMLElement>('[data-shape-pin]');
+    const words = element.querySelector<HTMLElement>('[data-shape-clear]');
     const place = restingPlace(anchor ?? element);
+    const clear = words ? restingPlace(words) : undefined;
     const top = bounds.top + scroll;
     const offset = pin ? place.y - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) : place.y + scroll;
     const rest = index === 0 ? 0 : top - height * 0.2;
@@ -80,6 +85,7 @@ function readCues(height: number): Cue[] {
       rest,
       turn: 0,
       box: { ...place, y: pin ? offset : offset - rest },
+      clear: clear && { ...clear, y: clear.y - place.y + (pin ? offset : offset - rest) },
     };
   });
 }
@@ -122,7 +128,7 @@ export default function PageShape() {
       const { drift, outline, wake: wakeOf } = POSES[cue.pose];
       const travelled = (window.scrollY - cue.rest) * (reduced ? 1 : drift);
       const progress = reduced ? 0 : clamp01((scroll - (first ? 0 : cue.top)) / Math.max(1, cue.height - height));
-      const place = { width, height, box: { ...cue.box, y: cue.box.y - travelled } };
+      const place = { width, height, box: { ...cue.box, y: cue.box.y - travelled }, clear: cue.clear && { ...cue.clear, y: cue.clear.y - travelled } };
       if (wakeOf && !reduced) wake = wakeOf(place, progress);
       return turnOutline(outline(place, progress), cue.turn);
     };
@@ -190,7 +196,7 @@ export default function PageShape() {
       let before = change.amount < 1 && departed ? departed : null;
       cues.forEach((cue, index) => {
         const { outline } = POSES[cue.pose];
-        const box = { width, height, box: cue.box };
+        const box = { width, height, box: cue.box, clear: cue.clear };
         cue.turn = before ? bestTurn(before, outline(box, 0)) : 0;
         before = turnOutline(outline(box, index === 0 ? 1 : 0), cue.turn);
       });

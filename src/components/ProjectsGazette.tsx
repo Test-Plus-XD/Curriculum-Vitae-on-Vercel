@@ -16,13 +16,13 @@ import {
 import { markReady, playOnReveal } from '@/lib/reveal';
 import {
   CATEGORIES,
+  coverFilm,
   paginateEdition,
-  videosNewestFirst,
   type Category,
   type Highlight,
   type Project,
 } from '@/lib/projects';
-import { formatDate, pick } from '@/lib/i18n-text';
+import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
 import { parseYouTube } from '@/lib/youtube';
 import InlineVideo from './InlineVideo';
 import TransitionLink from './transition/TransitionLink';
@@ -132,7 +132,7 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
   const locale = useLocale();
   const t = useTranslations('projects');
   const title = pick(project.title, locale);
-  const video = videosNewestFirst(project)[0];
+  const video = coverFilm(project);
   const yt = video ? parseYouTube(video.url) : null;
   // The big stories carry the full description under a drop cap; the rest run the summary after a dateline.
   const feature = role === 'lead' || role === 'wide';
@@ -152,7 +152,7 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
         ))}
       </p>
       <h3 className="story-head">
-        <TransitionLink href={href} label={title} className="story-link">
+        <TransitionLink href={href} label={title} aria-label={title} className="story-link">
           <KeepCompounds text={title} />
         </TransitionLink>
       </h3>
@@ -176,7 +176,7 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
             <PlayCircle size={12} aria-hidden="true" />
             <span>
               {pick(video.title, locale)}{' '}
-              <span className="story-credit">{t('gazette.credit', { count: project.videos.length })}</span>
+              <span className="story-credit">{t(project.cover ? 'gazette.creditChosen' : 'gazette.credit', { count: project.videos.length })}</span>
             </span>
           </figcaption>
         )}
@@ -190,7 +190,7 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
             // A Chinese paper runs 【本報訊】 straight into the text; an English dateline takes a space.
             <span className="story-dateline">{`${t('gazette.place')}${locale === 'zh-hk' ? '' : ' '}`}</span>
           )}
-          {pick(body, locale)}
+          {forDropCap(pick(body, locale))}
         </p>
       </div>
       <dl className="story-meta">
@@ -213,14 +213,14 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
     </>
   );
   const box = figures.length > 0 && (
-    <dl className="story-figures">
+    <ul className="story-figures">
       {figures.map((fact) => (
-        <div key={fact.label.en}>
-          <dt>{pick(fact.label, locale)}</dt>
-          <dd>{`${fact.value.toLocaleString('en-GB', { minimumFractionDigits: fact.decimals ?? 0 })}${fact.suffix ?? ''}`}</dd>
-        </div>
+        <li key={fact.label.en}>
+          <b>{`${fact.value.toLocaleString('en-GB', { minimumFractionDigits: fact.decimals ?? 0 })}${fact.suffix ?? ''}`}</b>{' '}
+          <span>{pick(fact.label, locale)}</span>
+        </li>
       ))}
-    </dl>
+    </ul>
   );
 
   // The wide story sets two independent columns, so neither leaves a hole beside the other.
@@ -901,8 +901,9 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
       </div>
 
       {pages.length > 1 && (
+        // The steps are never truly disabled: a button that is would drop the keyboard's focus just when the last page is reached.
         <nav className="gazette-pager no-print" aria-label={t('gazette.pageOf', { page: page + 1, total: pages.length })}>
-          <button type="button" className="action-button pager-step pager-back" disabled={page === 0} onClick={() => go({ ...view, page: page - 1 })}>
+          <button type="button" className="action-button pager-step pager-back" aria-disabled={page === 0} onClick={() => page > 0 && go({ ...view, page: page - 1 })}>
             <ArrowLeft size={13} /> {t('gazette.previous')}
           </button>
           <ol className="pager-pages">
@@ -920,7 +921,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
               </li>
             ))}
           </ol>
-          <button type="button" className="action-button pager-step pager-on" disabled={page === last} onClick={() => go({ ...view, page: page + 1 })}>
+          <button type="button" className="action-button pager-step pager-on" aria-disabled={page === last} onClick={() => page < last && go({ ...view, page: page + 1 })}>
             {t('gazette.next')} <ArrowRight size={13} />
           </button>
           <p className="sr-only" aria-live="polite">

@@ -6,8 +6,8 @@
 import { rng } from './collage';
 import { TOWER } from './tower';
 
-// Below this width a page is one column, and a shape has no margin of its own to stand in.
-const NARROW = 700;
+// How much paper is left between a shape and the words it must keep off, in pixels.
+const MARGIN = 20;
 // How many points every outline has. Corners always fall exactly on a point, so straight edges stay straight.
 export const SHAPE_POINTS = 96;
 
@@ -23,11 +23,13 @@ export interface Box {
   height: number;
 }
 
-// Everything a pose may measure itself against: the window and the object it stands behind.
+// Everything a pose may measure itself against: the window, the object it stands behind and, if the page marks any, the words
+// that it must never run behind.
 export interface Stage {
   width: number;
   height: number;
   box: Box;
+  clear?: Box;
 }
 
 export type PoseName = 'wedge' | 'square' | 'capstone' | 'circle' | 'wheel' | 'sun' | 'bar' | 'thread' | 'hole';
@@ -106,6 +108,21 @@ function slab(x: number, y: number, width: number, height: number, degrees: numb
     const offsetY = down * height;
     return [x + offsetX * Math.cos(angle) - offsetY * Math.sin(angle), y + offsetX * Math.sin(angle) + offsetY * Math.cos(angle)];
   });
+}
+
+// How far a strip can run from a point before it would touch the words, or `most` if nothing is in its way. `stepX` and `stepY` are
+// the direction, one pixel long, and `half` is half the strip's thickness.
+function freeRun({ clear }: Stage, x: number, y: number, stepX: number, stepY: number, half: number, most: number): number {
+  if (!clear) return most;
+  const [left, top, right, bottom] = [clear.x - MARGIN, clear.y - MARGIN, clear.x + clear.width + MARGIN, clear.y + clear.height + MARGIN];
+  for (let run = 0; run < most; run += 4) {
+    for (const across of [-1, -0.5, 0, 0.5, 1]) {
+      const pointX = x + stepX * run - stepY * half * across;
+      const pointY = y + stepY * run + stepX * half * across;
+      if (pointX > left && pointX < right && pointY > top && pointY < bottom) return run;
+    }
+  }
+  return most;
 }
 
 // Moves a whole outline without changing its form.
@@ -356,17 +373,20 @@ export const POSES: Record<PoseName, Pose> = {
       return circleOutline(box.x + box.width * 0.72, box.y + box.height * 0.5, radius);
     },
   },
-  // The line, thrown across the page behind the photograph…
+  // The line, thrown across the page behind the photograph. It runs out from there both ways, and ends where it would meet the words:
+  // on a wide sheet they stand beside it, on a narrow one above.
   bar: {
     drift: 1,
-    outline: ({ width, height, box }) => {
-      const length = Math.hypot(width, height) * 1.6;
-      if (width >= NARROW) return sampleOutline(slab(box.x + box.width * 0.5, box.y + box.height * 0.5, clamp(Math.min(width, height) * 0.17, 56, 190), length, 28));
-      // On a phone the words stand right above the photograph, so the strip begins just over its edge and only runs down from there.
-      const [thickness, angle] = [92, (28 * Math.PI) / 180];
-      const above = (box.height * 0.5 + 46 - (thickness / 2) * Math.sin(angle)) / Math.cos(angle);
-      const middle = above - length / 2;
-      return sampleOutline(slab(box.x + box.width * 0.5 + middle * Math.sin(angle), box.y + box.height * 0.5 - middle * Math.cos(angle), thickness, length, 28));
+    outline: (stage) => {
+      const { width, height, box } = stage;
+      const thickness = clamp(Math.min(width, height) * 0.17, 92, 190);
+      const [middleX, middleY] = [box.x + box.width * 0.5, box.y + box.height * 0.5];
+      const [across, down] = [Math.sin((28 * Math.PI) / 180), Math.cos((28 * Math.PI) / 180)];
+      const reach = Math.hypot(width, height) * 0.8;
+      const above = freeRun(stage, middleX, middleY, across, -down, thickness / 2, reach);
+      const below = freeRun(stage, middleX, middleY, -across, down, thickness / 2, reach);
+      const shift = (above - below) / 2;
+      return sampleOutline(slab(middleX + across * shift, middleY - down * shift, thickness, above + below, 28));
     },
     entrance: ({ width, height, box }) => {
       const thickness = clamp(Math.min(width, height) * 0.17, 56, 190);

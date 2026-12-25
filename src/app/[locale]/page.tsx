@@ -75,7 +75,8 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
       sound: th('entry.sound'),
       kind: th('entry.kind'),
       one: th('entry.one'),
-      two: th('entry.two'),
+      // English puts a space between the meaning and its example, Chinese does not.
+      two: th('entry.two') + (inChinese ? '' : ' '),
       example: th('entry.example'),
       three: th('entry.three'),
     },

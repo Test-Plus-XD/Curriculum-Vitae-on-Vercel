@@ -31,6 +31,13 @@ export function thumbnailUrl(id: string): string {
   return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 }
 
+// The same still in every size that YouTube keeps for all films, as a `srcset`. The two larger ones carry black bars above and
+// below, which a 16:9 frame cuts off.
+export function stillSet(id: string): string {
+  const sizes = { mqdefault: 320, hqdefault: 480, sddefault: 640 };
+  return Object.entries(sizes).map(([size, width]) => `https://img.youtube.com/vi/${id}/${size}.jpg ${width}w`).join(', ');
+}
+
 export function embedUrl(id: string): string {
   return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
 }

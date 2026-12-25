@@ -23,11 +23,11 @@ function coauthorship(project: Project, locale: Locale): Block[] {
     project.coauthored.visibility === 'public'
       ? either(
           `This is a co-authored project. The repository belongs to ${owner} and is public.`,
-          `這是協作項目，程式庫屬 ${owner} 所有，並已公開。`,
+          `這是協作項目，儲存庫屬 ${owner} 所有，並已公開。`,
         )
       : either(
           `This is a co-authored project. The repository belongs to ${owner} and is private, so there is no link to it.`,
-          `這是協作項目，程式庫屬 ${owner} 所有，並不公開，因此沒有連結。`,
+          `這是協作項目，儲存庫屬 ${owner} 所有，並不公開，因此沒有連結。`,
         ),
   ];
 }

@@ -62,7 +62,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
             <span className="eyebrow-dot" aria-hidden="true" />
             <Scramble text={t('eyebrow')} />
           </p>
-          <p className="hero-lede">{t('intro')}</p>
+          <p className="hero-lede">{t('intro', COUNTS)}</p>
         </div>
         <DadaTypography as="h1" text={t('title')} className="hero-title font-title" colorShift intensity={1} />
         <ReadymadeFigure work="duchamp" number={2} />

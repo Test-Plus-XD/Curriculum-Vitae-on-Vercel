@@ -1291,6 +1291,14 @@
     .cursor-invert {
       display: none;
     }
+
+    /* A finger needs more than the height of a line of small type; the lines themselves stay where they are. */
+    .footer-pages a,
+    .footer-base a,
+    .footer-link {
+      margin-block: -7px;
+      padding-block: 7px;
+    }
   }
 
   /* ---- a sheet torn along its upper edge */
@@ -1332,11 +1340,6 @@
   .dada-char {
     display: inline-block;
     transform-style: preserve-3d;
-  }
-
-  .dada-space {
-    display: inline-block;
-    width: 0.25em;
   }
 
   .glitch-text {
@@ -1513,7 +1516,7 @@
     transition-duration: 0.06s;
   }
 
-  .action-button:disabled {
+  .action-button:is(:disabled, [aria-disabled="true"]) {
     pointer-events: none;
   }
 
@@ -2302,7 +2305,7 @@
     --sheet-under: #ddd2ba;
     --sheet-wash: rgba(237, 228, 208, 0.38);
     --sheet-edge: rgba(130, 95, 40, 0.16);
-    --sheet-screen: rgba(237, 228, 208, 0.36);
+    --still-paper: var(--sheet);
     --flap-hi: #f6efdf;
     --flap-lo: #ddd1b5;
     margin-top: 8px;
@@ -2314,7 +2317,6 @@
     --sheet-under: #92918c;
     --sheet-wash: rgba(178, 177, 173, 0.62);
     --sheet-edge: rgba(24, 24, 23, 0.28);
-    --sheet-screen: rgba(214, 213, 208, 0.7);
     --flap-hi: #cac9c3;
     --flap-lo: #9d9c97;
   }
@@ -2734,37 +2736,6 @@
     outline-offset: -3px;
   }
 
-  .story-plate img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) sepia(0.2) contrast(1.25) brightness(1.04);
-    transition: filter 0.6s, scale 0.9s var(--ease-out);
-  }
-
-  /* A coarse halftone screen over the photograph; it lifts to full colour when you look closer. */
-  .story-plate::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle, transparent 0.75px, var(--sheet-screen) 1.5px) 0 0 / 4px 4px;
-    transition: opacity 0.6s;
-  }
-
-  .dark .story:not(:hover) .story-plate img {
-    filter: grayscale(1) contrast(1.25) brightness(1.04);
-  }
-
-  .story:hover .story-plate img {
-    filter: none;
-    scale: 1.04;
-  }
-
-  .story:hover .story-plate::after {
-    opacity: 0;
-  }
-
   .story-photo figcaption {
     display: flex;
     align-items: baseline;
@@ -2931,14 +2902,13 @@
     border-block: 3px double var(--rule);
   }
 
-  .story-figures div {
+  .story-figures li {
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    flex-direction: column;
     gap: 2px;
   }
 
-  .story-figures dd {
+  .story-figures b {
     color: var(--red);
     font-family: var(--font-title);
     font-size: clamp(34px, 3.6vw, 50px);
@@ -2948,7 +2918,7 @@
     line-height: 0.92;
   }
 
-  .story-figures dt {
+  .story-figures span {
     color: var(--ink-2);
     font-size: 12.5px;
     line-height: 1.35;
@@ -3314,7 +3284,7 @@
     --button-cut: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%);
   }
 
-  .pager-step:disabled {
+  .pager-step[aria-disabled="true"] {
     opacity: 0.28;
   }
 
@@ -4020,34 +3990,6 @@
     height: auto;
   }
 
-  .detail-photo-plate img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    filter: grayscale(1) sepia(0.2) contrast(1.25) brightness(1.04);
-    transition: filter 0.6s, scale 0.9s var(--ease-out);
-  }
-
-  .detail-photo-plate::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(circle, transparent 0.75px, rgba(246, 239, 226, 0.38) 1.5px) 0 0 / 4px 4px;
-    transition: opacity 0.6s;
-  }
-
-  .detail-photo:hover .detail-photo-plate img,
-  .detail-photo:focus-within .detail-photo-plate img {
-    filter: none;
-    scale: 1.04;
-  }
-
-  .detail-photo:hover .detail-photo-plate::after,
-  .detail-photo:focus-within .detail-photo-plate::after {
-    opacity: 0;
-  }
-
   .detail-photo figcaption {
     display: flex;
     flex-wrap: wrap;
@@ -4288,6 +4230,11 @@
     letter-spacing: -0.03em;
     line-height: 0.74;
     white-space: nowrap;
+  }
+
+  /* The tail of a comma hangs far below the figures, and must not strike through the words under them. */
+  .fact-lead-value.has-comma {
+    padding-bottom: 0.15em;
   }
 
   .fact-lead-label {
@@ -4695,35 +4642,63 @@
     aspect-ratio: 16 / 9;
     overflow: hidden;
     padding: 0;
-    background: #2a2420;
   }
 
-  /* Film stills are printed as halftones and take their colour back when pointed at, as in the newspaper. */
+  /* A film still is printed in one warm black ink on the paper it lies on: white is the bare paper, and a fine screen of dots lies
+     over the rest. Pointing at it lifts the ink and bleaches the paper, which leaves the film's own colours. */
+  .press-thumb,
+  .video-thumb {
+    isolation: isolate;
+    background-color: var(--still-paper, var(--scrap));
+    transition: background-color 0.5s;
+  }
+
+  .press-thumb img,
   .video-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: grayscale(1) sepia(0.2) contrast(1.25) brightness(1.04);
-    transition: transform 0.8s var(--ease-out), filter 0.4s;
+    filter: grayscale(1) contrast(1.1) brightness(1.3);
+    mix-blend-mode: multiply;
+    transition: filter 0.5s, scale 0.9s var(--ease-out);
   }
 
-  .video-thumb::after {
+  :is(.press-thumb, .video-thumb)::before,
+  :is(.press-thumb, .video-thumb)::after {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, transparent 0.75px, rgba(246, 239, 226, 0.38) 1.5px) 0 0 / 4px 4px;
+    z-index: 1;
     pointer-events: none;
-    transition: opacity 0.4s;
+    transition: opacity 0.5s;
   }
 
-  .video-thumb:hover img,
-  .video-thumb:focus-visible img {
-    transform: scale(1.05);
+  /* No ink is blacker than this one. */
+  :is(.press-thumb, .video-thumb)::before {
+    background: #2e2620;
+    mix-blend-mode: lighten;
+  }
+
+  :is(.press-thumb, .video-thumb)::after {
+    background: radial-gradient(circle, rgba(20, 14, 10, 0.55) 0.7px, transparent 1.5px) 0 0 / 4px 4px;
+    mix-blend-mode: soft-light;
+  }
+
+  :is(.story:hover, .detail-photo:hover, .detail-photo:focus-within) .press-thumb,
+  .video-thumb:is(:hover, :focus-visible) {
+    background-color: #fff;
+  }
+
+  :is(.story:hover, .detail-photo:hover, .detail-photo:focus-within) .press-thumb img,
+  .video-thumb:is(:hover, :focus-visible) img {
     filter: none;
+    scale: 1.04;
   }
 
-  .video-thumb:hover::after,
-  .video-thumb:focus-visible::after {
+  :is(.story:hover, .detail-photo:hover, .detail-photo:focus-within) .press-thumb::before,
+  :is(.story:hover, .detail-photo:hover, .detail-photo:focus-within) .press-thumb::after,
+  .video-thumb:is(:hover, :focus-visible)::before,
+  .video-thumb:is(:hover, :focus-visible)::after {
     opacity: 0;
   }
 
@@ -5218,6 +5193,13 @@
     text-decoration: none;
   }
 
+  @media (pointer: coarse) {
+    .cv-more {
+      margin-block: 3px -7px;
+      padding-block: 7px;
+    }
+  }
+
   .cv-more:hover {
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -5527,6 +5509,19 @@
     overflow: clip;
   }
 
+  /* Once the wedge has passed, a hand as large as a poster reaches in from the edge of the window and lays its finger on the CV,
+     which overlaps the poster by 34svh (see .page-cv). It belongs to the scroll scene, so the still edition does without it. */
+  .hero-hand {
+    --reach: 82vw;
+    position: absolute;
+    right: calc(var(--reach) * -0.05);
+    bottom: calc(34svh - 40px);
+    display: none;
+    width: var(--reach);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :where(html:not([data-still])) {
       .collage-hero {
@@ -5537,6 +5532,28 @@
         position: sticky;
         top: 0;
       }
+
+      .hero-hand {
+        display: block;
+      }
+    }
+  }
+
+  .hero-hand .cut {
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    .hero-hand {
+      --reach: 60vw;
+      bottom: calc(34svh - 108px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-hand {
+      --reach: min(43vw, 760px);
     }
   }
 
@@ -5659,6 +5676,7 @@
   /* The way to the CV: a minibus windscreen plate, hand painted in red with the driver's cue in blue. */
   .minibus-plate {
     display: grid;
+    text-decoration: none;
     grid-template-columns: auto auto;
     align-items: center;
     column-gap: 10px;
@@ -5914,14 +5932,14 @@
     border-block: 1px solid var(--ink-black);
   }
 
-  .hero-notice p {
+  .hero-notice-label + p {
     font-family: var(--font-type);
     font-size: clamp(15px, 1.3vw, 19px);
     line-height: 1.36;
     text-wrap: pretty;
   }
 
-  .locale-zh .hero-notice p {
+  .locale-zh .hero-notice-label + p {
     font-family: var(--font-zh);
     font-size: clamp(16px, 1.45vw, 21px);
   }
@@ -5995,6 +6013,10 @@
     .frag-horse {
       right: 6%;
       bottom: 190px;
+    }
+
+    .frag-type {
+      right: 12%;
     }
 
     .horse-ticket {
@@ -6118,7 +6140,9 @@
       gap: 18px;
     }
 
+    /* The room on its right is for the step it takes when it is pointed at. */
     .index-title {
+      margin-right: 14px;
       white-space: nowrap;
     }
 
@@ -6356,7 +6380,7 @@
 
   .page-404 .readymade-label {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 26px);
     left: 50%;
     z-index: 3;
     flex-wrap: nowrap;
@@ -6392,10 +6416,12 @@
       justify-content: space-between;
     }
 
-    /* Clear of the pasted letters: from the middle of the hole towards the second four. */
+    /* Clear of the pasted letters and of the second four: a narrow slip hung from the lower edge of the hole. */
     .page-404 .readymade-label {
-      top: calc(100% - 20px);
-      translate: calc(var(--figure) * 0.06) 0;
+      top: calc(100% - 4px);
+      flex-direction: column;
+      align-items: flex-start;
+      translate: calc(var(--figure) * 0.1) 0;
     }
 
     .note-404 {
@@ -6410,7 +6436,7 @@
     }
 
     .message-404 {
-      margin-top: 74px;
+      margin-top: 100px;
     }
 
     .ransom-404 {

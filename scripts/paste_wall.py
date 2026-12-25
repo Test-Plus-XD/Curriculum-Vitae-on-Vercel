@@ -1,7 +1,10 @@
 # Pastes up the wall of old papers that lies behind the CV: python paste_wall.py <fonts folder> <public/images folder> <out folder>
-# Everything on it is made here: the papers are drawn, the prints are the site's own halftone cut-outs and the words are the CV's.
+# Everything on it is made here: the papers are drawn, the prints are the site's own halftone cut-outs, and the columns are set with the
+# site's own copy, sentence after sentence. Nothing on the wall is made-up text: whoever reads it, or has it read by a machine, reads the
+# owner's words. Run it from the repository.
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -22,10 +25,19 @@ SLATE = (96, 86, 75)
 # How far the finished wall is faded towards one flat paper, and which paper that is.
 FADE, GROUND = 0.42, (221, 210, 188)
 
-ENGLISH = ('Computer studies graduate with hands-on full-stack experience across web, Android and iOS. Independently designed, built and deployed a restaurant '
-           'platform: front end, back end, real-time chat and payments. Comfortable moving across languages and frameworks, and eager to bring that adaptability '
-           'to a professional team. Take the newspaper. Take the scissors. Choose an article as long as you mean to make your poem. ').split()
-CHINESE = '具備涵蓋網頁及流動平台的全端開發實務經驗曾獨立設計開發並部署餐廳搜尋平台包括前端後端即時系統及第三方服務整合能靈活運用多種程式語言及框架並樂於將此適應力應用於專業開發團隊之中拿起報紙拿起剪刀剪下每一個字放進袋子輕輕搖勻'
+
+# The profile and the summary of every project, in both languages, as they stand in the site's records.
+def records():
+    string = r"'((?:[^'\\]|\\.)*)'"
+    pairs = []
+    for name in ('profile.ts', 'projects.ts'):
+        text = Path('src/lib', name).read_text(encoding='utf-8')
+        pairs += re.findall(rf"(?:summary|SUMMARY)\b[^'(]*\bbi\(\s*{string},\s*{string}", text)
+    assert len(pairs) > 10, 'the records are written differently now'
+    return tuple([part.replace("\\'", "'") for part in language] for language in zip(*pairs))
+
+
+ENGLISH, CHINESE = records()
 
 
 # A font file at a size and, where the file is variable, a weight.
@@ -77,37 +89,42 @@ def mottle(image, strength=7):
     return Image.fromarray(np.clip(np.asarray(image, dtype=np.float32) + shade[..., None], 0, 255).astype('uint8'))
 
 
-# Columns of small type under a rule, set solid as in a newspaper.
+# Columns of small type, set solid as in a newspaper: the records one after another from a chance beginning, a rule between them.
 def columns(sheet, box, count, size, chinese=False, ink=INK):
     draw = ImageDraw.Draw(sheet)
     left, top, right, bottom = box
     gap = size * 1.6
     width = (right - left - gap * (count - 1)) / count
     font = face('serifhk.ttf', size, 500) if chinese else face('elite.ttf', size)
+    copy = CHINESE if chinese else ENGLISH
     # Each piece is measured once: a wall holds several thousand of them.
-    lengths = {piece: font.getlength(piece) for piece in (set(CHINESE) if chinese else {word + ' ' for word in ENGLISH})}
+    lengths = {}
+    story, pieces = dice.randrange(len(copy)), []
     for column in range(count):
         x = left + column * (width + gap)
         y = top
         while y < bottom:
-            if dice.random() < 0.03:
+            if not pieces:
                 draw.line((x, y + size * 0.6, x + width, y + size * 0.6), fill=ink, width=1)
                 y += size * 1.35
-                continue
-            line = ''
-            used = 0
-            while True:
-                piece = dice.choice(CHINESE) if chinese else dice.choice(ENGLISH) + ' '
-                if used + lengths[piece] > width:
+                story = (story + 1) % len(copy)
+                # Latin words stay whole within Chinese copy.
+                pieces = re.findall(r"[A-Za-z0-9.+#’'/-]+ ?|.", copy[story]) if chinese else [word + ' ' for word in copy[story].split()]
+            line, used = '', 0
+            while pieces:
+                piece = pieces[0]
+                if piece not in lengths:
+                    lengths[piece] = font.getlength(piece)
+                if line and used + lengths[piece] > width:
                     break
-                line += piece
+                line += pieces.pop(0)
                 used += lengths[piece]
             draw.text((x, y), line, font=font, fill=ink)
             y += size * 1.35
 
 
 # Newsprint: a heavy headline over columns.
-def newspaper(size, headline, head_size, count=3, body=15, chinese=False, paper=NEWSPRINT):
+def newspaper(size, headline, head_size, count=3, body=11, chinese=False, paper=NEWSPRINT):
     sheet = Image.new('RGB', size, paper)
     draw = ImageDraw.Draw(sheet)
     pad = 46
@@ -195,19 +212,19 @@ def age(wall):
 # The wide wall, for a window that is broader than it is high. The middle is left to newsprint, because the CV covers it.
 def wide():
     wall = Image.new('RGB', (2400, 1500), NEWSPRINT)
-    paste(wall, newspaper((1500, 1240), 'HONG KONG', 210, 6), (1180, 700), 2.2)
+    paste(wall, newspaper((1500, 1240), 'HONG KONG', 210, 7), (1180, 700), 2.2)
     paste(wall, newspaper((900, 700), '軟件開發', 190, 5, chinese=True, paper=PALE), (1560, 1180), -4)
     paste(wall, newspaper((1000, 620), 'MERZ', 260, 4), (760, 240), -3)
     paste(wall, squared((760, 900)), (230, 1130), 7)
     paste(wall, poster((640, 760), '達', face('serifhk.ttf', 760, 900), KRAFT, INK, (-40, 0)), (150, 380), -6)
     paste(wall, printed(Image.new('RGB', (660, 640), PALE), 'duchamp', (10, -40), 700, 0.72), (330, 1240), -4)
     paste(wall, poster((330, 900), 'A', face('unbounded.ttf', 720, 900), SLATE, NEWSPRINT, (-60, 40)), (590, 1180), 5)
-    paste(wall, newspaper((560, 520), None, 0, 3, 14), (560, 640), 11)
+    paste(wall, newspaper((560, 520), None, 0, 3), (560, 640), 11)
     paste(wall, poster((700, 560), '達', face('serifhk.ttf', 660, 900), NEWSPRINT, INK, (90, 10)), (2240, 250), 7)
     paste(wall, printed(Image.new('RGB', (640, 860), GREEN), 'hausmann', (-30, 10), 760, 0.76), (2170, 800), -5)
     paste(wall, squared((520, 430), BLUE, (168, 178, 178)), (1890, 560), 12)
     paste(wall, poster((900, 330), 'DADA', face('unbounded.ttf', 300, 900), SLATE, PALE), (2100, 1350), 4)
-    paste(wall, newspaper((430, 640), '號外', 150, 2, 15, chinese=True), (1850, 1080), -9)
+    paste(wall, newspaper((430, 640), '號外', 150, 2, chinese=True), (1850, 1080), -9)
     return age(wall)
 
 
@@ -227,7 +244,7 @@ def tall():
 
 # One sheet of newsprint, very faint, for the fields that carry large type.
 def newsprint():
-    sheet = newspaper((1650, 1500), None, 0, 6, 16, paper=NEWSPRINT)
+    sheet = newspaper((1650, 1500), None, 0, 8, paper=NEWSPRINT)
     pixels = np.asarray(sheet, dtype=np.float32) * 0.2 + np.array(NEWSPRINT, dtype=np.float32) * 0.8
     return Image.fromarray(pixels.astype('uint8'))
 

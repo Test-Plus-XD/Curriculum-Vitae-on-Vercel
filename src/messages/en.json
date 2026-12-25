@@ -80,7 +80,7 @@
   "projects": {
     "eyebrow": "Portfolio",
     "title": "Projects",
-    "intro": "Coursework, capstone and co-authored projects, each filed with its measured facts, engineering notes and recorded demonstrations.",
+    "intro": "{projects} projects: coursework, a capstone and co-authored work. {caseFiles} come with measured figures and engineering notes, and there are {videos} recorded demonstrations between them.",
     "filterLabel": "Filter projects by category",
     "all": "All",
     "mobile": "Mobile",
@@ -116,6 +116,7 @@
       "filedUnder": "Filed under",
       "place": "HONG KONG –",
       "credit": "Still from the {count, plural, one {only reel} other {latest of # reels}}",
+      "creditChosen": "Still from one of {count} reels",
       "poster": "Poster drawn from the repository"
     },
     "index": "Inside this edition"
@@ -188,7 +189,7 @@
     "beat": "da",
     "entry": {
       "word": "dada",
-      "sound": "/ˈdɑːdɑː/",
+      "sound": "/da.da/",
       "kind": "n., French",
       "one": "a child’s word for a horse; a hobby-horse.",
       "two": "the subject one cannot stop talking about:",
@@ -209,7 +210,7 @@
     "hausmann": {
       "artist": "After Raoul Hausmann",
       "title": "The Spirit of Our Time, 1920",
-      "note": "A head with no thoughts of its own, only the instruments fixed to it: a pocket watch, a tape measure, spectacles, a cup and a grade card reading 3.8.",
+      "note": "Hausmann’s wooden head has no thoughts of its own, only the instruments fixed to it: a pocket watch, a tape measure, spectacles, a cup and, in this copy, a grade card reading 3.8.",
       "action": "Refit the head"
     },
     "duchamp": {

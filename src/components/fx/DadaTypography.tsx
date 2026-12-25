@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ElementType } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ElementType } from 'react';
 import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
 import { glyphCount, initialDisplacement, makeDisplacements, segmentText, type Displacement } from '@/lib/text-fx';
 
@@ -161,7 +161,8 @@ export default function DadaTypography({
         <span className="dada-letters" aria-hidden="true">
           {segments.map((segment, place) =>
             segment.type === 'space' ? (
-              <span key={place} className="dada-space" />
+              // A real space, so that it vanishes where a line ends instead of indenting the next one.
+              <Fragment key={place}> </Fragment>
             ) : segment.type === 'word' ? (
               <span key={place} className="dada-word">
                 {segment.chars.map((char, position) => glyph(char, `${place}-${position}`))}

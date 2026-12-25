@@ -116,8 +116,8 @@ export const viewport: Viewport = {
 const EMAIL_PLAIN = '<!--email_off-->';
 const EMAIL_PLAIN_END = '<!--/email_off-->';
 
-// Shows everything where there is no JavaScript to bring it in.
-const NO_SCRIPT_CSS = '[data-fx-hide]{opacity:1!important;animation:none!important}';
+// Without JavaScript, everything that it would have brought in is shown, and the buttons, which could do nothing, are left out.
+const NO_SCRIPT_CSS = '[data-fx-hide]{opacity:1!important;animation:none!important}button{display:none!important}';
 
 // The document around every page. `js-fx` lets CSS pre-hide elements that GSAP will animate in, so nothing flashes before hydration.
 // The one inline script is the gate: before the first paint it decides whether the visitor is a machine, which gets the finished page

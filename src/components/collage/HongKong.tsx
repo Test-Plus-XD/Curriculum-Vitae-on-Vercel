@@ -1,3 +1,5 @@
+import type { MouseEvent } from 'react';
+
 /// Two scraps of Hong Kong street print, drawn for this page: no operator's name, logo or livery is copied. Their lettering is
 /// painted from attributes, because it is scenery and says nothing about the owner.
 
@@ -22,15 +24,15 @@ export function TramTicket() {
 }
 
 // The way to the CV, painted like the plate in a minibus windscreen: the destination in big red characters and, at the side in
-// blue, 有落 ("getting off"), which is what one calls out for the driver to stop. A real button with a plain label.
-export function MinibusPlate({ label, onClick }: { label: string; onClick: () => void }) {
+// blue, 有落 ("getting off"), which is what one calls out for the driver to stop. A real link with a plain label.
+export function MinibusPlate({ label, href, onClick }: { label: string; href: string; onClick: (event: MouseEvent) => void }) {
   return (
-    <button type="button" className="minibus-plate" onClick={onClick}>
+    <a href={href} className="minibus-plate" onClick={onClick}>
       <span className="minibus-side" lang="zh-HK" aria-hidden="true" data-glyphs="有落" />
       <span className="minibus-main" lang="zh-HK" aria-hidden="true" data-glyphs="履歷" />
       <span className="minibus-label">
         {label} <span aria-hidden="true" data-glyphs="↓" />
       </span>
-    </button>
+    </a>
   );
 }

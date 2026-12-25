@@ -1,10 +1,10 @@
-import { Group, Vector3 } from 'three';
+import { Box3, Group, Mesh, Raycaster, Vector3, type Object3D } from 'three';
 import { gsap } from '@/lib/gsap';
 import { eachMaterial, loadModel, measure } from '../readymade/assets';
 import type { Stage } from '../readymade/stage';
 import { FOUND_OBJECTS, type FoundObject } from './objects';
 
-// Where one object hangs: the string meets the object's top centre at this point, in world units.
+// Where one object hangs: the string takes hold of the object at this point, in world units.
 interface Spot {
   x: number;
   y: number;
@@ -44,7 +44,14 @@ interface Framing {
   lookY: number;
 }
 
-function frameFor(stage: Stage, spots: readonly Spot[]): Framing {
+// How much room the picture leaves above the highest object, for the wire and its tags, and below the lowest one, for the swing
+// and the slipped red plate. In world units, as the objects' sizes are.
+const HEADROOM = 0.72;
+const FOOTROOM = 0.24;
+
+// Frames everything that hangs: as wide as the stage allows, and never so close that the lowest object leaves it. An object hangs
+// down from its spot by its whole height, and turning it shows its widest side.
+function frameFor(stage: Stage, hung: readonly Hung[]): Framing {
   const tan = Math.tan((stage.camera.fov * Math.PI) / 360);
   const aspect = Math.max(0.25, stage.width / stage.height);
   let minX = Infinity;
@@ -52,20 +59,35 @@ function frameFor(stage: Stage, spots: readonly Spot[]): Framing {
   let minY = Infinity;
   let maxY = -Infinity;
   let nearZ = -Infinity;
-  spots.forEach((spot, i) => {
-    const half = ((FOUND_OBJECTS[i]?.size ?? 1.8) * spot.scale) / 2;
-    minX = Math.min(minX, spot.x - half);
-    maxX = Math.max(maxX, spot.x + half);
-    minY = Math.min(minY, spot.y - half);
-    maxY = Math.max(maxY, spot.y + half);
+  for (const { spot, unit, above, below, breadth } of hung) {
+    const scale = unit * spot.scale;
+    minX = Math.min(minX, spot.x - (breadth * scale) / 2);
+    maxX = Math.max(maxX, spot.x + (breadth * scale) / 2);
+    minY = Math.min(minY, spot.y - below * scale);
+    maxY = Math.max(maxY, spot.y + above * scale);
     nearZ = Math.max(nearZ, spot.z);
+  }
+  const z = Math.max((maxX - minX) / (2 * tan * aspect) + nearZ, (maxY - minY + HEADROOM + FOOTROOM) / (2 * tan) + nearZ, 3.4);
+  return { z, lookY: minY - FOOTROOM + z * tan };
+}
+
+// Where a string takes hold of an object: straight above its middle, on its real surface. The top of the box around a tilted
+// object is often only air. An object that is open in the middle is held by its highest point.
+function gripOf(object: Object3D, box: Box3, centre: Vector3): Vector3 {
+  const down = new Raycaster(new Vector3(centre.x, box.max.y + 1, centre.z), new Vector3(0, -1, 0));
+  const surface = down.intersectObject(object, true)[0]?.point;
+  if (surface && surface.y > centre.y) return surface.clone();
+  const highest = new Vector3(centre.x, -Infinity, centre.z);
+  const corner = new Vector3();
+  object.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    const corners = part.geometry.getAttribute('position');
+    for (let index = 0; index < corners.count; index += 1) {
+      corner.fromBufferAttribute(corners, index).applyMatrix4(part.matrixWorld);
+      if (corner.y > highest.y) highest.copy(corner);
+    }
   });
-  // Fill the width; use most of the height, keeping a little headroom for the wire and its tags.
-  const z = Math.max((maxX - minX) / (2 * tan * aspect) + nearZ, (maxY - minY) / (2 * tan * 0.82) + nearZ, 3.4);
-  // Aim a touch under the centre, so the prints sit slightly above the middle and the label card can overlap
-  // the stage's bottom edge without covering an object.
-  const lookY = (minY + maxY) / 2 - 0.1 * (z * tan);
-  return { z, lookY };
+  return highest;
 }
 
 interface Hung {
@@ -80,25 +102,21 @@ interface Hung {
   body: Group;
   // Catalogue size divided by the object's longest measured side (scale before the spot multiplier).
   unit: number;
-  // Offset that puts the measured top centre on the hanging point, before scaling.
-  pivot: { x: number; y: number; z: number };
+  // The point that the string holds, how far the object reaches above and below it, and its widest side; all before scaling.
+  grip: Vector3;
+  above: number;
+  below: number;
+  breadth: number;
   spot: Spot;
   phase: number;
-  // World y of the hanging point, before the entrance offset.
-  baseY: number;
   // Damped-spring state for a tap: an angular offset and its velocity.
   push: { angle: number; vel: number };
   // Spin added by the last tap, decaying back to the idle turn.
   spinKick: number;
-  // Entrance offsets, all additive so the idle animation never fights the entrance tween.
-  fall: { y: number };
-  swing: { z: number; x: number };
-  twirl: { y: number };
   spinAngle: number;
 }
 
 export interface ObjetsPiece {
-  intro: gsap.core.Timeline;
   // Number of objects actually hung (a failed model is left out).
   count: number;
   // Re-frame the mobile after the stage resizes (browser zoom, rotation); re-hangs on a composition change.
@@ -108,7 +126,7 @@ export interface ObjetsPiece {
   look(x: number, y: number): void;
   // Scroll progress of the figure through the viewport (0…1).
   scroll(progress: number): void;
-  // A tap sets the prints swinging and gives their turn a shove.
+  // A breath of wind, on arrival and at every tap, sets the prints swinging and gives their turn a shove.
   gust(): void;
   // Where object `index` hangs, in CSS px inside the stage.
   anchor(index: number, out: { x: number; y: number }): void;
@@ -151,13 +169,14 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
     const { box, size, centre } = measure(object);
     const unit = spec.size / Math.max(size.x, size.y, size.z, 0.001);
     const s = unit * spot.scale;
+    const grip = gripOf(object, box, centre);
     const hang = new Group();
     hang.position.set(spot.x, spot.y, spot.z);
     const spin = new Group();
     const body = new Group();
     body.scale.setScalar(s);
-    // The object's top centre becomes the hanging point, so the pendulum pivots where the string meets it.
-    body.position.set(-centre.x * s, -box.max.y * s, -centre.z * s);
+    // The place where the string holds it becomes the hanging point, so the pendulum pivots there.
+    body.position.set(-grip.x * s, -grip.y * s, -grip.z * s);
     body.add(object);
     spin.add(body);
     hang.add(spin);
@@ -169,20 +188,19 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
       spin,
       body,
       unit,
-      pivot: { x: centre.x, y: box.max.y, z: centre.z },
+      grip,
+      above: box.max.y - grip.y,
+      below: grip.y - box.min.y,
+      breadth: Math.max(size.x, size.z),
       spot,
       phase: index * 1.73,
-      baseY: spot.y,
       push: { angle: 0, vel: 0 },
       spinKick: 0,
-      fall: { y: 0 },
-      swing: { z: 0, x: 0 },
-      twirl: { y: 0 },
       spinAngle: index * 0.6,
     });
   }
 
-  let framing = frameFor(stage, currentSpots);
+  let framing = frameFor(stage, hung);
 
   const applyCamera = () => {
     stage.camera.position.set(0, framing.lookY + 0.15, framing.z);
@@ -194,11 +212,10 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
   // Re-hang one print on a spot: position, scale and the offset the string holds it by.
   const place = (h: Hung, spot: Spot) => {
     h.spot = spot;
-    h.baseY = spot.y;
     h.hang.position.set(spot.x, spot.y, spot.z);
     const s = h.unit * spot.scale;
     h.body.scale.setScalar(s);
-    h.body.position.set(-h.pivot.x * s, -h.pivot.y * s, -h.pivot.z * s);
+    h.body.position.set(-h.grip.x * s, -h.grip.y * s, -h.grip.z * s);
   };
 
   // Everything animated is created inside this factory, which the canvas calls inside its useGSAP
@@ -208,17 +225,8 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
     const scrolled = { p: 0.5 };
     const lookX = gsap.quickTo(look, 'x', { duration: 1.1, ease: 'power3' });
     const lookY = gsap.quickTo(look, 'y', { duration: 1.1, ease: 'power3' });
-    const intro = gsap.timeline({ paused: true, defaults: { duration: 1, ease: 'soviet' } });
-
-    // Drop in from above the wire, one after another, and spin up to their idle turn.
-    hung.forEach((h, i) => {
-      intro.from(h.fall, { y: 2.9, duration: 1.4, ease: 'bounce.out' }, i * 0.09);
-      intro.from(h.swing, { z: (i % 2 ? -1 : 1) * 0.32, duration: 1.2, ease: 'power2.out' }, i * 0.09);
-      intro.from(h.twirl, { y: (i % 2 ? -1 : 1) * Math.PI * 1.4, duration: 1.7, ease: 'power3.out' }, i * 0.09);
-    });
 
     const piece: ObjetsPiece = {
-      intro,
       count: hung.length,
       layout() {
         // The stage has already been resized: re-frame, and re-hang only if the composition itself changed.
@@ -227,7 +235,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
           currentSpots = next;
           hung.forEach((h) => place(h, next[h.index] ?? next[next.length - 1]));
         }
-        framing = frameFor(stage, currentSpots);
+        framing = frameFor(stage, hung);
         applyCamera();
       },
       update(time, dt) {
@@ -244,11 +252,9 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
           h.push.angle += h.push.vel * dt;
           h.spinKick *= Math.exp(-dt * 1.7);
           h.spinAngle += (h.spec.spin + h.spinKick) * dt;
-          // Compose: idle motion + the entrance offset (so the entrance tween never fights the idle loop).
-          h.hang.position.y = h.baseY + h.fall.y;
-          h.hang.rotation.z = h.swing.z + h.push.angle + Math.sin(time * 0.42 + h.phase) * 0.045 + sway * 0.06;
-          h.hang.rotation.x = Math.sin(time * 0.33 + h.phase * 1.7) * 0.02 + h.swing.x;
-          h.spin.rotation.y = h.spinAngle + h.twirl.y;
+          h.hang.rotation.z = h.push.angle + Math.sin(time * 0.42 + h.phase) * 0.045 + sway * 0.06;
+          h.hang.rotation.x = Math.sin(time * 0.33 + h.phase * 1.7) * 0.02;
+          h.spin.rotation.y = h.spinAngle;
         }
       },
       look(x, y) {

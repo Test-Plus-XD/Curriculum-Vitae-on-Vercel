@@ -5,7 +5,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     'I wrote this game in Java and Swing and am the only contributor to its repository: the game logic, the self-painting card component and the audio class. All seven commits in that repository fall within 37 minutes on 25 February 2025; five of them are bulk uploads of this game, so they date the publication, not the work.',
-    '本人以 Java 及 Swing 編寫此遊戲，亦是程式庫唯一的貢獻者：遊戲邏輯、自繪卡牌元件及音效類別均出自本人。該程式庫的七次提交全部在 2025 年 2 月 25 日的 37 分鐘內完成，其中五次為此遊戲的批次上載，因此只反映發佈日期，並非開發過程。',
+    '本人以 Java 及 Swing 編寫此遊戲，亦是儲存庫唯一的貢獻者：遊戲邏輯、自繪卡牌元件及音效類別均出自本人。該儲存庫的七次提交全部在 2025 年 2 月 25 日的 37 分鐘內完成，其中五次為此遊戲的批次上載，因此只反映發佈日期，並非開發過程。',
   ),
   facts: [
     { value: 517, label: bi('lines of Java', '行 Java 程式碼') },
@@ -58,7 +58,7 @@ const caseFile: CaseFile = {
       ),
       result: bi(
         'Compiled output left in the repository shows the change: the old class file holds a grid of JButtons, the current one a grid of CardPanels. A flip runs 41 ticks of a 5 ms timer, nominally 205 ms, and CardPanel.java is 158 lines.',
-        '程式庫中遺留的編譯檔記錄了這次改動：舊類別檔保存的是 JButton 陣列，現行版本則是 CardPanel 陣列。一次翻牌為 5 毫秒計時器的 41 個週期，名義上 205 毫秒；CardPanel.java 共 158 行。',
+        '儲存庫中遺留的編譯檔記錄了這次改動：舊類別檔保存的是 JButton 陣列，現行版本則是 CardPanel 陣列。一次翻牌為 5 毫秒計時器的 41 個週期，名義上 205 毫秒；CardPanel.java 共 158 行。',
       ),
     },
     {

@@ -71,7 +71,7 @@ export default function ObjetsFigure({ className = '' }: Props) {
             return (
               <g key={object.key}>
                 <rect className="objets-clamp" data-clamp="" x={x - 4} y={21} width={8} height={11} />
-                <line className="objets-string" data-sling="" x1={x} y1={26} x2={x} y2={300} />
+                <line className="objets-string" data-sling="" x1={x} y1={26} x2={x} y2={118} />
                 <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tagY}) rotate(-4)`}>
                   <rect x={-27} y={-14} width={54} height={27} />
                   <path d={TAG_NUMBERS[i]} />

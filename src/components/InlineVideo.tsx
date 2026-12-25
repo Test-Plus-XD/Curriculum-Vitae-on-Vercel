@@ -6,12 +6,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Play, X } from './icons';
 import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import { formatDate, pick } from '@/lib/i18n-text';
-import { embedUrl, parseYouTube, thumbnailUrl } from '@/lib/youtube';
+import { embedUrl, parseYouTube, stillSet, thumbnailUrl } from '@/lib/youtube';
 import type { Video } from '@/lib/projects';
 
 // A YouTube thumbnail that opens a player. The player frame grows out of the thumbnail (FLIP: measured from the thumbnail's
 // rectangle to its final one), the iframe loads only once the frame has landed, and closing shrinks it back. Escape, the
-// backdrop and the close button all close it; focus returns to the thumbnail.
+// backdrop and the close button all close it.
 // The thumbnail is a link to the video on YouTube, so its address can be read, copied and opened in a tab of its own, and it
 // works without JavaScript. Only a plain click opens the player instead. The link has a full name of its own, which screen
 // readers speak in place of what is inside it; the picture's alt text is for programs that keep the words of a page and drop
@@ -77,7 +77,6 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
       setPlaying(false);
       setOpen(false);
       document.documentElement.classList.remove('is-modal-open');
-      thumb?.focus({ preventScroll: true });
     };
     if (closingRef.current) return;
     closingRef.current = true;
@@ -109,26 +108,23 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-      if (event.key === 'Tab' && modalRef.current) {
-        // Keep focus inside the dialog.
-        const focusables = modalRef.current.querySelectorAll<HTMLElement>('button, iframe');
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open, close]);
+
+  // While the player is open, the page behind it can be neither reached nor read out. Watching the Tab key would not do: the film
+  // sits in a frame of another site, and what is typed there never arrives here. Afterwards the thumbnail has the focus again.
+  useEffect(() => {
+    if (!open) return;
+    const thumb = thumbRef.current;
+    const behind = [...document.body.children].filter((element): element is HTMLElement => element instanceof HTMLElement && element !== modalRef.current && !element.inert);
+    for (const element of behind) element.inert = true;
+    return () => {
+      for (const element of behind) element.inert = false;
+      thumb?.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   useEffect(() => () => document.documentElement.classList.remove('is-modal-open'), []);
 
@@ -151,7 +147,14 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
         aria-label={t('play', { title })}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- YouTube CDN thumbnail */}
-        <img src={thumbnailUrl(youtube.id)} alt={title} loading="lazy" decoding="async" />
+        <img
+          src={thumbnailUrl(youtube.id)}
+          srcSet={stillSet(youtube.id)}
+          sizes={variant === 'press' ? '(min-width: 1024px) 640px, 92vw' : '(min-width: 700px) 320px, 92vw'}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+        />
         <span className="video-thumb-play" aria-hidden="true">
           <Play size={20} fill="currentColor" />
         </span>

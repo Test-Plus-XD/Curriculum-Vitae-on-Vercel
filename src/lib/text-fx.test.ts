@@ -34,14 +34,27 @@ describe('segmentText', () => {
     ]);
   });
 
-  it('is lossless for any text', async () => {
-    await fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
+  it('keeps a Chinese word of two characters whole where it stands alone', () => {
+    expect(segmentText('Rice 倒米').at(-1)).toEqual({ type: 'word', chars: ['倒', '米'] });
+    expect(segmentText('電子商貿')).toHaveLength(4);
   });
 
-  it('never puts a space or CJK character inside a word segment', async () => {
+  it('is lossless for any text', async () => {
+    await fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
+    // The same with much more Chinese in it than chance would bring.
+    const mixed = fc.string({ unit: fc.constantFrom('倒', '米', '字', 'a', 'B', ' ', '-', '（', '😀'), maxLength: 40 });
+    await fc.assert(fc.property(mixed, (s) => joinSegments(segmentText(s)) === s));
+  });
+
+  it('never puts a space inside a word segment, nor Chinese beside Latin', async () => {
+    const mixed = fc.string({ unit: fc.constantFrom('倒', '米', '字', 'a', 'B', ' ', '-'), maxLength: 40 });
     await fc.assert(
-      fc.property(fc.string({ maxLength: 60 }), (s) =>
-        segmentText(s).every((seg) => seg.type !== 'word' || seg.chars.every((c) => c !== ' ' && !/[一-鿿]/.test(c))),
+      fc.property(mixed, (s) =>
+        segmentText(s).every((seg) => {
+          if (seg.type !== 'word') return true;
+          const chinese = seg.chars.filter((c) => /[一-鿿]/.test(c)).length;
+          return !seg.chars.includes(' ') && (chinese === 0 || (chinese === 2 && seg.chars.length === 2));
+        }),
       ),
     );
   });

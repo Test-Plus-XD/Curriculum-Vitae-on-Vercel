@@ -6,7 +6,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     "Committed and published the app as the repository's only contributor, with AI coding assistance: Claude is the credited co-author on 5 of the 8 commits, which were made over two days.",
-    '以程式庫唯一貢獻者的身分提交及發佈此程式，並使用 AI 編程輔助：8 次提交中有 5 次列明 Claude 為共同作者，全部提交在兩天內完成。',
+    '以儲存庫唯一貢獻者的身分提交及發佈此程式，並使用 AI 編程輔助：8 次提交中有 5 次列明 Claude 為共同作者，全部提交在兩天內完成。',
   ),
   facts: [
     { value: 470, label: bi('lines of Swift: the whole app', '行 Swift 程式碼，即整個程式') },

@@ -16,10 +16,10 @@ interface Anchor {
   y: number;
 }
 
-// The WebGL side of the found-object mobile: creates the readymade stage, hangs the prints, plays the drop-in
-// once the page is revealed and the figure is in view, and drives the mobile every frame while visible. The
+// The WebGL side of the found-object mobile: creates the readymade stage, hangs the prints where the baked ones hung, sets them
+// swinging once the page is revealed and the figure is in view, and drives the mobile every frame while visible. The
 // strings and catalogue tags live in the figure's SVG; every frame their ends are moved to the projected
-// hanging points, so the wire and the prints stay tied together through the entrance and the pointer parallax.
+// hanging points, so the wire and the prints stay tied together through the swing and the pointer parallax.
 //
 // All GSAP work lives in the useGSAP context (reverted on unmount); the stage disposes every geometry,
 // material and texture.
@@ -124,7 +124,7 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       const start = () => {
         if (started || !piece || !revealed || !visible) return;
         started = true;
-        piece.intro.play();
+        piece.gust();
       };
 
       const io = new IntersectionObserver(([entry]) => {
@@ -180,7 +180,6 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
 
             if (reduced) {
               // One still frame of the finished mobile.
-              piece.intro.progress(1);
               piece.update(0, 0);
               syncRig();
               stage.render();

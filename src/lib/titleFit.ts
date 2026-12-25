@@ -13,9 +13,10 @@ function unitsOf(character: string): number {
 
 const widthOf = (text: string) => [...text].reduce((sum, character) => sum + unitsOf(character), 0);
 
-// The pieces a line may break between: whole words, but every Chinese character on its own.
+// The pieces a line may break between: whole words, a pair of Chinese characters that stands alone, and otherwise every Chinese
+// character by itself. The headline is split in the same way when it is drawn (see `segmentText`).
 function pieces(title: string): string[] {
-  return title.match(/[\u2e80-\u9fff\uff00-\uffef]|[^\s\u2e80-\u9fff\uff00-\uffef]+|\s+/g) ?? [];
+  return title.match(/(?<![\u3400-\u9fff])[\u3400-\u9fff]{2}(?![\u3400-\u9fff])|[\u2e80-\u9fff\uff00-\uffef]|[^\s\u2e80-\u9fff\uff00-\uffef]+|\s+/g) ?? [];
 }
 
 // The widest line when the title is broken as evenly as possible into at most this many lines.

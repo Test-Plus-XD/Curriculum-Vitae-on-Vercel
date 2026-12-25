@@ -181,7 +181,7 @@ export const ACHIEVEMENTS: Achievement[] = [
     title: bi('South China Morning Post “Experience as a Journalist” Course', '南華早報《記者體驗》課程'),
     year: '2021–2022',
     award: bi('Certificate of Participation', '參與證書'),
-    detail: bi('Learned foundational English newspaper writing and interview techniques.', '學習英文編寫報章及採訪的基本技巧。'),
+    detail: bi('Learned foundational English newspaper writing and interview techniques.', '學習英文新聞寫作及採訪的基本技巧。'),
   },
   {
     id: 'skh-robot',

@@ -1,14 +1,14 @@
 'use client';
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import RansomText from './RansomText';
+import Cut from './Cut';
 import LeadType from './LeadType';
 import { MinibusPlate } from './HongKong';
 import { Seal, Torn } from './Paper';
 import RockingHorse, { KICK_EVENT } from './RockingHorse';
-import Scramble from '../fx/Scramble';
 import { PRESS_EVENT } from './press';
 
 // One strip of the name. `fit` is how wide its letters are in their own type size, which sets how large it can be, and
@@ -76,8 +76,9 @@ function Scrap({ name, children }: { name: string; children: ReactNode }) {
 
 // The landing poster, screen only: the name at full width in ransom-note letters, split in two by the page's red wedge, and a
 // handful of scraps. The wedge itself is the page's background shape (`data-shape`); this only marks the channel its tip points
-// down. Scrolling drives it on: the letters are thrown out of its way, the sheet is torn open and the CV slides in over the wall
-// behind it. Under reduced motion the poster simply stands still and scrolls away.
+// down. Scrolling drives it on: the letters are thrown out of its way, the sheet is torn open, and a printer's hand as large as a
+// poster reaches in and puts its finger on the CV, which slides in over the wall behind. Under reduced motion the poster simply
+// stands still and scrolls away.
 export default function CollageHero({ label, name, above, below, seal, title, typed, cue, dragHint, notice, entry, beat }: CollageHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -102,6 +103,12 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
         // The horse belongs to another component, so it is only ever spoken to through an event, from a task of its own.
         const kick = (force: number) => window.setTimeout(() => horse.dispatchEvent(new CustomEvent(KICK_EVENT, { detail: force })), 0);
 
+        // The hand taps the sheet twice: here.
+        const tap = gsap
+          .timeline({ paused: true, repeat: 1 })
+          .to(q('.hero-hand .cut'), { x: 30, y: -22, duration: 0.2, ease: 'power2.out' })
+          .to(q('.hero-hand .cut'), { x: 0, y: 0, duration: 0.11, ease: 'power3.in' });
+
         // Scrolling: the wedge reaches the letters on the right first, and throws each one out of the window.
         const scene = gsap.timeline({
           defaults: { ease: 'power2.in' },
@@ -112,6 +119,7 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
             scrub: 0.45,
             invalidateOnRefresh: true,
             onUpdate: (self) => Math.abs(self.getVelocity()) > 240 && kick(1.1),
+            onLeave: () => tap.restart(),
           },
         });
         for (const { letters, way } of halves) {
@@ -141,6 +149,8 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
           .to(q('.horse-stage'), { x: () => -window.innerWidth * 1.25, duration: 0.5, ease: 'power1.in' }, 0)
           .to(q('.hero-foot'), { y: 120, opacity: 0, duration: 0.25 }, 0)
           .to(q('.hero-impressions'), { opacity: 0, duration: 0.25 }, 0.05)
+          // The hand comes in along its own finger, from beyond the edge of the window.
+          .fromTo(q('.hero-hand'), { autoAlpha: 1, xPercent: 104, yPercent: -66 }, { xPercent: 0, yPercent: 0, duration: 0.3, ease: 'power2.out' }, 0.66)
           // Nothing may linger behind the CV sheet once the poster has been cleared.
           .set(q('[data-half], .hero-scraps, .hero-foot'), { autoAlpha: 0 }, 0.94);
 
@@ -158,7 +168,9 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
           gsap
             .timeline()
             .to(q('[data-half]'), { y: 0, duration: 0.95, ease: 'back.out(2.2)' }, 0.62)
-            .to(q('.hero-role > *'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 0.8, ease: 'expo.out', stagger: 0.12, clearProps: 'clipPath' }, 0.78)
+            .to(q('.hero-role-title'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 0.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.78)
+            // The line under the title comes out of the typewriter a few letters at a time.
+            .to(q('.hero-typed'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 1.1, ease: 'steps(30)', clearProps: 'clipPath' }, 1)
             .to(papers, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'power4.in', stagger: 0.12 }, 0.95)
             .to(q('.hero-foot > *'), { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 1.2)
             // It rides in from the right, da-da, da-da, and rocks itself to a standstill.
@@ -213,7 +225,8 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
     { scope: rootRef },
   );
 
-  const scrollToSheet = () => {
+  const scrollToSheet = (event: MouseEvent) => {
+    event.preventDefault();
     document.getElementById('cv-sheet')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   };
 
@@ -236,9 +249,7 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
         <div className="hero-channel">
           <div className="hero-role">
             <p className="hero-role-title font-title">{title}</p>
-            <p className="hero-typed">
-              <Scramble text={typed} delay={900} speed={14} />
-            </p>
+            <p className="hero-typed">{typed}</p>
           </div>
           <span className="hero-tip" data-shape-anchor="" aria-hidden="true" />
         </div>
@@ -273,9 +284,9 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
         </div>
 
         <div className="hero-foot">
-          <MinibusPlate label={cue} onClick={scrollToSheet} />
+          <MinibusPlate label={cue} href="#cv-sheet" onClick={scrollToSheet} />
           <Torn as="aside" seed="notice" sides={['top', 'right', 'bottom', 'left']} depth={4} className="hero-notice">
-            <h2 className="hero-notice-label">{notice.label}</h2>
+            <p className="hero-notice-label">{notice.label}</p>
             <p>{notice.text}</p>
           </Torn>
           <Torn as="div" seed="entry" sides={['top', 'right', 'bottom', 'left']} depth={5} className="hero-entry">
@@ -285,13 +296,17 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
             <ol>
               <li>{entry.one}</li>
               <li>
-                {entry.two} <em>{entry.example}</em>
+                {entry.two}
+                <em>{entry.example}</em>
               </li>
               <li>{entry.three}</li>
             </ol>
           </Torn>
           <p className="hero-hint">{dragHint}</p>
         </div>
+      </div>
+      <div className="hero-hand" aria-hidden="true">
+        <Cut name="hand-down" />
       </div>
     </section>
   );

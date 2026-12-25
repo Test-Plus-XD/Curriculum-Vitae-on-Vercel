@@ -238,14 +238,16 @@ def fish(width=390, name='fish'):
     print_cut(name, picture, mask, width, cell=2.4, margin=4, shadow=(4, 5), tone=(0.0, 0.8, 0.95), smooth=5)
 
 
-# An engraved hand with a cuff, pointing.
-def hand(width=290, name='hand'):
+# An engraved hand with a cuff, pointing: small beside a heading, and as large as a poster, turned round, above the CV sheet.
+def hand():
     image = Image.open(SOURCE / 'pointing-hand/pointing-hand.png').convert('RGBA')
     flat = Image.new('RGBA', image.size, (246, 239, 226, 255))
     flat.alpha_composite(image)
     picture = np.array(flat.convert('RGB'))
-    mask = fill(close(((np.array(image)[..., 3] > 90) * 255).astype(np.uint8), 9))
-    print_cut(name, picture, main_pieces(mask, 0.05), width, cell=2.4, margin=4, shadow=(4, 5), tone=(0.2, 0.75, 1.0), smooth=3)
+    mask = main_pieces(fill(close(((np.array(image)[..., 3] > 90) * 255).astype(np.uint8), 9)), 0.05)
+    print_cut('hand', picture, mask, 290, cell=2.4, margin=4, shadow=(4, 5), tone=(0.2, 0.75, 1.0), smooth=3)
+    around = lambda part: np.ascontiguousarray(part[::-1, ::-1])
+    print_cut('hand-down', around(picture), around(mask), 1040, cell=3, margin=8, shadow=(10, 12), tone=(0.2, 0.75, 1.0), smooth=3)
 
 
 CUTS = {part.__name__: part for part in (horse, pony, scissors, blades, eye, typewriter, parasol, fish, hand)}

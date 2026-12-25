@@ -7,7 +7,11 @@ export type Segment =
 
 // Latin letters (incl. accented), digits, apostrophes, hyphens and parentheses stay together so titles never break inside a parenthetical word.
 const WORD_CHAR = /[A-Za-zÀ-ɏ0-9'’()（）\-]/;
+// A Chinese character, and a pair of them standing alone: a word or a name, such as 倒米, which must not be cut in two.
+const CHINESE = '[\\u3400-\\u9fff]';
+const PAIR = new RegExp(`(?<!${CHINESE})${CHINESE}{2}(?!${CHINESE})`, 'g');
 
+// Splits a headline into pieces that a line may break between. Longer runs of Chinese may break after any character.
 export function segmentText(text: string): Segment[] {
   const segments: Segment[] = [];
   let word: string[] = [];
@@ -15,8 +19,17 @@ export function segmentText(text: string): Segment[] {
     if (word.length) segments.push({ type: 'word', chars: word });
     word = [];
   };
+  const pairs = new Map([...text.matchAll(PAIR)].map((match) => [match.index, match[0]]));
+  let at = 0;
   for (const ch of Array.from(text)) {
-    if (WORD_CHAR.test(ch)) {
+    const place = at;
+    at += ch.length;
+    if (pairs.has(place - 1)) continue;
+    const pair = pairs.get(place);
+    if (pair) {
+      flush();
+      segments.push({ type: 'word', chars: Array.from(pair) });
+    } else if (WORD_CHAR.test(ch)) {
       word.push(ch);
     } else if (ch === ' ') {
       flush();

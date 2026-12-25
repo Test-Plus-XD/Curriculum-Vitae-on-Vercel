@@ -7,6 +7,7 @@ export const CUTS = {
   eye: { file: 'cuts/eye.webp', width: 322, height: 324 },
   pony: { file: 'cuts/pony.webp', width: 357, height: 199 },
   hand: { file: 'cuts/hand.webp', width: 319, height: 437 },
+  'hand-down': { file: 'cuts/hand-down.webp', width: 1101, height: 1514 },
   parasol: { file: 'cuts/parasol.webp', width: 338, height: 375 },
   hammer: { file: 'press/hammer.webp', width: 166, height: 354 },
   fish: { file: 'cuts/fish.webp', width: 415, height: 188 },

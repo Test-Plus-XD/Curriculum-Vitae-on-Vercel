@@ -4,10 +4,10 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Radio } from '@/components/icons';
-import { PROJECTS, PROJECT_IDS, buildTimeline, getProject, videosNewestFirst } from '@/lib/projects';
+import { PROJECTS, PROJECT_IDS, buildTimeline, coverFilm, getProject } from '@/lib/projects';
 import { getCaseFile } from '@/lib/casefiles';
 import { getCourse } from '@/lib/education';
-import { formatDate, pick } from '@/lib/i18n-text';
+import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import { projectData } from '@/lib/structured-data';
 import { fitTitle } from '@/lib/titleFit';
@@ -66,8 +66,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     '--units-phone': fitTitle(title, { width: 350, height: 300, largest: 130 }),
   } as CSSProperties;
 
-  // The latest reel's still is pasted into the hero as a press photograph (Pour Rice shows its app icon).
-  const lead = id === 'pourrice' ? undefined : videosNewestFirst(project)[0];
+  // The still of one film is pasted into the hero as a press photograph (Pour Rice shows its app icon).
+  const lead = id === 'pourrice' ? undefined : coverFilm(project);
   // With no reel to show, a hand-drawn poster of the repository takes the photograph's place.
   const Poster = !lead && id !== 'pourrice' ? REPO_POSTERS[id] : undefined;
   // The neighbouring stories in the gazette's order, wrapping round at either end.
@@ -94,7 +94,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <DadaTypography as="h1" text={title} className="case-title font-title" colorShift intensity={0.9} />
         </div>
         <div className="case-hero-foot">
-          <div className="case-hero-copy">
+          <div className="case-hero-copy" data-shape-clear="">
             {(project.coauthored || project.categories.length > 0) && (
               <ul className="card-cats">
                 {project.coauthored && <li className="badge badge-coauthored">{tp('coauthored')}</li>}
@@ -162,7 +162,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               <DetailPhoto
                 video={lead}
                 caption={L(lead.title)}
-                credit={`${tp('gazette.credit', { count: project.videos.length })} · ${formatDate(lead.date, locale)}`}
+                credit={`${tp(project.cover ? 'gazette.creditChosen' : 'gazette.credit', { count: project.videos.length })} · ${formatDate(lead.date, locale)}`}
               />
             </Scatter>
           )}
@@ -246,7 +246,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="case-pair">
           <section className="section" aria-labelledby="overview-heading">
             <RevealHeading id="overview-heading" text={t('overview')} cut="eye" />
-            <p className="detail-description">{L(project.description)}</p>
+            <p className="detail-description">{forDropCap(L(project.description))}</p>
             {project.details && (
               <Scatter as="ul" className="detail-points" variant="rise">
                 {project.details.map((d, i) => (

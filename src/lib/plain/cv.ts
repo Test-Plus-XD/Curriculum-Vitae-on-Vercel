@@ -44,7 +44,7 @@ function projects(locale: Locale): Block[] {
   return [
     either(
       `All ${count} projects, his ${selected} selected ones first. The ${index} also gives their dates, courses, tools and repositories.`,
-      `全部 ${count} 個項目，首 ${selected} 個為精選項目。${index}另載有各項目的日期、科目、技術及程式庫。`,
+      `全部 ${count} 個項目，首 ${selected} 個為精選項目。${index}另載有各項目的日期、科目、技術及儲存庫。`,
     ),
     ...list(
       PROJECTS_BY_WEIGHT.map((project) =>
