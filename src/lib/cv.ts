@@ -111,7 +111,7 @@ export const EXPERIENCE: Experience[] = [
     period: bi('Sept 2026 – Present', '2026年9月 – 至今'),
     points: [
       bi(
-        'Since December 2026: deploying Windows 11 Enterprise 24H2 to a Hong Kong bank’s computers through Microsoft Configuration Manager (SCCM), in three stages: disk decryption, system upgrade and Chinese language packs.',
+        'Since December 2026, deploying Windows 11 Enterprise 24H2 to a Hong Kong bank’s computers through Microsoft Configuration Manager (SCCM) in three stages: disk decryption, system upgrade and Chinese language packs.',
         '2026年12月起：透過 Microsoft Configuration Manager（SCCM），為本港一間銀行的電腦部署 Windows 11 企業版 24H2，分磁碟解密、系統升級及安裝中文語言套件三個階段進行。',
       ),
       bi(
@@ -119,8 +119,8 @@ export const EXPERIENCE: Experience[] = [
         '透過 BeyondTrust 或直接遙距連線支援銀行用戶，處理輸入法缺失等問題，並以 Microsoft Teams 跟進日常技術支援查詢。',
       ),
       bi(
-        'September to mid-December 2026: visited a retail group’s stores across Hong Kong to identify the telephone lines each one used, and recorded them for the project.',
-        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，查明各店使用的電話線路，並為項目作記錄。',
+        'From September to mid-December 2026, visited a retail group’s stores across Hong Kong to check the telephone lines each one used, and recorded them for the project.',
+        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，核查各店使用的電話線路，並為項目作記錄。',
       ),
       bi(
         'Used tools to cut the manual work: KML routes in Google My Maps to find each day’s stores quickly, and a PowerShell script to sort the site photos by store.',
