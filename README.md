@@ -41,7 +41,7 @@ Everything respects `prefers-reduced-motion`, and the CV prints as a plain black
 
 | Area | Packages |
 |---|---|
-| Framework | `next@16`, `react@19`, `typescript@5` |
+| Framework | `next@16`, `react@19`, `typescript@7` |
 | Styling | `tailwindcss@4`, `@tailwindcss/postcss` |
 | Animation | `gsap@3.15`, `@gsap/react` (ScrollTrigger, SplitText, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia) |
 | 3D | `three` (landing-page Merzbau and the readymades, lazy-loaded); CC0 models from [Poly Haven](https://polyhaven.com), credited in `public/models/CREDITS.txt` |

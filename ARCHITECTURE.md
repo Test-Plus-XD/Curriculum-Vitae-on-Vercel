@@ -100,7 +100,7 @@ Every route is statically generated for both locales (33 pages at build time). P
 |---|---|
 | `profile.ts` | Name, title, descriptor, location, summary, contacts (screen label + print form), `getAge(now)` evaluated in Hong Kong time from May 2005 |
 | `education.ts` | Programme facts, four semesters, 19 courses (bilingual names, final-semester grades and credits), `getCourse()` |
-| `cv.ts` | Skill groups, experience (with an optional "next phase" note), languages, IELTS, achievements |
+| `cv.ts` | Skill groups, experience, languages, IELTS, achievements |
 | `projects.ts` | 11 projects (categories, bilingual copy, courses, tech, repos, live link, highlights, platforms, milestones, videos), `FEATURED_IDS`, `COLLABORATIONS`, `buildTimeline()` (newest first), `videosNewestFirst()`. Pour Rice includes its native Swift iOS app (12 videos); `/projects/pourrice-ios` redirects permanently to `/projects/pourrice` (`next.config.mjs`) |
 | `collage.ts` | Seeded collage generators: `rng`, `hashSeed`, `shuffled`, `tornClipPath()`, `tornSlab()`, `ransomGlyphs()` (neighbouring letters never share a paper), `cutUp()` |
 | `youtube.ts` | `parseYouTube()` (youtu.be, Shorts, watch, embed), thumbnails, privacy-enhanced embed URLs |

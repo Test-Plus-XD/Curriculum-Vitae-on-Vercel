@@ -120,7 +120,7 @@ export const EXPERIENCE: Experience[] = [
       ),
       bi(
         'September to mid-December 2026: visited a retail group’s stores across Hong Kong to identify the telephone lines each one used, and recorded them for the project.',
-        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，核實各店使用的電話線路，並為項目作記錄。',
+        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，查明各店使用的電話線路，並為項目作記錄。',
       ),
       bi(
         'Used tools to cut the manual work: KML routes in Google My Maps to find each day’s stores quickly, and a PowerShell script to sort the site photos by store.',
