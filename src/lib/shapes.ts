@@ -3,6 +3,7 @@
 /// shape can melt into any other by moving point to point. Everything here is pure geometry; the browser half, which
 /// reads the pages' cues and draws, is `components/fx/PageShape.tsx`.
 import { rng } from './collage';
+import { TOWER } from './tower';
 
 // How many points every outline has. Corners always fall exactly on a point, so straight edges stay straight.
 export const SHAPE_POINTS = 96;
@@ -26,7 +27,7 @@ export interface Stage {
   box: Box;
 }
 
-export type PoseName = 'wedge' | 'square' | 'circle' | 'sun' | 'bar' | 'thread' | 'hole';
+export type PoseName = 'wedge' | 'square' | 'capstone' | 'circle' | 'sun' | 'bar' | 'thread' | 'hole';
 
 interface Pose {
   // How much of the scroll the shape travels with: 1 is pasted to the page, 0 is fixed to the window.
@@ -208,6 +209,11 @@ export const POSES: Record<PoseName, Pose> = {
       return sampleOutline(slab(box.x + box.width * 0.54, box.y + box.height * 0.46, side, side, -8));
     },
     entrance: ({ width, height, box }) => sampleOutline(slab(width * 1.3, -height * 0.5, box.width, box.width, -74)),
+  },
+  // The square again, shrunk to one course among nineteen and balanced on the top of their tower.
+  capstone: {
+    drift: 1,
+    outline: ({ box }) => sampleOutline(slab(box.x + box.width * 0.5, box.y + box.height * 0.5, box.width, box.height, TOWER.capAngle)),
   },
   circle: {
     drift: 1,

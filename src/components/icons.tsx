@@ -28,6 +28,9 @@ export const ArrowLeft = cut('arrow-left', <path d="M22.5 9.2h-10V3L1.5 12l11 9v
 export const ArrowDown = cut('arrow-down', <path d="M9.2 1.5v10H3l9 11 9-11h-6.2v-10z" />);
 export const ArrowUpRight = cut('arrow-up-right', <path d="M7.5 2.5h14v14l-4.6-4.6L6.4 22.4 1.6 17.6 12.1 7.100z" />);
 
+// An arrow bent round on itself, for doing something again.
+export const Turn = cut('turn', <path d="M12 2.2a9.8 9.8 0 1 0 9.8 9.8h-4a5.8 5.8 0 1 1-5.8-5.8v3.6l8-5.7-8-5.5z" />);
+
 // A heavy cross, for closing.
 export const X = cut('close', <path d="M5.4 1.8 12 8.400l6.6-6.6 3.6 3.600L15.6 12l6.6 6.6-3.6 3.600L12 15.600l-6.6 6.6-3.6-3.600L8.4 12 1.8 5.400z" />);
 

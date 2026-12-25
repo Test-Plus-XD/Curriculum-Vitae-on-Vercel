@@ -6,10 +6,9 @@ import { alternates } from '@/lib/seo';
 import DadaTypography from '@/components/fx/DadaTypography';
 import GlitchRevealText from '@/components/fx/GlitchRevealText';
 import RevealHeading from '@/components/fx/RevealHeading';
-import Scatter from '@/components/fx/Scatter';
-import TiltCard from '@/components/fx/TiltCard';
 import Counter from '@/components/fx/Counter';
 import Scramble from '@/components/fx/Scramble';
+import CourseTower from '@/components/CourseTower';
 import SemesterTrack from '@/components/SemesterTrack';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 
@@ -19,72 +18,71 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('educationTitle'), description: t('educationDescription'), alternates: alternates(locale, '/education') };
 }
 
+// Education is the square's page. It stands behind the statue in the hero, then shrinks to become the last of nineteen
+// squares, one for each course, and the four semesters follow as four solid fields of colour.
 export default async function EducationPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('education');
   const L = (text: { en: string; zh: string }) => pick(text, locale);
 
-  const stats = [
-    { value: PROGRAMME.cgpa, decimals: 1, label: t('statCgpa'), accent: true },
+  const facts = [
+    { label: t('code'), value: PROGRAMME.code },
+    { label: t('qf'), value: t('qfLevel', { level: PROGRAMME.qfLevel }) },
+    { label: t('mode'), value: L(PROGRAMME.mode) },
+    { label: t('period'), value: L(PROGRAMME.period) },
+  ];
+  const figures = [
     { value: PROGRAMME.finalTermGpa, decimals: 1, label: t('statTermGpa') },
     { value: ALL_COURSES.length, decimals: 0, label: t('statCourses') },
     { value: SEMESTERS.length, decimals: 0, label: t('statSemesters') },
   ];
+  // The last course, the Final Year Project, is the tower's capstone and so is not counted among its ordinary squares.
+  const courses = SEMESTERS.map((semester, index) => semester.courses.length - (index === SEMESTERS.length - 1 ? 1 : 0));
 
   return (
     <div className="page page-education">
-      <section className="page-hero has-readymade" data-shape="square">
-        <p className="eyebrow">
-          <span className="eyebrow-dot" aria-hidden="true" />
-          <Scramble text={t('eyebrow')} />
-        </p>
+      <section className="edu-hero" data-shape="square">
+        <div className="edu-intro">
+          <p className="eyebrow">
+            <span className="eyebrow-dot" aria-hidden="true" />
+            <Scramble text={t('eyebrow')} />
+          </p>
+          <GlitchRevealText as="p" text={L(PROGRAMME.institution)} className="hero-subtitle" />
+          <p className="hero-lede">{L(PROGRAMME.title)}</p>
+        </div>
         <DadaTypography as="h1" text={t('title')} className="hero-title font-title" colorShift intensity={1} />
-        <GlitchRevealText as="p" text={L(PROGRAMME.institution)} className="hero-subtitle" />
-        <p className="hero-lede">{L(PROGRAMME.title)}</p>
-        <dl className="hero-meta">
-          <div>
-            <dt>
-              {t('code')}
-            </dt>
-            <dd>{PROGRAMME.code}</dd>
-          </div>
-          <div>
-            <dt>
-              {t('qf')}
-            </dt>
-            <dd>{t('qfLevel', { level: PROGRAMME.qfLevel })}</dd>
-          </div>
-          <div>
-            <dt>
-              {t('mode')}
-            </dt>
-            <dd>{L(PROGRAMME.mode)}</dd>
-          </div>
-          <div>
-            <dt>
-              {t('period')}
-            </dt>
-            <dd>{L(PROGRAMME.period)}</dd>
-          </div>
+        <dl className="edu-facts">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
         </dl>
-        <p className="graduation-badge">
-          <span className="graduation-star" aria-hidden="true">
-            ★
-          </span>
-          {L(PROGRAMME.graduated)}
-        </p>
+        <p className="edu-graduated">{L(PROGRAMME.graduated)}</p>
         <ReadymadeFigure work="hausmann" number={1} />
       </section>
 
-      <Scatter className="stat-grid" variant="collage">
-        {stats.map((s) => (
-          <TiltCard key={s.label} className={`stat-card ${s.accent ? 'stat-card-accent' : ''}`}>
-            <Counter value={s.value} decimals={s.decimals} className="stat-value font-title" />
-            <span className="stat-label">{s.label}</span>
-          </TiltCard>
-        ))}
-      </Scatter>
+      <section className="report" aria-label={t('report')} data-shape="capstone">
+        <dl className="report-figures">
+          <div className="report-lead">
+            <dt>{t('statCgpa')}</dt>
+            <dd>
+              <Counter value={PROGRAMME.cgpa} decimals={1} className="font-title" />
+            </dd>
+          </div>
+          {figures.map((figure) => (
+            <div key={figure.label} className="report-figure">
+              <dt>{figure.label}</dt>
+              <dd>
+                <Counter value={figure.value} decimals={figure.decimals} className="font-title" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <CourseTower courses={courses} />
+      </section>
 
       <section className="section" aria-labelledby="timeline-heading">
         <RevealHeading id="timeline-heading" text={t('timeline')} index="01" />

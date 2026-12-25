@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Tape } from '../collage/Paper';
+import { Turn } from '../icons';
 import { onPageSettled } from '@/lib/reveal';
 import type { ReadymadeName } from './works';
 
@@ -19,7 +19,8 @@ interface Props {
 }
 
 /**
- * A "readymade": a 3D object printed as a halftone photomontage cut-out, with a museum label. The WebGL code
+ * A "readymade": a 3D object printed as a halftone photomontage cut-out. Its museum label is one line that opens to tell
+ * the story on request, with the piece's own action beside it. The WebGL code
  * (and three.js) is only fetched once the page is idle and the figure is near the viewport; until then a
  * baked print of the same piece stands in, and stays for good if WebGL is unavailable. Screen only.
  */
@@ -72,15 +73,17 @@ export default function ReadymadeFigure({ work, number, className = '' }: Props)
         <img className="readymade-print" src={`/images/press/${work}.webp`} alt="" draggable={false} />
       </div>
       <figcaption className="readymade-label">
-        <Tape className="tape-tl" />
-        <span className="readymade-kicker">
-          {t('series', { number })}
-        </span>
-        <span className="readymade-artist">{t(`${work}.artist`)}</span>
-        <span className="readymade-title font-title">{t(`${work}.title`)}</span>
-        <span className="readymade-note">{t(`${work}.note`)}</span>
+        <details className="readymade-details">
+          <summary>
+            <span className="readymade-kicker">{t('series', { number })}</span>
+            <span className="readymade-title font-title">{t(`${work}.title`)}</span>
+          </summary>
+          <p className="readymade-artist">{t(`${work}.artist`)}</p>
+          <p className="readymade-note">{t(`${work}.note`)}</p>
+        </details>
         <button type="button" className="readymade-action" onClick={() => actRef.current?.()} disabled={state !== 'ready'}>
-          <span aria-hidden="true">↻</span> {t(`${work}.action`)}
+          <Turn size={14} />
+          {t(`${work}.action`)}
         </button>
       </figcaption>
     </figure>

@@ -1497,164 +1497,356 @@
     color: var(--ink-2);
   }
 
-  .hero-meta {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 1px;
-    margin-top: 32px;
-    background: var(--line);
-    border: 1px solid var(--line);
-  }
-
-  .hero-meta > div {
-    padding: 14px 16px;
-    background: var(--surface);
-  }
-
-  .hero-meta dt {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .hero-meta dd {
-    margin-top: 4px;
-    font-weight: 700;
-  }
-
-  .graduation-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 24px;
-    padding: 10px 22px 10px 16px;
-    background: var(--red);
-    color: var(--cream);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
-  }
-
-  .graduation-star {
-    color: var(--gold-bright);
-  }
-
   /* ------------------------------------------------------- education */
-  .stat-grid {
+  /* The page of the square. The statue stands on it, and the title crosses the statue's chest, never its face. */
+  .edu-hero {
+    position: relative;
+    padding: 34px 0 26px;
+  }
+
+  .edu-intro .eyebrow {
+    display: flex;
+  }
+
+  .edu-intro .hero-subtitle {
+    margin-top: 12px;
+    color: var(--ink);
+    font-size: clamp(20px, 2.2vw, 28px);
+    line-height: 1.3;
+  }
+
+  /* The facts are the caption bar along the poster's foot: solid, so they read over whatever lies behind them. */
+  .edu-facts {
+    --bar: var(--ink-black);
+    --on-bar: var(--scrap);
+    position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 16px;
+    gap: 18px 24px;
+    padding: 20px;
+    background: var(--bar);
+    color: var(--on-bar);
   }
 
-  @media (min-width: 900px) {
-    .stat-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 24px;
+  .dark .edu-facts {
+    --bar: var(--scrap);
+    --on-bar: var(--ink-black);
+  }
+
+  .edu-facts dt {
+    font-size: 14px;
+    line-height: 1.35;
+    opacity: 0.82;
+  }
+
+  .edu-facts dd {
+    margin-top: 2px;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .edu-graduated {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    width: max-content;
+    min-height: 48px;
+    padding: 10px 38px 10px 20px;
+    background: var(--vermilion);
+    color: #fff8ea;
+    font-weight: 700;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%);
+  }
+
+  @media (max-width: 1023px) {
+    .edu-hero .hero-title {
+      margin: 26px 0 24px;
+      font-size: min(20.4vw, 230px);
+    }
+
+    .locale-zh .edu-hero .hero-title {
+      font-size: min(40vw, 300px);
+    }
+
+    .edu-hero .readymade {
+      width: min(74vw, 440px);
+      margin: 40px auto 0;
+    }
+
+    .edu-hero .readymade-label {
+      justify-content: center;
     }
   }
 
-  .stat-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 170px;
-    padding: 24px 20px 20px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
+  @media (min-width: 1024px) {
+    .edu-hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(330px, 36vw, 500px);
+      grid-template-rows: minmax(300px, 46svh) auto auto;
+      align-content: start;
+      column-gap: 34px;
+      min-height: calc(100svh - var(--header-h));
+      padding: 30px 0 22px;
+    }
+
+    .edu-intro {
+      grid-area: 1 / 1 / 2 / 2;
+      max-width: 520px;
+      padding-top: 34px;
+    }
+
+    .edu-hero .hero-title {
+      z-index: 2;
+      grid-area: 2 / 1 / 3 / -1;
+      margin: 0 0 30px;
+      pointer-events: none;
+    }
+
+    .edu-hero .hero-title > * {
+      pointer-events: auto;
+    }
+
+    .edu-facts {
+      grid-area: 3 / 1 / 4 / -1;
+      z-index: 1;
+      grid-template-columns: repeat(4, max-content);
+      justify-content: space-between;
+      gap: 0 24px;
+      padding: 15px 290px 17px 22px;
+    }
+
+    .edu-graduated {
+      grid-area: 3 / 2 / 4 / 3;
+      z-index: 2;
+      align-self: stretch;
+      justify-self: end;
+      padding-right: 46px;
+    }
+
+    /* The statue fills the two upper rows. Its label hangs at its shoulder and opens upwards, clear of the title. */
+    .edu-hero .readymade {
+      grid-area: 1 / 2 / 3 / 3;
+      width: 100%;
+      margin: 0;
+    }
+
+    .edu-hero .readymade-stage {
+      aspect-ratio: auto;
+      height: calc(100% - 26px);
+    }
+
+    .edu-hero .readymade-label {
+      position: absolute;
+      right: calc(100% - 74px);
+      bottom: calc(100% - max(300px, 46svh) + 22px);
+      z-index: 3;
+      flex-wrap: nowrap;
+      align-items: flex-end;
+      width: max-content;
+    }
   }
 
-  .stat-card-accent {
-    background: var(--red);
-    border-color: transparent;
-    color: var(--cream);
-  }
-
-  .stat-value {
-    font-size: clamp(54px, 7vw, 92px);
-    line-height: 0.9;
-    font-stretch: 70%;
-  }
-
-  .stat-label {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  .semester-track {
+  /* The results, set as a poster: one enormous figure, three beside it, and the tower standing on the same rule. */
+  .report {
     position: relative;
+    display: grid;
+    gap: 40px;
+    padding-top: 56px;
   }
 
-  .track-hud {
+  .report-figures {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 30px 20px;
+    align-content: end;
+  }
+
+  .report-figures > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .report-figures dt {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .report-lead {
+    grid-column: 1 / -1;
+  }
+
+  .report-lead dt {
+    font-size: clamp(20px, 2.1vw, 28px);
+  }
+
+  .report-lead dd {
+    margin: 0 0 0.075em -0.045em;
+    font-size: min(79vw, 700px);
+    letter-spacing: -0.035em;
+    line-height: 0.74;
+  }
+
+  .report-figure dd {
+    margin-bottom: 12px;
+    font-size: clamp(74px, 21vw, 150px);
+    letter-spacing: -0.02em;
+    line-height: 0.8;
+  }
+
+  .tower {
+    width: min(64vw, 300px);
+    margin: 0 auto;
+    border-bottom: 12px solid var(--ink);
+  }
+
+  .tower svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .brick-1 { fill: var(--ink-black); background: var(--ink-black); }
+  .brick-2 { fill: var(--vermilion); background: var(--vermilion); }
+  .brick-3 { fill: var(--kraft); background: var(--kraft); }
+  .brick-4 { fill: var(--scrap); background: var(--scrap); }
+  .brick { stroke: var(--ink-black); stroke-width: 2.5; }
+  .dark .brick-1 { stroke: rgba(246, 239, 226, 0.55); }
+  .tower-place { fill: none; }
+  .tower-cap { fill: var(--vermilion); }
+
+  /* Where the page's own shape travels, it is the capstone. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js-fx .tower-cap {
+      fill: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .report {
+      grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+      gap: 40px 56px;
+      align-items: end;
+      padding-top: 90px;
+      border-bottom: 14px solid var(--ink);
+    }
+
+    .report-figures {
+      justify-content: start;
+      gap: 44px 64px;
+      padding-bottom: 26px;
+    }
+
+    .report-lead dd {
+      font-size: min(43vw, 76svh, 700px);
+    }
+
+    .report-figure dd {
+      font-size: clamp(90px, 9vw, 140px);
+    }
+
+    .tower {
+      width: min(100%, 346px);
+      margin: 0 0 0 auto;
+      border-bottom: 0;
+    }
+  }
+
+  /* The semesters: four fields of solid colour, cut on a slant where one runs into the next. */
+  .semester-track {
+    --slant: 34px;
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+  }
+
+  .track-foot {
     display: none;
   }
 
-  .track {
-    display: grid;
-    gap: 28px;
-  }
-
   .semester-panel {
+    --field: var(--ink-black);
+    --on-field: var(--scrap);
+    --numeral: var(--vermilion);
     position: relative;
-    padding: 28px 20px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow);
+    overflow: hidden;
+    padding: 34px 20px 74px;
+    background: var(--field);
+    color: var(--on-field);
   }
 
-  .semester-panel::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 120px;
-    height: 120px;
-    background: linear-gradient(225deg, var(--red) 0 30%, transparent 30%);
-    opacity: 0.9;
-  }
+  .semester-panel:nth-child(4n + 2) { --field: var(--vermilion); --on-field: #fff8ea; --numeral: var(--ink-black); }
+  .semester-panel:nth-child(4n + 3) { --field: var(--kraft); --on-field: var(--ink-black); --numeral: var(--scrap); }
+  .semester-panel:nth-child(4n + 4) { --field: var(--scrap); --on-field: var(--ink-black); --numeral: var(--vermilion); }
 
-  .panel-head {
-    display: flex;
-    align-items: flex-end;
-    gap: 20px;
-    margin-bottom: 24px;
+  .semester-panel + .semester-panel {
+    margin-top: calc(var(--slant) * -1);
+    padding-top: 74px;
+    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
   }
 
   .panel-numeral {
-    font-size: clamp(88px, 13vw, 190px);
-    line-height: 0.8;
-    font-stretch: 65%;
-    color: transparent;
-    -webkit-text-stroke: 1.5px var(--red);
+    position: absolute;
+    top: 28px;
+    right: 14px;
+    color: var(--numeral);
+    font-size: 210px;
+    letter-spacing: -0.02em;
+    line-height: 0.78;
+    pointer-events: none;
+  }
+
+  .panel-numeral > span {
+    display: block;
+  }
+
+  .panel-body {
+    position: relative;
   }
 
   .panel-title {
-    font-size: clamp(22px, 2.6vw, 34px);
-    line-height: 1.15;
+    max-width: 5.4em;
+    font-size: clamp(40px, 11vw, 64px);
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+  }
+
+  .locale-zh .panel-title {
+    line-height: 1.14;
   }
 
   .panel-count {
-    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 18px 0 74px;
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted);
+  }
+
+  .panel-squares {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .panel-squares i {
+    width: 15px;
+    height: 15px;
+    background: currentColor;
   }
 
   .course-grid {
     display: grid;
-    gap: 12px;
+    gap: 14px;
   }
 
   @media (min-width: 640px) {
     .course-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
     }
   }
 
@@ -1664,15 +1856,15 @@
     --ink: var(--ink-black);
     --ink-2: #3d342c;
     --muted: #5f5446;
-    --red: var(--vermilion);
+    --red: #b01c14;
     position: relative;
     display: flex;
     flex-direction: column;
     gap: 3px;
-    padding: 14px 66px 14px 34px;
+    padding: 16px 18px 16px 36px;
     background:
       repeating-linear-gradient(90deg, rgba(23, 18, 15, 0.04) 0 1px, transparent 1px 6px),
-      var(--newsprint);
+      var(--scrap);
     color: var(--ink-black);
     -webkit-mask:
       radial-gradient(circle 5px at 0 50%, transparent 97%, #000) 0 0 / 12px 18px repeat-y,
@@ -1680,10 +1872,14 @@
     mask:
       radial-gradient(circle 5px at 0 50%, transparent 97%, #000) 0 0 / 12px 18px repeat-y,
       linear-gradient(#000, #000) 12px 0 / calc(100% - 12px) 100% no-repeat;
-    filter: drop-shadow(0 4px 6px rgba(23, 18, 15, 0.2));
     transition:
       translate 0.4s var(--ease-out),
       rotate 0.4s var(--ease-out);
+  }
+
+  .semester-panel:nth-child(4n + 3) .course-card,
+  .semester-panel:nth-child(4n + 4) .course-card {
+    background-color: var(--newsprint);
   }
 
   .course-card::before {
@@ -1691,164 +1887,196 @@
     position: absolute;
     top: 8px;
     bottom: 8px;
-    left: 22px;
+    left: 23px;
     border-left: 2px dashed rgba(23, 18, 15, 0.28);
   }
 
   .course-card:nth-child(odd) {
-    rotate: -0.5deg;
+    rotate: -0.7deg;
   }
 
   .course-card:nth-child(even) {
-    rotate: 0.4deg;
+    rotate: 0.6deg;
   }
 
   .course-card:hover {
-    translate: 0 -4px;
-    rotate: -1.2deg;
+    translate: 0 -6px;
+    rotate: -1.6deg;
+  }
+
+  .course-card:has(.course-grade) {
+    padding-right: 104px;
   }
 
   .course-code {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.04em;
     color: var(--red);
     font-variant-numeric: tabular-nums;
   }
 
   .course-name {
+    font-size: 17px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.3;
   }
 
   .course-alt {
-    font-size: 13px;
+    font-size: 14px;
     color: var(--muted);
   }
 
   .course-grade {
     position: absolute;
-    top: 12px;
-    right: 14px;
+    top: 50%;
+    right: 18px;
     display: grid;
     justify-items: end;
+    translate: 0 -50%;
   }
 
   .course-grade-value {
-    font-size: 30px;
-    line-height: 1;
-    color: var(--red);
+    font-size: 56px;
+    line-height: 0.86;
+    color: var(--vermilion);
   }
 
   .course-credits {
-    font-size: 10px;
-    letter-spacing: 0.1em;
+    font-size: 12px;
     color: var(--muted);
   }
 
   /* Pinned horizontal track: keep in step with TRAVEL in SemesterTrack.tsx. */
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    /* Full-bleed: the track spans the viewport while its first panel lines up with the page column. */
     .semester-track {
       --gutter: max(32px, calc((100vw - 1240px) / 2 + 48px));
-      width: 100vw;
-      margin-left: calc(50% - 50vw);
+      --slant: 9vw;
       height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
       overflow: hidden;
-      padding-top: var(--header-h);
-    }
-
-    .track-hud {
-      display: block;
-      position: absolute;
-      left: var(--gutter);
-      right: var(--gutter);
-      bottom: 28px;
-    }
-
-    .track-rail {
-      display: block;
-      width: 100%;
-      height: 8px;
-    }
-
-    .rail-base {
-      stroke: var(--line-strong);
-      stroke-width: 2;
-    }
-
-    .rail-line {
-      stroke: var(--red);
-      stroke-width: 4;
-    }
-
-    .track-nodes {
-      display: flex;
-      justify-content: space-between;
-      margin-top: -14px;
-    }
-
-    .track-node {
-      display: grid;
-      justify-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      color: var(--muted);
-      transition: color 0.3s;
-    }
-
-    .track-node-dot {
-      width: 14px;
-      height: 14px;
-      border: 2px solid var(--red);
-      background: var(--bg);
-      transform: rotate(45deg);
-      transition: background 0.3s, transform 0.4s var(--ease-out), box-shadow 0.3s;
-    }
-
-    .track-node.is-passed .track-node-dot {
-      background: var(--red);
-    }
-
-    .track-node.is-lit {
-      color: var(--red);
-    }
-
-    .track-node.is-lit .track-node-dot {
-      transform: rotate(45deg) scale(1.35);
-      box-shadow: 0 0 0 6px color-mix(in srgb, var(--red) 20%, transparent);
     }
 
     .track {
       display: flex;
-      gap: 40px;
       width: max-content;
-      padding: 0 var(--gutter);
+      height: 100%;
     }
 
     .semester-panel {
-      width: min(74vw, 980px);
-      min-height: min(62vh, 600px);
-      padding: 40px;
+      width: 86vw;
+      height: 100%;
+      padding: calc(var(--header-h) + 44px) calc(var(--slant) + 40px) 100px var(--gutter);
+    }
+
+    .semester-panel + .semester-panel {
+      margin-top: 0;
+      margin-left: calc(var(--slant) * -1);
+      padding: calc(var(--header-h) + 44px) calc(var(--slant) + 40px) 100px calc(var(--slant) + 56px);
+      clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+    }
+
+    .semester-panel:last-child {
+      padding-right: var(--gutter);
+    }
+
+    .panel-numeral {
+      top: auto;
+      right: calc(var(--slant) + 10px);
+      bottom: 58px;
+      font-size: min(104vh, 66vw);
+      line-height: 0.7;
+    }
+
+    .semester-panel:last-child .panel-numeral {
+      right: 60px;
+    }
+
+    .panel-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      max-width: 860px;
+    }
+
+    .panel-title {
+      max-width: none;
+      font-size: clamp(44px, 4.5vw, 72px);
+      white-space: nowrap;
+    }
+
+    .locale-zh .panel-title {
+      font-size: clamp(38px, 3.8vw, 60px);
+    }
+
+    .panel-count {
+      margin: 16px 0 auto;
+    }
+
+    .track-foot {
+      position: absolute;
+      inset: auto 0 0;
+      display: flex;
+      align-items: center;
+      gap: 46px;
+      height: 62px;
+      padding: 0 var(--gutter);
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .track-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-group b {
+      margin-right: 8px;
+      font-size: 24px;
+      opacity: 0.36;
+      transition: opacity 0.3s;
+    }
+
+    .track-group.is-current b {
+      opacity: 1;
+    }
+
+    .track-group i {
+      width: 20px;
+      height: 20px;
+      background-color: transparent;
+      box-shadow: inset 0 0 0 2px var(--ink);
+      transition: background-color 0.18s steps(2), rotate 0.35s var(--ease-out);
+    }
+
+    .track-group:not(.is-filled) i {
+      background-color: transparent;
+      opacity: 0.4;
+    }
+
+    .track-group.is-filled .brick-1 { background-color: var(--ink-black); }
+    .track-group.is-filled .brick-2 { background-color: var(--vermilion); }
+    .track-group.is-filled .brick-3 { background-color: var(--kraft); }
+    .track-group.is-filled .brick-4 { background-color: var(--scrap); }
+
+    .track-group.is-current i {
+      rotate: -9deg;
     }
   }
 
   @media (min-width: 1024px) and (max-height: 760px) and (prefers-reduced-motion: no-preference) {
-    .panel-numeral {
-      font-size: 110px;
+    .semester-panel,
+    .semester-panel + .semester-panel {
+      padding-top: calc(var(--header-h) + 22px);
+      padding-bottom: 78px;
     }
 
-    .semester-panel {
-      padding: 28px 32px;
+    .panel-title {
+      font-size: 46px;
     }
 
     .course-card {
-      padding-block: 10px;
+      padding-block: 9px;
     }
   }
 
@@ -5581,86 +5809,130 @@
     display: none;
   }
 
+  /* The museum label is one line of paper with a plus sign. It opens to tell the story, and the piece's action stays in reach. */
   .readymade-label {
     --ink: var(--ink-black);
     --muted: #5f5446;
     position: relative;
     z-index: 2;
-    display: grid;
-    justify-items: start;
-    gap: 3px;
-    width: min(88%, 310px);
-    margin: -44px 0 0 auto;
-    padding: 16px 18px 14px;
-    background:
-      repeating-linear-gradient(0deg, rgba(23, 18, 15, 0.05) 0 1px, transparent 1px 22px) 0 6px,
-      var(--scrap);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 8px;
     color: var(--ink-black);
-    font-family: var(--font-type);
-    font-size: 12.5px;
-    line-height: 1.55;
-    rotate: -1.6deg;
-    box-shadow: 0 16px 26px -18px rgba(23, 18, 15, 0.6);
   }
 
-  .readymade-label .tape-tl {
-    top: -12px;
-    left: -22px;
-    width: 76px;
+  .readymade-details {
+    flex: 0 1 auto;
+    max-width: 330px;
+    background: var(--scrap);
+  }
+
+  .readymade-details summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 12px;
+    min-height: 44px;
+    padding: 7px 14px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .readymade-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The plus: two bars that turn into a minus. */
+  .readymade-details summary::before {
+    content: "";
+    grid-row: 1 / 3;
+    width: 18px;
+    height: 18px;
+    background:
+      linear-gradient(var(--vermilion), var(--vermilion)) 50% 50% / 100% 5px no-repeat,
+      linear-gradient(var(--vermilion), var(--vermilion)) 50% 50% / 5px 100% no-repeat;
+    transition: rotate 0.35s var(--ease-out), background-size 0.35s var(--ease-out);
+  }
+
+  .readymade-details[open] summary::before {
+    background-size: 100% 5px, 5px 0;
+    rotate: 180deg;
+  }
+
+  .readymade-details summary:hover {
+    background: var(--newsprint);
   }
 
   .readymade-kicker {
-    font-family: var(--font-display);
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--vermilion);
-  }
-
-  .readymade-artist {
-    color: var(--muted);
+    color: #a5180f;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
   }
 
   .readymade-title {
-    font-size: 21px;
+    font-size: 19px;
     line-height: 1.15;
     color: var(--ink-black);
   }
 
+  .readymade-artist,
   .readymade-note {
-    margin-top: 4px;
+    padding: 0 16px;
+    font-size: 15px;
+    line-height: 1.5;
   }
 
-  .locale-zh .readymade-label,
-  .locale-zh .readymade-note {
-    font-family: var(--font-zh);
+  .readymade-artist {
+    padding-top: 4px;
+    color: var(--muted);
+  }
+
+  .readymade-note {
+    padding-bottom: 14px;
   }
 
   .readymade-action {
-    margin-top: 8px;
-    padding: 5px 10px 4px;
-    border: 1.5px solid var(--vermilion);
-    color: var(--vermilion);
-    background: transparent;
-    font-family: var(--font-display);
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    rotate: -2deg;
-    transition: background 0.25s, color 0.25s, opacity 0.4s;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 7px 15px;
+    background: var(--ink-black);
+    color: var(--scrap);
+    font-size: 15px;
+    font-weight: 700;
+    transition: background-color 0.2s, opacity 0.4s;
+  }
+
+  .readymade-action .icon {
+    transition: rotate 0.5s var(--ease-out);
   }
 
   .readymade-action:hover,
   .readymade-action:focus-visible {
     background: var(--vermilion);
-    color: var(--scrap);
+  }
+
+  .readymade-action:hover .icon {
+    rotate: 180deg;
   }
 
   .readymade-action:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: default;
+  }
+
+  .dark .readymade-action {
+    background: var(--scrap);
+    color: var(--ink-black);
+  }
+
+  .dark .readymade-action:hover {
+    background: var(--vermilion);
+    color: var(--scrap);
   }
 
   /* -------------------------------------------------------- objets trouvés */
@@ -5897,14 +6169,8 @@
     }
 
     /* Inline pieces stay their own width inside the grid. */
-    .page-hero.has-readymade > .eyebrow,
-    .page-hero.has-readymade > .graduation-badge {
+    .page-hero.has-readymade > .eyebrow {
       justify-self: start;
-    }
-
-    /* The programme facts share the column with the readymade: a tidy two by two. */
-    .page-hero.has-readymade .hero-meta {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .page-hero.has-readymade > .readymade {
@@ -5934,34 +6200,6 @@
 
   /* Compact the mobile hero illustrations so portfolio details appear sooner. */
   @media (max-width: 767px) {
-    .page-education .page-hero.has-readymade > .readymade {
-      display: grid;
-      grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
-      align-items: center;
-      width: min(100%, 440px);
-      margin: 24px auto 0;
-    }
-
-    .page-education .readymade-stage {
-      aspect-ratio: 4 / 5;
-    }
-
-    .page-education .readymade-label {
-      width: calc(100% + 6px);
-      margin: 0 0 0 -12px;
-      padding: 12px 13px 11px;
-      font-size: 11px;
-      line-height: 1.45;
-    }
-
-    .page-education .readymade-title {
-      font-size: 18px;
-    }
-
-    .page-education .readymade-note {
-      font-size: 10.5px;
-    }
-
     .page-projects .page-hero.has-readymade {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6710,7 +6948,6 @@
   .dispatch,
   .exhibit,
   .excerpt,
-  .stat-card,
   .course-card {
     break-inside: avoid;
     border: 1px solid #bbb !important;
