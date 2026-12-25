@@ -4844,12 +4844,6 @@
     font-size: 14px;
   }
 
-  .cv-note {
-    margin-top: 6px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
   .cv-skills {
     display: grid;
     gap: 10px;
@@ -6587,7 +6581,6 @@
   .cv-entry-org,
   .cv-entry-period,
   .cv-tech,
-  .cv-note,
   .cv-ach-award,
   .cv-ach-detail {
     font-size: 8pt;

@@ -13,7 +13,7 @@ Bilingual (Traditional Chinese / British English) CV and portfolio built with Ne
 5. **Responsive**: mobile-first; check 375 px and desktop.
 6. **Accessibility**: every effect respects `prefers-reduced-motion`; decorative layers are `aria-hidden`; real text always stays in the DOM (scramble hides text with opacity, never `visibility`).
 7. **Academic focus**: education and projects first; work experience brief.
-8. **Privacy**: never render the birth date (only the computed age) or the street address.
+8. **Privacy**: never render the birth date (only the computed age) or the street address. The current job's clients stay unnamed everywhere in this repository, with no head counts or fleet sizes.
 
 ## Tech Stack
 - Next.js 16.5 (App Router, Turbopack), React 19, TypeScript 7 (the native compiler: no `baseUrl` in `tsconfig.json`)

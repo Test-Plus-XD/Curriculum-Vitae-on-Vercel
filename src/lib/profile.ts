@@ -22,8 +22,8 @@ export const PROFILE = {
   location: bi('Hong Kong SAR', '香港特別行政區'),
   summary: [
     bi(
-      'A recent Higher Diploma graduate in Computer Studies (Mobile Applications and Game Development) from the Hong Kong College of Technology, with hands-on, full-stack development experience across web, Android and iOS platforms.',
-      '香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生，具備涵蓋網頁、Android 及 iOS 平台的全端開發實務經驗。',
+      'Field Project IT Engineer at HKT and Higher Diploma graduate in Computer Studies (Mobile Applications and Game Development) from the Hong Kong College of Technology, with hands-on, full-stack development experience across web, Android and iOS platforms.',
+      '現任香港電訊現場項目 IT 工程師，香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生，具備涵蓋網頁、Android 及 iOS 平台的全端開發實務經驗。',
     ),
     bi(
       'Independently designed, built and deployed PourRice, a full-stack restaurant discovery platform spanning frontend, backend, real-time systems and third-party integrations.',

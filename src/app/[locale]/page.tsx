@@ -253,7 +253,6 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                           <li key={i}>{L(pt)}</li>
                         ))}
                       </ul>
-                      {e.upcoming && <p className="cv-note">{L(e.upcoming)}</p>}
                     </div>
                   ))}
                 </CvSection>
