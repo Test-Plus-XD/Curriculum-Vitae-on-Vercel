@@ -6,22 +6,57 @@ interface Visit {
   referrer?: string;
   search?: string;
   reduced?: boolean;
+  webdriver?: boolean;
+  userAgent?: string;
 }
 
-/** Run the gate against a fresh <html> and stubbed browser globals; returns the attributes it set. */
-function visit({ type = 'navigate', referrer = '', search = '', reduced = false }: Visit) {
+const PERSON = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36';
+
+// Runs the gate against a fresh <html> and stubbed browser globals, and returns the attributes it set.
+function visit({ type = 'navigate', referrer = '', search = '', reduced = false, webdriver = false, userAgent = PERSON }: Visit) {
   const html = document.implementation.createHTMLDocument('gate');
   const doc = { documentElement: html.documentElement, head: html.head, referrer, createElement: (t: string) => html.createElement(t) };
   const location = { search, origin: 'https://cv.example' };
   const performance = { getEntriesByType: () => (type ? [{ type }] : []) };
   const matchMedia = () => ({ matches: reduced });
-  new Function('document', 'location', 'performance', 'matchMedia', OPENING_GATE_BODY)(doc, location, performance, matchMedia);
+  const navigator = { webdriver, userAgent };
+  new Function('document', 'location', 'performance', 'matchMedia', 'navigator', OPENING_GATE_BODY)(doc, location, performance, matchMedia, navigator);
   return {
     opening: html.documentElement.getAttribute('data-opening'),
     cover: html.documentElement.getAttribute('data-cover'),
     preloads: html.head.querySelectorAll('link[rel="preload"]').length,
   };
 }
+
+describe('stillness for machines', () => {
+  // Whether the gate gives this browser the finished page instead of the performance.
+  const isStill = (options: Visit) => {
+    const html = document.implementation.createHTMLDocument('gate');
+    const doc = { documentElement: html.documentElement, head: html.head, referrer: '', createElement: (t: string) => html.createElement(t) };
+    const { webdriver = false, userAgent = PERSON, search = '' } = options;
+    const performance = { getEntriesByType: () => [{ type: 'navigate' }] };
+    new Function('document', 'location', 'performance', 'matchMedia', 'navigator', OPENING_GATE_BODY)(doc, { search, origin: 'https://cv.example' }, performance, () => ({ matches: false }), { webdriver, userAgent });
+    return html.documentElement.hasAttribute('data-still');
+  };
+
+  it('recognises automated browsers, crawlers and assistants', () => {
+    expect(isStill({ webdriver: true })).toBe(true);
+    for (const name of ['Googlebot/2.1', 'bingbot/2.0', 'ClaudeBot/1.0', 'Claude-User/1.0', 'ChatGPT-User/1.0', 'PerplexityBot/1.0', 'Google-InspectionTool/1.0', 'HeadlessChrome/149.0.0.0', 'Applebot/0.1']) {
+      expect(isStill({ userAgent: `Mozilla/5.0 (compatible; ${name})` }), name).toBe(true);
+    }
+  });
+
+  it('never opens with the title sequence for a machine, even when forced', () => {
+    expect(visit({ webdriver: true })).toEqual({ opening: null, cover: null, preloads: 0 });
+    expect(visit({ webdriver: true, search: '?intro=1' }).opening).toBeNull();
+  });
+
+  it('leaves people alone, whatever they browse with', () => {
+    expect(isStill({})).toBe(false);
+    expect(isStill({ userAgent: 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/149.0.0.0 Mobile Safari/537.36' })).toBe(false);
+    expect(isStill({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Version/19.0 Mobile/15E148 Safari/604.1' })).toBe(false);
+  });
+});
 
 describe('opening gate', () => {
   it('plays on a fresh visit from outside the site', () => {

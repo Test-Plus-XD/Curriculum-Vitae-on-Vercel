@@ -75,7 +75,7 @@ export default function ReadymadeFigure({ work, number, className = '' }: Props)
       <figcaption className="readymade-label">
         <details className="readymade-details">
           <summary>
-            <span className="readymade-kicker">{t('series', { number })}</span>
+            <span className="readymade-kicker">{t('series', { number })}</span>{' '}
             <span className="readymade-title font-title">{t(`${work}.title`)}</span>
           </summary>
           <p className="readymade-artist">{t(`${work}.artist`)}</p>

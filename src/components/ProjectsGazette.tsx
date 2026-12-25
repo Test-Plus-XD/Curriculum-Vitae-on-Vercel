@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, PlayCircle } from './icons';
 import {
@@ -29,6 +29,7 @@ import TransitionLink from './transition/TransitionLink';
 import PosterArt from './PosterArt';
 import { REPO_POSTERS } from './posters';
 import KeepCompounds from './KeepCompounds';
+import { NAMEPLATE } from '@/lib/outlines';
 import { TURN_PERSPECTIVE, dropHand, poseHand, takeHand, type HandRig, type Hold } from './gazetteHand';
 
 type Section = 'all' | Category;
@@ -66,9 +67,9 @@ const WEDGE_PATH = 'M750 112 L50 50 L750 178 Z';
 /** The middle of the wedge's base, which it is driven from. */
 const WEDGE_BASE = '750 145';
 
-/** The nameplate's letters, left to right (painter's order puts them in the document out of order). */
-function mastLetters(mast: Element): SVGTextElement[] {
-  return Array.from(mast.querySelectorAll<SVGTextElement>('[data-mast-letter]')).sort(
+// The nameplate's letters, left to right (painter's order puts them in the document out of order).
+function mastLetters(mast: Element): SVGPathElement[] {
+  return Array.from(mast.querySelectorAll<SVGPathElement>('[data-mast-letter]')).sort(
     (a, b) => Number(a.dataset.mastLetter) - Number(b.dataset.mastLetter),
   );
 }
@@ -89,7 +90,7 @@ function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline 
   const q = gsap.utils.selector(mast);
   const letters = mastLetters(mast);
   const wedge = mast.querySelector('[data-mast-wedge]');
-  letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.getAttribute('x')} 96` }));
+  letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.dataset.x} 96` }));
   const tl = gsap.timeline({ delay: 0.3, onComplete: onSettled });
   tl.from(letters, {
     y: (i: number) => -170 - 26 * (i % 2),
@@ -148,9 +149,10 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
   const heading = (
     <>
       <p className="story-kicker">
-        {project.coauthored && <span>{t('coauthored')}</span>}
-        {project.categories.map((c) => (
-          <span key={c}>{t(c)}</span>
+        {[...(project.coauthored ? ['coauthored' as const] : []), ...project.categories].map((kind) => (
+          <Fragment key={kind}>
+            <span>{t(kind)}</span>{' '}
+          </Fragment>
         ))}
       </p>
       <h3 className="story-head">
@@ -355,23 +357,11 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
   const editionName = t('gazette.edition', { section: view.section, name: sectionName });
   const nameplate = t('gazette.nameplate');
   const mastheadId = useId().replace(/[^\w-]/g, '');
-  const mastheadLetters = Array.from(nameplate);
-  const mastheadCellWidth = 720 / Math.max(1, mastheadLetters.length);
   const front = page === 0;
-  /** True once the masthead has been set, so pointer play never fights its entrance. */
+  // True once the masthead has been set, so pointer play never fights its entrance.
   const mastSettled = useRef(false);
-  const mastLetter = (character: string, index: number, plate = false) => (
-    <text
-      key={`${plate ? 'plate' : 'ink'}-${index}`}
-      className={plate ? 'mast-name-svg-letter' : 'mast-name-svg-letter mast-ink'}
-      data-mast-letter={plate ? undefined : index}
-      x={40 + mastheadCellWidth * (index + 0.5)}
-      y="154"
-      textLength={mastheadCellWidth - 10}
-      lengthAdjust="spacingAndGlyphs"
-    >
-      {character}
-    </text>
+  const mastLetter = ({ letter, x, d }: (typeof NAMEPLATE)[number], index: number, plate = false) => (
+    <path key={`${letter}-${plate}`} className={plate ? undefined : 'mast-ink'} data-mast-letter={plate ? undefined : index} data-x={x} d={d} />
   );
   // The corner's Draggable is made once, so it reads the current page from here.
   const live = useRef({ view, page, last });
@@ -475,7 +465,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
         const letters = mastLetters(mast);
         const name = mast.querySelector('.mast-name');
         gsap.set(wedge, { svgOrigin: WEDGE_BASE });
-        letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.getAttribute('x')} 96` }));
+        letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.dataset.x} 96` }));
         const plateX = gsap.quickTo(plate, 'x', { duration: 0.7, ease: 'power3' });
         const plateY = gsap.quickTo(plate, 'y', { duration: 0.7, ease: 'power3' });
         const aim = gsap.quickTo(wedge, 'rotation', { duration: 0.9, ease: 'power3' });
@@ -492,7 +482,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
           plateY(-py * 6);
           aim(py * 2.4);
           letters.forEach((letter, i) => {
-            const d = px - ((Number(letter.getAttribute('x')) / 800) * 2 - 1);
+            const d = px - ((Number(letter.dataset.x) / 800) * 2 - 1);
             const near = Math.max(0, 1 - Math.abs(d) * 2.4);
             lifts[i](-16 * near);
             leans[i](gsap.utils.clamp(-7, 7, -d * 30) * near);
@@ -819,8 +809,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
             aria-pressed={view.section === s}
             onClick={() => go({ section: s, page: 0 })}
           >
-            {t(s)}
-            <span className="gazette-section-count">{inSection(s).length}</span>
+            {t(s)} <span className="gazette-section-count">{inSection(s).length}</span>
           </button>
         ))}
         <p className="gazette-status" aria-live="polite">
@@ -834,7 +823,8 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
           {page === 0 ? (
             <header className="gazette-mast" data-mast="">
               <p className="mast-ear">{t('gazette.earStories', { count: edition.length })}</p>
-              <h2 className="mast-name" aria-label={nameplate}>
+              <h2 className="mast-name">
+                <span className="sr-only">{nameplate}</span>
                 <svg className="mast-name-svg" viewBox="0 0 800 190" aria-hidden="true" focusable="false">
                   <defs>
                     <pattern
@@ -865,32 +855,30 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
                   {/* The second colour: the name again as a red halftone screen, printed out of register. */}
                   <g transform="translate(5 4)">
                     <g className="mast-plate" data-mast-plate="" fill={`url(#${mastheadId}-screen)`}>
-                      {mastheadLetters.map((character, index) => mastLetter(character, index, true))}
+                      {NAMEPLATE.map((letter, index) => mastLetter(letter, index, true))}
                     </g>
                   </g>
                   {/* Painter's order pierces the name: the wedge lies over the even letters and under the odd ones. */}
-                  {mastheadLetters.map((character, index) => (index % 2 === 0 ? mastLetter(character, index) : null))}
+                  {NAMEPLATE.map((letter, index) => (index % 2 === 0 ? mastLetter(letter, index) : null))}
                   <g className="mast-wedge" data-mast-wedge="">
                     <path className="mast-wedge-shadow" d={WEDGE_PATH} transform="translate(8 10)" fill={`url(#${mastheadId}-screen)`} />
                     <path d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-ink)`} />
                     <path className="mast-wedge-dots" d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-screen)`} />
                   </g>
-                  {mastheadLetters.map((character, index) => (index % 2 === 1 ? mastLetter(character, index) : null))}
+                  {NAMEPLATE.map((letter, index) => (index % 2 === 1 ? mastLetter(letter, index) : null))}
                 </svg>
               </h2>
               <p className="mast-ear mast-ear-r">{t('gazette.earReels', { count: reels })}</p>
               <p className="mast-motto">{t('gazette.motto')}</p>
               <p className="mast-line">
-                <span>{t('gazette.volume', { count: projects.length })}</span>
-                <span>{t('gazette.dateline', { date: formatDate(issueDate, locale), weekday: weekday(issueDate, locale) })}</span>
-                <span>{editionName}</span>
-                <span>{t('gazette.price')}</span>
+                <span>{t('gazette.volume', { count: projects.length })}</span>{' '}
+                <span>{t('gazette.dateline', { date: formatDate(issueDate, locale), weekday: weekday(issueDate, locale) })}</span>{' '}
+                <span>{editionName}</span> <span>{t('gazette.price')}</span>
               </p>
             </header>
           ) : (
             <header className="gazette-folio">
-              <span className="folio-name">{t('gazette.nameplate')}</span>
-              <span>{editionName}</span>
+              <span className="folio-name">{nameplate}</span> <span>{editionName}</span>{' '}
               <span>{t('gazette.folio', { page: page + 1 })}</span>
             </header>
           )}
@@ -900,7 +888,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
             ))}
           </div>
           <footer className="gazette-foot">
-            <span>{t('gazette.folio', { page: page + 1 })}</span>
+            <span>{t('gazette.folio', { page: page + 1 })}</span>{' '}
             {page < last && <span className="foot-continued">{t('gazette.continued', { page: page + 2 })}</span>}
           </footer>
         </div>

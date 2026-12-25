@@ -18,9 +18,7 @@ export async function CaseFlow({ steps }: { steps: FlowStep[] }) {
     <Scatter as="ol" className="case-flow" variant="collage">
       {steps.map((step, index) => (
         <li key={step.name.en} className="flow-step">
-          <span className="flow-number font-title" aria-hidden="true">
-            {index + 1}
-          </span>
+          <span className="flow-number font-title" aria-hidden="true" data-glyphs={index + 1} />
           <p className="flow-name">{pick(step.name, locale)}</p>
           <p className="flow-note">{pick(step.note, locale)}</p>
           <p className="flow-link">
@@ -109,7 +107,7 @@ export async function CaseExcerpts({ excerpts }: { excerpts: Excerpt[] }) {
           <Tape className="tape-top no-print" />
           <Torn as="figure" seed={excerpt.url} sides={['bottom']} depth={8} className="excerpt" innerClassName="excerpt-sheet">
             <figcaption className="excerpt-head">
-              <span className="excerpt-title font-title">{pick(excerpt.title, locale)}</span>
+              <span className="excerpt-title font-title">{pick(excerpt.title, locale)}</span>{' '}
               <a href={excerpt.url} target="_blank" rel="noopener noreferrer" className="excerpt-path">
                 <span>{excerpt.path}</span>
                 <ArrowUpRight size={13} aria-hidden="true" />

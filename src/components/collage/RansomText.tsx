@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useRef, type ElementType } from 'react';
-import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
+import { gsap, useGSAP, FULL_MOTION, prefersReducedMotion } from '@/lib/gsap';
 import { hashSeed, ransomGlyphs, type RansomGlyph } from '@/lib/collage';
 import { markReady, playOnReveal } from '@/lib/reveal';
 
@@ -9,19 +9,19 @@ interface Props {
   text: string;
   as?: ElementType;
   className?: string;
-  /** Defaults to a hash of the text, so the same words are always cut from the same papers. */
+  // Defaults to a hash of the text, so the same words are always cut from the same papers.
   seed?: number;
-  /** Letters are pasted on one by one when the component enters the page. */
+  // Letters are pasted on one by one when the component enters the page.
   paste?: boolean;
+  // Leaves out the readable copy, for lettering whose words already stand beside it as text.
+  decorative?: boolean;
   lang?: string;
 }
 
-/**
- * Ransom-note lettering: each character cut from a different paper and typeface, pasted at its own angle.
- * The real text is kept for assistive technology; the cut-outs are presentation only. Hovering makes the
- * scraps flutter as if someone just breathed on the page.
- */
-export default function RansomText({ text, as: Tag = 'span', className, seed, paste = true, lang }: Props) {
+// Ransom-note lettering: each character cut from a different paper and typeface, and pasted at its own angle. The words are in
+// the page once, as readable text; the cut-outs are painted from attributes, so nobody meets the same words twice or in pieces.
+// Pointing at it makes the scraps flutter, as if someone had just breathed on the page.
+export default function RansomText({ text, as: Tag = 'span', className, seed, paste = true, decorative = false, lang }: Props) {
   const ref = useRef<HTMLElement>(null);
   const glyphs = useMemo(() => ransomGlyphs(text, seed ?? hashSeed(text)), [text, seed]);
   const words = useMemo(() => {
@@ -59,7 +59,7 @@ export default function RansomText({ text, as: Tag = 'span', className, seed, pa
 
   const flutter = contextSafe(() => {
     const root = ref.current;
-    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || prefersReducedMotion()) return;
     gsap.utils.toArray<HTMLElement>('[data-l]', root).forEach((el, i) => {
       gsap
         .timeline({ delay: i * 0.012 })
@@ -78,10 +78,11 @@ export default function RansomText({ text, as: Tag = 'span', className, seed, pa
       ref={ref}
       className={`ransom ${className ?? ''}`}
       lang={lang}
+      aria-hidden={decorative || undefined}
       onPointerEnter={flutter}
       data-fx-hide={paste ? '' : undefined}
     >
-      <span className="sr-only">{text}</span>
+      {!decorative && <span className="sr-only">{text}</span>}
       <span className="ransom-letters" aria-hidden="true">
         {words.map((word, wi) => (
           <span key={wi} className="ransom-word">
@@ -93,10 +94,9 @@ export default function RansomText({ text, as: Tag = 'span', className, seed, pa
                 data-s={g.scale}
                 data-y={g.lift}
                 className={`ransom-l ransom-${g.paper} ransom-f-${g.font}`}
+                data-glyphs={g.char}
                 style={{ transform: `translateY(${g.lift}px) rotate(${g.rotate}deg) scale(${g.scale})` }}
-              >
-                {g.char}
-              </span>
+              />
             ))}
           </span>
         ))}

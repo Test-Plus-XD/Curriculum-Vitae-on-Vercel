@@ -8,16 +8,14 @@ interface Props {
   text: string;
   as?: ElementType;
   className?: string;
-  /** The section's number, printed in the red square beside the heading, e.g. "01". */
+  // The section's number, printed in the red square beside the heading, e.g. "01".
   index?: string;
   id?: string;
 }
 
-/**
- * A section heading, set like a newspaper's: a heavy bar, the section's number in a red square and the title in wood
- * type. Once, on scroll, the bar is drawn across, the square is stamped down and the title rises from behind the bar.
- * The title is never split into pieces, so assistive technology and translation tools read it as it is.
- */
+// A section heading, set like a newspaper's: a heavy bar, the section's number in a red square and the title in wood type. Once,
+// on scroll, the bar is drawn across, the square is stamped down and the title rises from behind the bar. The title is never split
+// into pieces, so assistive technology and translation tools read it as it is.
 export default function RevealHeading({ text, as: Tag = 'h2', className = '', index, id }: Props) {
   const ref = useRef<HTMLElement>(null);
 
@@ -51,9 +49,7 @@ export default function RevealHeading({ text, as: Tag = 'h2', className = '', in
     <header ref={ref} className={`section-head ${className}`} data-fx-hide="">
       <span data-bar="" className="section-bar" aria-hidden="true" />
       {index && (
-        <span data-index="" className="section-index" aria-hidden="true">
-          {index}
-        </span>
+        <span data-index="" className="section-index" aria-hidden="true" data-glyphs={index} />
       )}
       <Tag id={id} data-heading="" className="font-title section-title">
         {text}

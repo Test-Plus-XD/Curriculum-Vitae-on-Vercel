@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
 import { OPENING_END_EVENT, REVEAL_EVENT } from '@/lib/reveal';
 import type { Stage } from '../readymade/stage';
-import OpeningStage from './OpeningStage';
+import OpeningStage, { inkLettering } from './OpeningStage';
 import type { PolyPiece } from './poly';
 import type { HandPiece } from './scene';
 import { buildOpening, LABELS } from './timeline';
@@ -121,6 +121,7 @@ export default function OpeningSequence() {
           // Hand over in one cheap frame: hide the overlay and give the page its scroll back. Unmounting the
           // stage and disposing WebGL wait for the next idle moment, then heavy page work may start.
           root.style.display = 'none';
+          inkLettering(root, false);
           delete html.dataset.opening;
           html.style.removeProperty('animation');
           whenIdle(() => {
@@ -130,6 +131,7 @@ export default function OpeningSequence() {
           }, 400);
         };
 
+        inkLettering(root);
         const opening = buildOpening({
           root,
           tall,
@@ -299,9 +301,7 @@ export default function OpeningSequence() {
       <div className="op-stage" aria-hidden="true">
         <OpeningStage copy={{ caption: t('caption'), slugTop: t('slugTop'), slugBottom: t('slugBottom'), strip: t('strip') }} zh={zh} />
       </div>
-      <button type="button" className="label-tape op-skip">
-        {t('skip')}
-      </button>
+      <button type="button" className="label-tape op-skip" aria-label={t('skip')} data-glyphs={t('skip')} />
     </div>
   );
 }

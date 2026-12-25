@@ -2,11 +2,11 @@
   "meta": {
     "siteName": "NG Yu Ham Baldwin",
     "cvTitle": "NG Yu Ham Baldwin — Curriculum Vitae",
-    "cvDescription": "Curriculum vitae of NG Yu Ham Baldwin, Software Developer and Computer Studies graduate (Mobile Applications & Game Development), Hong Kong College of Technology.",
+    "cvDescription": "NG Yu Ham Baldwin, software developer in Hong Kong: CGPA {cgpa}, {projects} projects across web, Android, iOS and games, and {videos} recorded demonstrations. Baldwin is hoping you could have a look at his portfolio and CV yourself.",
     "educationTitle": "Education",
     "educationDescription": "Higher Diploma in Computer Studies (Mobile Applications and Game Development) at HKCT: 19 courses across four semesters, final CGPA 3.8.",
     "projectsTitle": "Projects",
-    "projectsDescription": "Eleven academic projects across mobile, web, game and backend development, including the Pour Rice Final Year Project."
+    "projectsDescription": "{projects} projects across mobile, web, desktop, games, back end and AI, with measured figures, engineering notes and {videos} recorded demonstrations. They include Pour Rice, a restaurant platform with three client apps on one back end."
   },
   "nav": {
     "label": "Main navigation",

@@ -27,10 +27,16 @@ gsap.defaults({ ease: 'soviet', duration: 0.8 });
 // throttled tab. Lag smoothing would count each very slow frame as ~33 ms and stretch them out for seconds.
 gsap.ticker.lagSmoothing(0);
 
-export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-export const FULL_MOTION = '(prefers-reduced-motion: no-preference)';
+// Set before the first paint by the gate in <head> for automated browsers, crawlers and assistants: they get the finished page.
+const still = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-still');
+
+// The two motion queries every effect branches on. For a machine the first always matches and the second never does; both stay
+// single media features, so they can still be joined to others with "and" or turned round with "not all and".
+export const REDUCED_MOTION = still ? '(min-width: 0px)' : '(prefers-reduced-motion: reduce)';
+export const FULL_MOTION = still ? '(max-width: 0px)' : '(prefers-reduced-motion: no-preference)';
 export const FINE_POINTER = '(pointer: fine)';
 
+// Whether this visit should see things in their final state instead of moving into it.
 export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches;
 }

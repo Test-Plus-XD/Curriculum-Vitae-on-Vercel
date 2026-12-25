@@ -2,11 +2,11 @@
   "meta": {
     "siteName": "吳宇涵",
     "cvTitle": "吳宇涵 — 個人履歷",
-    "cvDescription": "吳宇涵（NG Yu Ham Baldwin）的個人履歷：軟件開發人員，香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生。",
+    "cvDescription": "吳宇涵（NG Yu Ham Baldwin），香港的軟件開發人員：累積平均績點 {cgpa}，{projects} 個涵蓋網頁、Android、iOS 及遊戲的項目，{videos} 段示範影片。Baldwin 希望您能親自看看他的作品集及履歷。",
     "educationTitle": "學歷",
     "educationDescription": "香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）：四個學期共 19 個科目，最終累積平均績點 3.8。",
     "projectsTitle": "項目",
-    "projectsDescription": "十一個涵蓋流動應用、網頁、遊戲及後端開發的學術項目，包括畢業專題 Pour Rice 倒米。"
+    "projectsDescription": "{projects} 個涵蓋流動應用、網頁、桌面、遊戲、後端及人工智能的項目，附實測數據、工程筆記及 {videos} 段示範影片，包括三個客戶端共用同一後端的餐廳平台 Pour Rice 倒米。"
   },
   "nav": {
     "label": "主要導覽",

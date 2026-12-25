@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
+import { COUNTS } from '@/lib/glance';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
 import { FEATURED_IDS, getProject, videosNewestFirst, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
@@ -25,7 +26,7 @@ export const revalidate = 86400;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: { absolute: t('cvTitle') }, description: t('cvDescription'), alternates: alternates(locale, '') };
+  return { title: { absolute: t('cvTitle') }, description: t('cvDescription', { cgpa: PROGRAMME.cgpa, projects: COUNTS.projects, videos: COUNTS.videos }), alternates: alternates(locale, '') };
 }
 
 export default async function CvPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -39,8 +40,14 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   const L = (text: { en: string; zh: string }) => pick(text, locale);
   const featured = FEATURED_IDS.map(getProject).filter(Boolean) as Project[];
   const finalSemester = SEMESTERS[SEMESTERS.length - 1];
-  const printedContacts = CONTACTS.filter((c) => ['email', 'phone', 'github', 'linkedin'].includes(c.kind));
-  const discordContact = CONTACTS.find((c) => c.kind === 'discord');
+  // Paper carries the telephone number and the screen carries Discord; every other line of contact is on both.
+  const sheetContacts = [
+    { kind: 'email', media: '' },
+    { kind: 'phone', media: 'print-row' },
+    { kind: 'discord', media: 'screen-row' },
+    { kind: 'github', media: '' },
+    { kind: 'linkedin', media: '' },
+  ] as const;
 
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
   // The landing poster: the name in the page's own language, one real project photograph and the page's plain facts.
@@ -56,6 +63,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   ];
   const hero = {
     label: th('label'),
+    name: `${PROFILE.name.en} ${PROFILE.name.zh}`,
     kicker: th('kicker', { year: currentYear }),
     above: inChinese ? [{ text: PROFILE.name.zh, fit: 3.6, seed: 495 }] : latinName.slice(0, 2),
     below: inChinese ? latinName : latinName.slice(2),
@@ -104,28 +112,18 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                 <p className="cv-descriptor">{L(PROFILE.descriptor)}</p>
               </div>
               <dl className="cv-contact">
-                {printedContacts.map((c) => {
-                  const screenContact = c.kind === 'phone' && discordContact ? discordContact : c;
+                {sheetContacts.map(({ kind, media }) => {
+                  const contact = CONTACTS.find((entry) => entry.kind === kind)!;
+                  // On paper a link has to be spelled out, so the printed form puts the site's address before the name.
+                  const prefix = contact.print.endsWith(contact.label) ? contact.print.slice(0, -contact.label.length) : '';
+                  const external = contact.href.startsWith('http');
                   return (
-                    <div key={c.kind} className="cv-contact-row">
-                      <dt>
-                        <span className="screen-only">
-                          {t(`labels.${screenContact.kind as 'email' | 'phone' | 'github' | 'linkedin' | 'discord'}`)}
-                        </span>
-                        <span className="print-only">
-                          {t(`labels.${c.kind as 'email' | 'phone' | 'github' | 'linkedin'}`)}
-                        </span>
-                      </dt>
+                    <div key={kind} className={`cv-contact-row ${media}`}>
+                      <dt>{t(`labels.${kind}`)}</dt>
                       <dd>
-                        <a
-                          className="screen-only"
-                          href={screenContact.href}
-                          {...(screenContact.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        >
-                          {screenContact.label}
-                        </a>
-                        <a className="print-only" href={c.href}>
-                          {c.print}
+                        <a href={contact.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                          {prefix && kind !== 'discord' && <span className="print-only">{prefix}</span>}
+                          {contact.label}
                         </a>
                       </dd>
                     </div>
@@ -169,11 +167,11 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     </p>
                     <ul className="cv-figures">
                       <li>
-                        <span className="cv-figure font-title">{PROGRAMME.cgpa.toFixed(1)}</span>
+                        <span className="cv-figure font-title">{PROGRAMME.cgpa.toFixed(1)}</span>{' '}
                         <span className="cv-figure-label">{t('cgpa')}</span>
                       </li>
                       <li>
-                        <span className="cv-figure font-title">{PROGRAMME.finalTermGpa.toFixed(1)}</span>
+                        <span className="cv-figure font-title">{PROGRAMME.finalTermGpa.toFixed(1)}</span>{' '}
                         <span className="cv-figure-label">{t('termGpa')}</span>
                       </li>
                       <li>
@@ -186,8 +184,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     <ul className="cv-grades">
                       {finalSemester.courses.map((c) => (
                         <li key={c.code}>
-                          <span>{L(c.name)}</span>
-                          <span className="cv-grade">{c.grade}</span>
+                          <span>{L(c.name)}</span> <span className="cv-grade">{c.grade}</span>
                         </li>
                       ))}
                     </ul>
@@ -257,8 +254,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                   <ul className="cv-langs">
                     {LANGUAGES.map((l) => (
                       <li key={l.name.en}>
-                        <span className="cv-lang-name">{L(l.name)}</span>
-                        <span className="cv-lang-level">{L(l.level)}</span>
+                        <span className="cv-lang-name">{L(l.name)}</span> <span className="cv-lang-level">{L(l.level)}</span>
                       </li>
                     ))}
                   </ul>
@@ -266,7 +262,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
 
                 <CvSection title={t('certification')}>
                   <p className="cv-cert">
-                    <span className="cv-lang-name">{L(CERTIFICATION.name)}</span>
+                    <span className="cv-lang-name">{L(CERTIFICATION.name)}</span>{' '}
                     <span className="cv-cert-result font-title">{L(CERTIFICATION.result)}</span>
                   </p>
                 </CvSection>

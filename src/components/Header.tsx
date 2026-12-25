@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { usePathname } from '@/i18n/navigation';
-import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, prefersReducedMotion } from '@/lib/gsap';
 import { isCovered } from '@/lib/reveal';
 import TransitionLink from './transition/TransitionLink';
 import GlitchText from './fx/GlitchText';
@@ -91,7 +91,7 @@ export default function Header() {
       if (!marker || !link) return;
       const place = (animate: boolean) => {
         const vars = { x: link.offsetLeft, width: link.offsetWidth };
-        if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (animate && !prefersReducedMotion()) {
           gsap.to(marker, { ...vars, duration: 0.7, ease: 'expo.inOut' });
         } else {
           gsap.set(marker, vars);
@@ -161,7 +161,7 @@ export default function Header() {
           <span className="monogram-text">
             <span className="font-title" data-shout-name="">
               NG Yu Ham
-            </span>
+            </span>{' '}
             <span className="monogram-zh" lang="zh-HK" data-shout-name="">
               吳宇涵
             </span>
@@ -179,9 +179,7 @@ export default function Header() {
                   className={`nav-link ${active === item.key ? 'is-active' : ''}`}
                   aria-current={active === item.key ? 'page' : undefined}
                 >
-                  <span className="nav-index" aria-hidden="true">
-                    {item.index}
-                  </span>
+                  <span className="nav-index" aria-hidden="true" data-glyphs={item.index} />
                   <GlitchText text={t(item.key)} className="nav-label" loadIn delay={250 + i * 140} />
                 </TransitionLink>
               </li>

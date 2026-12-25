@@ -18,11 +18,9 @@ interface Props {
   lang?: string;
 }
 
-/**
- * Deconstructed (Dada) typography: every glyph is its own transform target. Text starts slightly scattered,
- * snaps into alignment, and re-scatters on hover. Only transforms, filters and text-shadow change — the text
- * itself stays real, and renders as plain text until mounted so SSR and hydration are stable.
- */
+// Deconstructed typography: every letter is its own piece. The headline starts slightly scattered, snaps into line and scatters
+// again when pointed at. The words themselves are in the page once and whole, for readers, copying and print; the loose letters
+// laid over them are painted from attributes. Until it has mounted the headline is plain text, so the server and the browser agree.
 export default function DadaTypography({
   text,
   as: Tag = 'span',
@@ -146,11 +144,8 @@ export default function DadaTypography({
 
   useEffect(() => () => cleanupRef.current(), []);
 
-  let index = 0;
   const glyph = (ch: string, key: string) => (
-    <span key={key} data-dada-char data-i={index++} className="dada-char">
-      {ch}
-    </span>
+    <span key={key} data-dada-char="" data-glyphs={ch} className="dada-char" />
   );
 
   return (
@@ -158,31 +153,30 @@ export default function DadaTypography({
       ref={rootRef}
       lang={lang}
       className={`dada-text ${className ?? ''}`}
-      aria-label={mounted ? text : undefined}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >
-      {mounted ? (
-        <span aria-hidden="true">
-          {segments.map((s, si) =>
-            s.type === 'space' ? (
-              <span key={si} className="dada-space" />
-            ) : s.type === 'word' ? (
-              <span key={si} className="dada-word">
-                {s.chars.map((c, ci) => glyph(c, `${si}-${ci}`))}
+      <span className={mounted ? 'dada-words sr-only' : 'dada-words'}>{text}</span>
+      {mounted && (
+        <span className="dada-letters" aria-hidden="true">
+          {segments.map((segment, place) =>
+            segment.type === 'space' ? (
+              <span key={place} className="dada-space" />
+            ) : segment.type === 'word' ? (
+              <span key={place} className="dada-word">
+                {segment.chars.map((char, position) => glyph(char, `${place}-${position}`))}
               </span>
             ) : (
-              glyph(s.char, `${si}`)
+              glyph(segment.char, `${place}`)
             ),
           )}
         </span>
-      ) : (
-        text
       )}
     </Tag>
   );
 }
 
+// Where a loose letter lies before it snaps into line.
 function scatteredVars(d: Displacement, i: number, colorShift: boolean): gsap.TweenVars {
   const vars: gsap.TweenVars = {
     x: d.x,

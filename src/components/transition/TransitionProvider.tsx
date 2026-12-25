@@ -143,7 +143,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
           }
           if (glyph.space) return;
           const letter = document.createElement('span');
-          letter.textContent = glyph.char;
+          letter.dataset.glyphs = glyph.char;
           letter.className = `ransom-l ransom-${glyph.paper} ransom-f-${glyph.font}`;
           letter.dataset.r = String(glyph.rotate);
           letter.dataset.y = String(glyph.lift);

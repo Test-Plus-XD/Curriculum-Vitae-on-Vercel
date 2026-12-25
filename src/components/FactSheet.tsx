@@ -17,14 +17,14 @@ export default async function FactSheet({ facts }: { facts: Highlight[] }) {
   return (
     <section className={`fact-sheet ${rest.length === 0 ? 'is-single' : ''}`} aria-label={t('byNumbers')}>
       <p className="fact-lead" style={{ '--digits': written(lead) } as CSSProperties}>
-        <Counter value={lead.value} decimals={lead.decimals} suffix={lead.suffix} className="fact-lead-value font-title" />
+        <Counter value={lead.value} decimals={lead.decimals} suffix={lead.suffix} className="fact-lead-value font-title" />{' '}
         <span className="fact-lead-label">{pick(lead.label, locale)}</span>
       </p>
       {rest.length > 0 && (
         <ul className="fact-ledger">
           {rest.map((fact) => (
             <li key={fact.label.en}>
-              <Counter value={fact.value} decimals={fact.decimals} suffix={fact.suffix} className="fact-figure font-title" />
+              <Counter value={fact.value} decimals={fact.decimals} suffix={fact.suffix} className="fact-figure font-title" />{' '}
               <span className="fact-label">{pick(fact.label, locale)}</span>
             </li>
           ))}

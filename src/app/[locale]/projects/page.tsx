@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROJECTS } from '@/lib/projects';
 import { getCaseFile } from '@/lib/casefiles';
+import { COUNTS } from '@/lib/glance';
 import { alternates } from '@/lib/seo';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scramble from '@/components/fx/Scramble';
@@ -28,7 +29,7 @@ function getYesterdayDate(): string {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('projectsTitle'), description: t('projectsDescription'), alternates: alternates(locale, '/projects') };
+  return { title: t('projectsTitle'), description: t('projectsDescription', { projects: COUNTS.projects, videos: COUNTS.videos }), alternates: alternates(locale, '/projects') };
 }
 
 export default async function ProjectsPage({ params }: { params: Promise<{ locale: string }> }) {

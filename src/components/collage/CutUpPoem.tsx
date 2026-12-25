@@ -15,11 +15,9 @@ interface Props {
   resultLabel: string;
 }
 
-/**
- * Cut-up poetry after Tristan Tzara: the profile is scissored into slips; "shake the bag" spills them into a
- * new order (animated with Flip), "restore" sorts them back. The current arrangement is announced politely
- * for screen readers. Screen only.
- */
+// Cut-up poetry after Tristan Tzara: the profile is scissored into slips, "shake the bag" spills them into a new order (with
+// Flip) and "restore" sorts them back. The profile already stands on the sheet above, so the slips are painted and add no text of
+// their own. Once a visitor has shaken the bag, the new arrangement is announced for screen readers. Screen only.
 export default function CutUpPoem({ text, title, hint, shake, restore, credit, resultLabel }: Props) {
   const locale = useLocale();
   const slips = useMemo(() => cutUp(text, locale), [text, locale]);
@@ -30,6 +28,8 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
   const flipState = useRef<Flip.FlipState | null>(null);
   const joiner = locale === 'zh-hk' ? '' : ' ';
   const shaken = order.some((v, i) => v !== i);
+  // What the last toss spelled, for screen readers: nothing until somebody has asked for it.
+  const [poem, setPoem] = useState('');
 
   const { contextSafe } = useGSAP({ scope: rootRef });
 
@@ -64,6 +64,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
     }
     setOrder(next);
     setTilts(nextTilts);
+    setPoem(`${resultLabel}: ${next.map((index) => slips[index]).join(joiner)}`);
   });
 
   const onShake = () => {
@@ -87,22 +88,20 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
         <h2 className="cutup-title font-title">{title}</h2>
         <p className="cutup-hint">{hint}</p>
       </div>
-      <ol className="cutup-slips" aria-hidden="true">
+      <div className="cutup-slips" aria-hidden="true">
         {order.map((index) => (
-          <li
+          <span
             key={index}
             data-slip=""
             data-flip-id={`slip-${index}`}
             className={`slip ${index % 5 === 0 ? 'slip-red' : index % 7 === 3 ? 'slip-ink' : ''}`}
           >
-            <span data-slip-paper="" style={{ rotate: `${tilts[index] ?? 0}deg` }}>
-              {slips[index]}
-            </span>
-          </li>
+            <span data-slip-paper="" data-glyphs={slips[index]} style={{ rotate: `${tilts[index] ?? 0}deg` }} />
+          </span>
         ))}
-      </ol>
+      </div>
       <p className="sr-only" aria-live="polite">
-        {resultLabel}: {order.map((i) => slips[i]).join(joiner)}
+        {poem}
       </p>
       <div className="cutup-actions">
         <button type="button" className="action-button action-primary" onClick={onShake}>
@@ -117,6 +116,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
   );
 }
 
+// How crookedly a slip lies, in degrees; the same slip always lies the same way until the bag is shaken.
 function tilt(seed: number) {
   return (rng(seed)() * 2 - 1) * 3;
 }

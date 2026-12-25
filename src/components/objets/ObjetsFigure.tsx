@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { onPageSettled } from '@/lib/reveal';
 import Stamp from '../collage/Stamp';
+import { TAG_NUMBERS } from '@/lib/outlines';
 import { FOUND_OBJECTS } from './objects';
 
 const ObjetsCanvas = dynamic(() => import('./ObjetsCanvas'), { ssr: false });
@@ -15,12 +16,9 @@ interface Props {
   className?: string;
 }
 
-/**
- * The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page.
- * The WebGL code (and three.js) is only fetched once the page is idle and the figure is near the viewport;
- * until then baked prints of the same four hang in their place, and stay for good if WebGL is unavailable.
- * Screen only.
- */
+// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. The WebGL code (and
+// three.js) is only fetched once the page is idle and the figure is near the viewport; until then baked prints of the same four
+// hang in their place, and stay for good if WebGL is unavailable. Screen only.
 export default function ObjetsFigure({ className = '' }: Props) {
   const t = useTranslations('objets');
   const stageRef = useRef<HTMLDivElement>(null);
@@ -76,9 +74,7 @@ export default function ObjetsFigure({ className = '' }: Props) {
                 <line className="objets-string" data-sling="" x1={x} y1={26} x2={x} y2={300} />
                 <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tagY}) rotate(-4)`}>
                   <rect x={-27} y={-14} width={54} height={27} />
-                  <text x={0} y={5} textAnchor="middle">
-                    № {i + 1}
-                  </text>
+                  <path d={TAG_NUMBERS[i]} />
                 </g>
               </g>
             );
@@ -103,7 +99,7 @@ export default function ObjetsFigure({ className = '' }: Props) {
       <figcaption className="readymade-label objets-label">
         <details className="readymade-details">
           <summary>
-            <span className="readymade-kicker">{t('series')}</span>
+            <span className="readymade-kicker">{t('series')}</span>{' '}
             <span className="readymade-title font-title">{t('label')}</span>
           </summary>
           <p className="readymade-artist">{t('after')}</p>

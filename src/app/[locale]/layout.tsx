@@ -8,6 +8,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
+import { PROGRAMME } from '@/lib/education';
+import { COUNTS } from '@/lib/glance';
 import { SITE } from '@/lib/profile';
 import ThemeProvider from '@/components/ThemeProvider';
 import TransitionProvider from '@/components/transition/TransitionProvider';
@@ -95,7 +97,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     metadataBase: new URL(SITE.url),
     title: { default: t('cvTitle'), template: `%s · ${t('siteName')}` },
-    description: t('cvDescription'),
+    description: t('cvDescription', { cgpa: PROGRAMME.cgpa, projects: COUNTS.projects, videos: COUNTS.videos }),
     authors: [{ name: 'NG Yu Ham Baldwin' }],
     openGraph: { type: 'website', siteName: t('siteName'), locale: locale === 'zh-hk' ? 'zh_HK' : 'en_GB' },
   };
@@ -111,6 +113,12 @@ export const viewport: Viewport = {
 // `js-fx` lets CSS pre-hide elements that GSAP will animate in, so nothing flashes before hydration. It is
 // rendered on <html> directly; without JavaScript the <noscript> style shows everything. The one inline script
 // is the opening's gate: it decides before the first paint whether this visit opens with the title sequence.
+// Cloudflare, which stands in front of the site, replaces every e-mail address in a page with "[email protected]" and a script that
+// puts it back. People never notice, but search engines and assistants are left without a way to reach the owner. These comments
+// are its documented switch for a stretch of a page; React cannot print a comment, so each travels in an element of its own.
+const EMAIL_PLAIN = '<!--email_off-->';
+const EMAIL_PLAIN_END = '<!--/email_off-->';
+
 const NO_SCRIPT_CSS = '[data-fx-hide]{opacity:1!important;animation:none!important}';
 
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
@@ -134,6 +142,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       </head>
       {/* Browser extensions often add attributes to <body>; don't treat that as a hydration error. */}
       <body className={locale === 'zh-hk' ? 'locale-zh' : 'locale-en'} suppressHydrationWarning>
+        <span hidden dangerouslySetInnerHTML={{ __html: EMAIL_PLAIN }} />
         <NextIntlClientProvider>
           <ThemeProvider>
             <TransitionProvider>
@@ -152,6 +161,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             </TransitionProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
+        <span hidden dangerouslySetInnerHTML={{ __html: EMAIL_PLAIN_END }} />
         <SpeedInsights />
         <Analytics />
       </body>

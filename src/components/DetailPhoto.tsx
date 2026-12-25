@@ -36,8 +36,7 @@ export default function DetailPhoto({ video, caption, credit }: { video: Video; 
         <InlineVideo video={video} variant="press" />
       </div>
       <figcaption>
-        <span>{caption}</span>
-        <span className="detail-photo-credit">{credit}</span>
+        <span>{caption}</span> <span className="detail-photo-credit">{credit}</span>
       </figcaption>
     </figure>
   );

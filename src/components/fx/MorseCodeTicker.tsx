@@ -9,17 +9,18 @@ const MORSE: Record<string, string> = {
   U: '··−', V: '···−', W: '·−−', X: '−··−', Y: '−·−−', Z: '−−··',
 };
 
-const toMorse = (s: string) =>
-  s
+// Spells a line in Morse code, with a gap between letters and a stroke between words.
+const toMorse = (line: string) =>
+  line
     .toUpperCase()
     .split(' ')
-    .map((w) => Array.from(w).map((c) => MORSE[c] ?? '').join(' '))
+    .map((word) => Array.from(word).map((letter) => MORSE[letter] ?? '').join(' '))
     .join('   /   ');
 
-/** A transmission strip: plain-text call signs interleaved with their Morse code, looping endlessly. */
+// A strip of telegraph tape: call signs and their Morse code, running for ever. Decorative, so it is painted and not written.
 export default function MorseCodeTicker({ messages, reverse = false }: { messages: string[]; reverse?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const line = useMemo(() => messages.map((m) => `${m}  ·  ${toMorse(m)}`).join('   ★   '), [messages]);
+  const line = useMemo(() => messages.map((message) => `${message}  ·  ${toMorse(message)}   ★   `).join(''), [messages]);
 
   useGSAP(
     () => {
@@ -39,9 +40,9 @@ export default function MorseCodeTicker({ messages, reverse = false }: { message
 
   return (
     <div ref={ref} className="morse-ticker no-print" aria-hidden="true">
-      <div data-track className="morse-track">
-        <span>{line}   ★   </span>
-        <span>{line}   ★   </span>
+      <div data-track="" className="morse-track">
+        <span data-glyphs={line} />
+        <span data-glyphs={line} />
       </div>
     </div>
   );

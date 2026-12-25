@@ -213,7 +213,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   return (
                     <li key={code}>
                       {course ? L(course.name) : code}
-                      {course && <span className="imprint-code">{code}</span>}
+                      {course && <> <span className="imprint-code">{code}</span></>}
                     </li>
                   );
                 })}
@@ -291,7 +291,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   return (
                     <li key={p.name.en} className="platform-item">
                       <p className="platform-name">
-                        {L(p.name)}
+                        {L(p.name)}{' '}
                         {p.primary && (
                           <span className="badge badge-primary">
                             {t('primary')}
@@ -353,19 +353,19 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <TransitionLink href={`/projects/${prev.id}`} label={L(prev.title)} className="story-nav-link is-prev">
           {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
           <img className="story-nav-hand" src="/images/press/point-left.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
-          <span className="story-nav-kicker">{t('previousStory')}</span>
+          <span className="story-nav-kicker">{t('previousStory')}</span>{' '}
           <span className="story-nav-title font-title">
             <KeepCompounds text={L(prev.title)} />
-          </span>
+          </span>{' '}
           <span className="story-nav-deck">{L(prev.tagline)}</span>
-        </TransitionLink>
+        </TransitionLink>{' '}
         <TransitionLink href={`/projects/${next.id}`} label={L(next.title)} className="story-nav-link is-next">
           {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
           <img className="story-nav-hand" src="/images/press/point-right.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
-          <span className="story-nav-kicker">{t('nextStory')}</span>
+          <span className="story-nav-kicker">{t('nextStory')}</span>{' '}
           <span className="story-nav-title font-title">
             <KeepCompounds text={L(next.title)} />
-          </span>
+          </span>{' '}
           <span className="story-nav-deck">{L(next.tagline)}</span>
         </TransitionLink>
       </nav>

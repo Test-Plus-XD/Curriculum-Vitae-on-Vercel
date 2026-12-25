@@ -21,6 +21,8 @@ export interface NamePiece {
 
 export interface CollageHeroProps {
   label: string;
+  // The whole name as readable text; the letters on the poster are painted and cut in two.
+  name: string;
   kicker: string;
   // The name above and below the channel that the wedge is driven through.
   above: NamePiece[];
@@ -45,7 +47,7 @@ interface Impression {
 // The paper only holds so many impressions; after that the oldest fades.
 const IMPRESSIONS = 4;
 
-/** A scrap that can be picked up: placed by its class name, pasted on at the entrance and thrown out by the wedge. */
+// A scrap that can be picked up: placed by its class name, pasted on at the entrance and thrown out by the wedge.
 function Scrap({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className={`frag frag-${name}`} data-scatter="">
@@ -58,13 +60,11 @@ function Scrap({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-/**
- * The landing poster, screen only: the name at full width in ransom-note letters, split in two by the page's red wedge,
- * and five scraps. The wedge itself is the page's background shape (`data-shape`); this only marks the channel its tip
- * points down. Scrolling drives it on: the letters are thrown out of its way, the window turns red and the CV slides in
- * over it. Under reduced motion the poster simply stands still and scrolls away.
- */
-export default function CollageHero({ label, kicker, above, below, seal, title, typed, cue, dragHint, photo }: CollageHeroProps) {
+// The landing poster, screen only: the name at full width in ransom-note letters, split in two by the page's red wedge, and a
+// handful of scraps. The wedge itself is the page's background shape (`data-shape`); this only marks the channel its tip points
+// down. Scrolling drives it on: the letters are thrown out of its way, the sheet is torn open and the CV slides in over the wall
+// behind it. Under reduced motion the poster simply stands still and scrolls away.
+export default function CollageHero({ label, name, kicker, above, below, seal, title, typed, cue, dragHint, photo }: CollageHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [impressions, setImpressions] = useState<Impression[]>([]);
@@ -190,7 +190,7 @@ export default function CollageHero({ label, kicker, above, below, seal, title, 
     <div className="hero-name" data-half={place} style={{ '--row': pieces.reduce((sum, piece) => sum + piece.fit, 0) } as CSSProperties}>
       {pieces.map((piece) => (
         <div key={piece.text} className="hero-strip" style={{ '--fit': piece.fit } as CSSProperties}>
-          <RansomText as="p" text={piece.text} seed={piece.seed} className="hero-ransom" />
+          <RansomText as="p" text={piece.text} seed={piece.seed} className="hero-ransom" decorative />
         </div>
       ))}
     </div>
@@ -199,6 +199,7 @@ export default function CollageHero({ label, kicker, above, below, seal, title, 
   return (
     <section ref={rootRef} className="collage-hero no-print" data-shape="wedge" aria-label={label} data-fx-hide="">
       <div ref={pinRef} className="hero-pin" data-shape-pin="">
+        <p className="sr-only">{name}</p>
         {half(above, 'above')}
         <div className="hero-channel">
           <div className="hero-role">
@@ -213,9 +214,7 @@ export default function CollageHero({ label, kicker, above, below, seal, title, 
 
         <div className="hero-impressions" aria-hidden="true">
           {impressions.map(({ key, x, y, angle }) => (
-            <span key={key} className="impression" lang="zh-HK" style={{ left: `${x}%`, top: `${y}%`, rotate: `${angle}deg` }}>
-              字
-            </span>
+            <span key={key} className="impression" lang="zh-HK" data-glyphs="字" style={{ left: `${x}%`, top: `${y}%`, rotate: `${angle}deg` }} />
           ))}
         </div>
 
@@ -225,7 +224,7 @@ export default function CollageHero({ label, kicker, above, below, seal, title, 
               <Torn seed={`photo-${photo.id}`} sides={['top', 'right', 'bottom', 'left']} depth={7} className="photo-scrap">
                 {/* eslint-disable-next-line @next/next/no-img-element -- duotone photomontage of a YouTube thumbnail */}
                 <img src={thumbnailUrl(photo.id)} alt="" draggable={false} />
-                <span className="photo-caption">{photo.caption}</span>
+                <span className="photo-caption" data-glyphs={photo.caption} />
               </Torn>
               <Tape className="tape-tl" />
               <Tape className="tape-br" />
@@ -249,8 +248,7 @@ export default function CollageHero({ label, kicker, above, below, seal, title, 
         <div className="hero-foot">
           <MinibusPlate label={cue} onClick={scrollToSheet} />
           <p className="hero-note">
-            {kicker}
-            <span className="hero-drag-hint">{dragHint}</span>
+            {kicker} <span className="hero-drag-hint">{dragHint}</span>
           </p>
         </div>
       </div>

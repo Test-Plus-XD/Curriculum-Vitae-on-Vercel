@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, prefersReducedMotion } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import { pick } from '@/lib/i18n-text';
 import type { Semester } from '@/lib/education';
@@ -33,7 +33,7 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
         const panels = q('[data-panel]') as HTMLElement[];
         const cards = q('[data-course]') as HTMLElement[];
         const groups = q('[data-group]') as HTMLElement[];
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const reduced = prefersReducedMotion();
 
         if (travel) {
           // Pin + horizontal travel, created synchronously so the pin spacing exists before later triggers.
@@ -118,7 +118,7 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
         {semesters.map((semester, index) => (
           <li key={semester.id} className="semester-panel" data-panel="" aria-labelledby={`sem-${semester.id}`}>
             <span className="panel-numeral font-title" data-numeral="" aria-hidden="true">
-              <span data-numeral-ink="">{ROMAN[index]}</span>
+              <span data-numeral-ink="" data-glyphs={ROMAN[index]} />
             </span>
             <div className="panel-body">
               <h3 id={`sem-${semester.id}`} className="panel-title font-title">
@@ -135,15 +135,14 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
               <ul className="course-grid">
                 {semester.courses.map((course) => (
                   <li key={course.code} className="course-card" data-course="">
-                    <span className="course-code">{course.code}</span>
-                    <span className="course-name">{pick(course.name, locale)}</span>
+                    <span className="course-code">{course.code}</span> <span className="course-name">{pick(course.name, locale)}</span>{' '}
                     <span className="course-alt" lang={locale === 'zh-hk' ? 'en-GB' : 'zh-HK'}>
                       {pick(course.name, locale === 'zh-hk' ? 'en' : 'zh-hk')}
-                    </span>
+                    </span>{' '}
                     {course.grade && (
                       <span className="course-grade">
                         <span className="sr-only">{t('grade')}: </span>
-                        <span className="font-title course-grade-value">{course.grade}</span>
+                        <span className="font-title course-grade-value">{course.grade}</span>{' '}
                         <span className="course-credits">{t('credits', { count: course.credits ?? 0 })}</span>
                       </span>
                     )}
@@ -157,7 +156,7 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
       <div className="track-foot no-print" aria-hidden="true">
         {semesters.map((semester, index) => (
           <span key={semester.id} data-group="" className="track-group">
-            <b className="font-title">{ROMAN[index]}</b>
+            <b className="font-title" data-glyphs={ROMAN[index]} />
             {semester.courses.map((course, step) => (
               <i key={course.code} className={`brick-${index + 1}`} style={{ transitionDelay: `${step * 60}ms` }} />
             ))}

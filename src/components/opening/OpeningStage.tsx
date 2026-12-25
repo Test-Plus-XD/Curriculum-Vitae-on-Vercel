@@ -9,7 +9,7 @@ export interface OpeningCopy {
   strip: string;
 }
 
-/** Decorative Cyrillic, like the hero's pasted-up words: Merz, and the year. */
+// Decorative Cyrillic: Merz, and the year.
 const BIG_TYPE = 'МЕРЦ·2026';
 
 const NUCLEUS = `translate(${N.x} ${N.y})`;
@@ -17,7 +17,15 @@ const TOWER = shukhovLines(COLLAGE.tower.cx, COLLAGE.tower.top, COLLAGE.tower.bo
 const COG = cogPath(COLLAGE.cog.r, 11, 34);
 const GEAR = cogPath(120, 9, 30);
 
-/** A scrap of torn paper with its shadow: the shadow is an offset ink copy, so no filter is needed. */
+// SVG text cannot be painted by the style sheet, so it is written here once the sequence is about to play, and wiped (`on` false)
+// the moment it is over. A visit that skips the opening, and any reader of the page's HTML, never meets it.
+export function inkLettering(root: ParentNode, on = true) {
+  root.querySelectorAll<SVGTextContentElement>('[data-ink]').forEach((line) => {
+    line.textContent = on ? (line.dataset.ink ?? '') : '';
+  });
+}
+
+// A scrap of torn paper with its shadow: the shadow is an offset ink copy, so no filter is needed.
 function Scrap({ d, className, shadow = true, ...data }: { d: string; className: string; shadow?: boolean; 'data-op'?: string; 'data-hide'?: string }) {
   return (
     <g {...data}>
@@ -27,7 +35,7 @@ function Scrap({ d, className, shadow = true, ...data }: { d: string; className:
   );
 }
 
-/** One full-screen SVG layer of scene A; all layers share the view box so they line up exactly. */
+// One full-screen SVG layer of scene A; all layers share the view box so they line up exactly.
 function Layer({ name, children }: { name: string; children: ReactNode }) {
   return (
     <svg className="op-layer" data-op={name} viewBox={WIDE_VIEWBOX} preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -36,12 +44,11 @@ function Layer({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-/**
- * The opening's printed art, server-rendered so the first paint already holds the black sheet: the paper
- * plate, scene A (the constructivist poster the morph builds), the whip band, scene B (the collage the hand
- * rises into), the 2D Sputnik and the ribbon's rim. Everything starts hidden (`data-hide`) or under the ink
- * veil; the timeline reveals it. Decorative throughout: the caller wraps it in an aria-hidden stage.
- */
+// The opening's printed art, server-rendered so the first paint already holds the black sheet: the paper plate, scene A (the
+// constructivist poster the morph builds), the whip band, scene B (the collage the hand rises into), the 2D Sputnik and the
+// ribbon's rim. Everything starts hidden (`data-hide`) or under the ink veil, and the timeline reveals it. Decorative throughout:
+// the caller wraps it in an aria-hidden stage. Its lettering is never in the page's text: HTML letters are painted from
+// `data-glyphs`, and SVG lettering waits in `data-ink` until the sequence really plays (see `inkLettering`).
 export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: boolean }) {
   const letters = ransomGlyphs(copy.caption, hashSeed(copy.caption));
   return (
@@ -134,19 +141,13 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
             <Scrap d={POSTER.redSquare} className="op-red" data-op="red-square" data-hide="" />
           </g>
           <text className="op-slug" data-op="slug" data-hide="" x={POSTER.slugAt.x} y={POSTER.slugAt.y}>
-            <tspan data-op="slug-top" x={POSTER.slugAt.x}>
-              {copy.slugTop}
-            </tspan>
-            <tspan data-op="slug-bottom" x={POSTER.slugAt.x} dy="20">
-              {copy.slugBottom}
-            </tspan>
+            <tspan data-op="slug-top" data-ink={copy.slugTop} x={POSTER.slugAt.x} />
+            <tspan data-op="slug-bottom" data-ink={copy.slugBottom} x={POSTER.slugAt.x} dy="20" />
           </text>
           <g data-op="riser" data-hide="">
             <Scrap d={POSTER.riser} className="op-ink" />
             <path d={POSTER.riserStrip} className="op-concrete" />
-            <text className="op-strip-text" transform="translate(-196 548) rotate(-64)">
-              {copy.strip}
-            </text>
+            <text className="op-strip-text" data-ink={copy.strip} transform="translate(-196 548) rotate(-64)" />
           </g>
         </Layer>
 
@@ -222,9 +223,7 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
             g.space ? (
               <span key={i} className="op-gap" />
             ) : (
-              <span key={i} className="op-letter" data-op="letter" data-paper={g.paper} data-r={g.rotate}>
-                {g.char}
-              </span>
+              <span key={i} className="op-letter" data-op="letter" data-paper={g.paper} data-r={g.rotate} data-glyphs={g.char} />
             ),
           )}
         </div>
@@ -235,7 +234,7 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
       {/* The whip pan: a slab of giant outlined type and a grey print strip sweeping past. */}
       <div className="op-scene op-band" data-op="band" data-hide="">
         <div className="op-band-slab" style={{ clipPath: WHIP_SLAB }}>
-          <span className="op-band-type">{BIG_TYPE}</span>
+          <span className="op-band-type" data-glyphs={BIG_TYPE} />
         </div>
         <div className="op-band-print" />
       </div>
@@ -246,9 +245,7 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
           <g data-op="b-art">
             <path d={COG} transform={`translate(${COLLAGE.cog.x} ${COLLAGE.cog.y})`} className="op-ghost" />
             <path d={COLLAGE.labelStrip} className="op-concrete" />
-            <text className="op-strip-text op-strip-long" transform="translate(338 960) rotate(-90)">
-              {`${copy.caption} · ${copy.strip} · ${copy.caption} · ${copy.strip}`}
-            </text>
+            <text className="op-strip-text op-strip-long" data-ink={`${copy.caption} · ${copy.strip} · ${copy.caption} · ${copy.strip}`} transform="translate(338 960) rotate(-90)" />
             <path d={COLLAGE.thinStrip} className="op-concrete-light" />
             <Scrap d={COLLAGE.kraftTop} className="op-gold" />
             <Scrap d={COLLAGE.printPanel} className="op-newsprint" />
@@ -276,9 +273,7 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
             <path d={COLLAGE.inkEdgeR} className="op-ink" />
             <path d={COLLAGE.cogPanel} className="op-ink" />
             <path d={GEAR} transform="translate(1520 150)" className="op-gear" />
-            <text className="op-big-type" transform={`translate(${COLLAGE.bigType.x} ${COLLAGE.bigType.y}) rotate(90)`}>
-              {BIG_TYPE}
-            </text>
+            <text className="op-big-type" data-ink={BIG_TYPE} transform={`translate(${COLLAGE.bigType.x} ${COLLAGE.bigType.y}) rotate(90)`} />
             <g data-op="tower">
               {TOWER.map((l, i) => (
                 <line key={i} {...l} className="op-tower" />

@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
-import { gsap, useGSAP, FULL_MOTION, FINE_POINTER } from '@/lib/gsap';
+import { gsap, useGSAP, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
 
 /**
  * The two halftone screens laid over the page: a black one and a red plate a hair out of register with it.
@@ -28,7 +28,7 @@ export default function InkMisregistration() {
       // Registration knock on navigation: the black plate jumps and settles back (never under reduced motion).
       if (firstRef.current) {
         firstRef.current = false;
-      } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      } else if (!prefersReducedMotion()) {
         gsap.fromTo(ink, { x: -13, y: 8 }, { x: 0, y: 0, duration: 1.05, ease: 'expo.out', overwrite: 'auto' });
       }
 
