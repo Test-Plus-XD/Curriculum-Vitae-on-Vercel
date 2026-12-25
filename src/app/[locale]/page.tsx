@@ -4,8 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
-import { FEATURED_IDS, PROJECTS, getProject, videosNewestFirst, type Project } from '@/lib/projects';
-import { ALL_COURSES } from '@/lib/education';
+import { FEATURED_IDS, getProject, videosNewestFirst, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import CvSection from '@/components/CvSection';
@@ -43,46 +42,29 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   const printedContacts = CONTACTS.filter((c) => ['email', 'phone', 'github', 'linkedin'].includes(c.kind));
   const discordContact = CONTACTS.find((c) => c.kind === 'discord');
 
-  // The collage is cut from the CV itself: real codes, grades, projects and footage.
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
-  const graded = finalSemester.courses.map((c) => `${c.code} ${upper(L(c.name))} ${c.grade}`);
-  const heroThumbs = ['pourrice', '2d-chess', '3d-game'].flatMap((id) => {
-    const project = getProject(id);
-    const video = project && videosNewestFirst(project)[0];
-    const yt = video && parseYouTube(video.url);
-    return yt && project ? [{ id: yt.id, caption: `${upper(L(project.title))} · ${video.date.slice(0, 4)}` }] : [];
-  });
+  // The landing poster: the name in the page's own language, one real project photograph and the page's plain facts.
+  const pictured = getProject('2d-chess');
+  const reel = pictured && videosNewestFirst(pictured)[0];
+  const still = reel && parseYouTube(reel.url);
+  const inChinese = locale === 'zh-hk';
+  // `fit` is each strip's width in its own type size (measured), and `seed` picks which papers it is cut from.
+  const latinName = [
+    { text: 'NG YU', fit: 4.3, seed: 41 },
+    { text: 'HAM', fit: 3.2, seed: 314 },
+    { text: 'BALDWIN', fit: 6.6, seed: 4617 },
+  ];
   const hero = {
     label: th('label'),
     kicker: th('kicker', { year: currentYear }),
-    nameLines: ['NG YU HAM', 'BALDWIN'],
-    zhName: ['吳', '宇', '涵'] as [string, string, string],
+    above: inChinese ? [{ text: PROFILE.name.zh, fit: 3.6, seed: 495 }] : latinName.slice(0, 2),
+    below: inChinese ? latinName : latinName.slice(2),
+    seal: inChinese ? null : (['吳', '宇', '涵'] as [string, string, string]),
     title: L(PROFILE.title),
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
     cue: th('cue'),
     dragHint: th('drag'),
-    thumbs: heroThumbs,
-    news: { headline: 'ДАДА', lines: [...graded, `CGPA ${PROGRAMME.cgpa} · GPA ${PROGRAMME.finalTermGpa}`] },
-    stamp: { ring: th('stampRing', { year: currentYear }), centre: PROGRAMME.cgpa.toFixed(1), sub: upper(th('stampSub')) },
-    merz: {
-      snippets: [
-        ...ALL_COURSES.map((c) => `${c.code} ${upper(L(c.name))}${c.grade ? ` ${c.grade}` : ''}`),
-        ...PROJECTS.map((p) => `${upper(L(p.title))} — ${p.tech.slice(0, 3).join(', ')}`),
-      ],
-      numerals: [
-        { value: PROGRAMME.cgpa.toFixed(1), caption: th('numCgpa') },
-        { value: PROGRAMME.finalTermGpa.toFixed(1), caption: th('numTerm') },
-        { value: 'A+', caption: th('numFyp') },
-        { value: String(ALL_COURSES.length), caption: th('numCourses') },
-        { value: String(PROJECTS.reduce((n, p) => n + p.videos.length, 0)), caption: th('numVideos') },
-        { value: String(PROJECTS.length), caption: th('numProjects') },
-        { value: '2026', caption: th('numGrad') },
-        { value: '1916', caption: th('numDada') },
-      ],
-      words: ['ДАДА', 'МЕРЦ', 'КОД', 'DADA', 'MERZ', 'ПУСК', 'HKCT'],
-      cjk: ['倒米', '港', '碼', '夢', '達達'],
-      tickets: ALL_COURSES.map((c) => c.code),
-    },
+    photo: still && pictured ? { id: still.id, caption: `${upper(L(pictured.title))} · ${reel.date.slice(0, 4)}` } : null,
   };
 
   return (

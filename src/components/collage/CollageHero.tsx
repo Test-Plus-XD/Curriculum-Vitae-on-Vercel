@@ -1,144 +1,147 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { gsap, useGSAP, ScrollTrigger, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
-import { isOpening, markReady, onPageSettled, playOnReveal } from '@/lib/reveal';
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
+import { markReady, playOnReveal } from '@/lib/reveal';
 import { thumbnailUrl } from '@/lib/youtube';
-import type { MerzbauContent } from './MerzbauScene';
 import RansomText from './RansomText';
-import Stamp from './Stamp';
-import { LabelTape, NewsScrap, Seal, Tape, Torn } from './Paper';
+import LeadType from './LeadType';
+import { MinibusPlate, TramTicket } from './HongKong';
+import { Seal, Tape, Torn } from './Paper';
 import Scramble from '../fx/Scramble';
+import { PRESS_EVENT } from './press';
 
-const loadMerzbau = () => import('./MerzbauScene');
-const MerzbauScene = dynamic(loadMerzbau, { ssr: false });
+// One strip of the name. `fit` is how wide its letters are in their own type size, which sets how large it can be, and
+// `seed` picks the papers and faces they are cut from.
+export interface NamePiece {
+  text: string;
+  fit: number;
+  seed: number;
+}
 
 export interface CollageHeroProps {
   label: string;
   kicker: string;
-  nameLines: string[];
-  zhName: [string, string, string];
+  // The name above and below the channel that the wedge is driven through.
+  above: NamePiece[];
+  below: NamePiece[];
+  // The name chop; left out where the name itself is already set in Chinese.
+  seal: [string, string, string] | null;
   title: string;
   typed: string;
   cue: string;
   dragHint: string;
-  thumbs: { id: string; caption: string }[];
-  news: { headline: string; lines: string[] };
-  stamp: { ring: string; centre: string; sub: string };
-  merz: MerzbauContent;
+  photo: { id: string; caption: string } | null;
 }
 
-// Resting places in the right-hand cluster (percent of the cluster box) and resting angles.
-const SPOTS = [
-  { left: 0, top: 0, rotate: -7 },
-  { left: 58, top: 3, rotate: 5 },
-  { left: 52, top: 62, rotate: -3 },
-];
+// An impression left by the lead type: where it met the paper, and how squarely.
+interface Impression {
+  key: number;
+  x: number;
+  y: number;
+  angle: number;
+}
+
+// The paper only holds so many impressions; after that the oldest fades.
+const IMPRESSIONS = 4;
+
+/** A scrap that can be picked up: placed by its class name, pasted on at the entrance and thrown out by the wedge. */
+function Scrap({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <div className={`frag frag-${name}`} data-scatter="">
+      <div className="frag-drag" data-drag="" data-cursor="">
+        <div className="frag-paper" data-paste="">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /**
- * Landing photomontage, screen only. Over the Three.js Merzbau, the name is pasted up from ransom-note
- * letters beside a vermilion name chop, an ink stamp, newsprint and duotone scraps of real project footage —
- * all draggable. The centre of the cluster is left open for the 3D red wedge. Scrolling down scatters the
- * collage and moves the camera into it.
+ * The landing poster, screen only: the name at full width in ransom-note letters, split in two by the page's red wedge,
+ * and five scraps. The wedge itself is the page's background shape (`data-shape`); this only marks the channel its tip
+ * points down. Scrolling drives it on: the letters are thrown out of its way, the window turns red and the CV slides in
+ * over it. Under reduced motion the poster simply stands still and scrolls away.
  */
-export default function CollageHero(props: CollageHeroProps) {
-  const { label, kicker, nameLines, zhName, title, typed, cue, dragHint, thumbs, news, stamp } = props;
+export default function CollageHero({ label, kicker, above, below, seal, title, typed, cue, dragHint, photo }: CollageHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const progressRef = useRef(0);
-  const [showScene, setShowScene] = useState(false);
-  const merz = useMemo(() => props.merz, [props.merz]);
-  const onFail = useCallback(() => setShowScene(false), []);
-
-  // Mount the WebGL scene once the page is revealed and idle, so it never competes with first paint, and not
-  // until the opening sequence has finished: building it (canvas-painted scraps, shaders) during the opening's
-  // last frames would stall the hand-over. Its code is fetched and parsed while the opening plays, so the
-  // mount itself is quick.
-  useEffect(() => {
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let id = 0;
-    let t = 0;
-    let warm = 0;
-    if (isOpening()) {
-      if (w.requestIdleCallback) warm = w.requestIdleCallback(() => void loadMerzbau().catch(() => {}), { timeout: 2500 });
-      else void loadMerzbau().catch(() => {});
-    }
-    const offSettled = onPageSettled(() => {
-      if (w.requestIdleCallback) id = w.requestIdleCallback(() => setShowScene(true), { timeout: 1500 });
-      else t = window.setTimeout(() => setShowScene(true), 600);
-    });
-    return () => {
-      offSettled();
-      if (id) w.cancelIdleCallback?.(id);
-      if (warm) w.cancelIdleCallback?.(warm);
-      clearTimeout(t);
-    };
-  }, []);
+  const pinRef = useRef<HTMLDivElement>(null);
+  const [impressions, setImpressions] = useState<Impression[]>([]);
 
   useGSAP(
     () => {
       const root = rootRef.current;
-      if (!root) return;
+      const pin = pinRef.current;
+      if (!root || !pin) return;
       const q = gsap.utils.selector(root);
+      const { random } = gsap.utils;
       const mm = gsap.matchMedia();
 
-      // Scroll: scatter the collage and drive the 3D camera.
-      ScrollTrigger.create({
-        trigger: root,
-        start: 'top top',
-        end: 'bottom top',
-        onUpdate: (self) => {
-          progressRef.current = self.progress;
-        },
-      });
-
       mm.add(FULL_MOTION, (_ctx, safe) => {
-        const frags = q('[data-scatter]');
-        const papers = q('[data-paste]');
-        gsap.set(papers, { opacity: 0, scale: 1.4, y: -24, rotation: () => gsap.utils.random(-22, 22) });
-        gsap.set(q('[data-rise]'), { opacity: 0, y: 26 });
-        markReady(root);
+        const halves = [
+          { letters: q('[data-half="above"] [data-l]'), way: -1 },
+          { letters: q('[data-half="below"] [data-l]'), way: 1 },
+        ];
 
-        gsap
-          .timeline({ scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: 0.6 } })
-          .to(
-            frags,
+        // Scrolling: the wedge reaches the letters on the right first, and throws each one out of the window.
+        const scene = gsap.timeline({
+          defaults: { ease: 'power2.in' },
+          scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.45, invalidateOnRefresh: true },
+        });
+        for (const { letters, way } of halves) {
+          gsap.set(letters, { transformPerspective: 1100 });
+          scene.to(
+            letters,
             {
-              x: () => gsap.utils.random(-260, 260),
-              y: () => gsap.utils.random(-320, -80),
-              rotation: () => gsap.utils.random(-60, 60),
-              opacity: 0.15,
-              ease: 'none',
+              yPercent: () => way * random(230, 470),
+              xPercent: () => random(-130, 40),
+              z: () => random(80, 520),
+              rotationX: () => random(-170, 170),
+              rotationY: () => random(-120, 120),
+              duration: 0.62,
+              stagger: { each: 0.042, from: 'end' },
             },
             0,
+          );
+        }
+        scene
+          .to(q('.hero-role'), { x: -260, opacity: 0, duration: 0.4 }, 0)
+          .to(
+            q('[data-scatter]'),
+            { x: () => random(-300, 300), y: () => window.innerHeight * random(0.95, 1.35), rotation: () => random(-150, 150), duration: 0.6, stagger: 0.03 },
+            0.02,
           )
-          .to(q('.hero-left'), { y: -160, opacity: 0.25, ease: 'none' }, 0);
+          .to(q('.hero-foot'), { y: 120, opacity: 0, duration: 0.25 }, 0)
+          .to(q('.hero-impressions'), { opacity: 0, duration: 0.25 }, 0.05)
+          // Nothing may linger behind the CV sheet once the poster has been cleared.
+          .set(q('[data-half], .hero-scraps, .hero-foot'), { autoAlpha: 0 }, 0.94);
 
+        // Entrance: the two halves of the name start closed up, and the wedge splits them as it is driven in.
+        const papers = q('[data-paste]');
+        const channel = (q('.hero-channel')[0] as HTMLElement).offsetHeight;
+        gsap.set(q('[data-half="above"]'), { y: channel * 0.52 });
+        gsap.set(q('[data-half="below"]'), { y: channel * -0.52 });
+        gsap.set(q('.hero-role > *'), { clipPath: 'inset(-10% 100% -20% 0%)' });
+        gsap.set(papers, { opacity: 0, scale: 1.5, rotation: () => random(-26, 26) });
+        gsap.set(q('.hero-foot > *'), { opacity: 0, y: 26 });
+        markReady(root);
         return playOnReveal(safe, () => {
-          gsap.to(papers, {
-            opacity: 1,
-            scale: 1,
-            y: 0,
-            rotation: 0,
-            duration: 0.7,
-            ease: 'back.out(1.8)',
-            stagger: { each: 0.09, from: 'random' },
-            delay: 0.35,
-          });
-          gsap.to(q('[data-rise]'), { opacity: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.12, delay: 0.5 });
+          gsap
+            .timeline()
+            .to(q('[data-half]'), { y: 0, duration: 0.95, ease: 'back.out(2.2)' }, 0.62)
+            .to(q('.hero-role > *'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 0.8, ease: 'expo.out', stagger: 0.12, clearProps: 'clipPath' }, 0.78)
+            .to(papers, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'power4.in', stagger: 0.12 }, 0.95)
+            .to(q('.hero-foot > *'), { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 1.2);
         });
       });
 
       // Scraps can be picked up and thrown around (fine pointers only, so touch scrolling is untouched).
       mm.add(FINE_POINTER, () => {
-        const reduced = prefersReducedMotion();
         const draggables = Draggable.create(q('[data-drag]'), {
           type: 'x,y',
-          bounds: root,
-          inertia: !reduced,
+          bounds: pin,
+          inertia: !prefersReducedMotion(),
           zIndexBoost: true,
           onPress(this: Draggable) {
             gsap.to(this.target, { scale: 1.06, duration: 0.2, overwrite: 'auto' });
@@ -149,9 +152,31 @@ export default function CollageHero(props: CollageHeroProps) {
             this.target.classList.remove('is-lifted');
           },
         });
-        return () => draggables.forEach((d) => d.kill());
+        return () => draggables.forEach((draggable) => draggable.kill());
       });
-      markReady(root);
+
+      // The lead type has met the paper: leave its character exactly where it stood.
+      const onPress = (event: Event) => {
+        const type = (event.target as HTMLElement).getBoundingClientRect();
+        const paper = pin.getBoundingClientRect();
+        setImpressions((before) => [
+          ...before.slice(1 - IMPRESSIONS),
+          {
+            key: (before.at(-1)?.key ?? 0) + 1,
+            x: ((type.left + type.width / 2 - paper.left) / paper.width) * 100,
+            y: ((type.top + type.height / 2 - paper.top) / paper.height) * 100,
+            angle: random(-7, 7),
+          },
+        ]);
+        // It then steps aside, so the impression can be read and the next one lands beside it.
+        const walker = root.querySelector('.lead-walk');
+        if (walker && !prefersReducedMotion()) {
+          const step = Number(gsap.getProperty(walker, 'x')) > 0 ? 0 : type.width * 0.72;
+          gsap.to(walker, { x: step, y: step ? type.height * -0.12 : 0, duration: 0.7, delay: 0.2, ease: 'power3.inOut' });
+        }
+      };
+      pin.addEventListener(PRESS_EVENT, onPress);
+      return () => pin.removeEventListener(PRESS_EVENT, onPress);
     },
     { scope: rootRef },
   );
@@ -160,94 +185,72 @@ export default function CollageHero(props: CollageHeroProps) {
     document.getElementById('cv-sheet')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   };
 
+  // One half of the name; its strips share the width in proportion to how wide their letters are.
+  const half = (pieces: NamePiece[], place: 'above' | 'below') => (
+    <div className="hero-name" data-half={place} style={{ '--row': pieces.reduce((sum, piece) => sum + piece.fit, 0) } as CSSProperties}>
+      {pieces.map((piece) => (
+        <div key={piece.text} className="hero-strip" style={{ '--fit': piece.fit } as CSSProperties}>
+          <RansomText as="p" text={piece.text} seed={piece.seed} className="hero-ransom" />
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <section ref={rootRef} className="collage-hero no-print" data-shape="wedge" aria-label={label} data-fx-hide="">
-      <div className="hero-merz" aria-hidden="true">
-        {showScene && <MerzbauScene content={merz} progressRef={progressRef} onFail={onFail} />}
-      </div>
-
-      <div className="hero-board">
-        <div className="hero-left">
-          <p data-rise="">
-            <LabelTape className="hero-kicker">
-              <Scramble text={kicker} delay={500} />
-            </LabelTape>
-          </p>
-          <div className="hero-name">
-            {nameLines.map((line, i) => (
-              <RansomText key={line} as="p" text={line} seed={1916 + i * 7} className="hero-ransom" />
-            ))}
+      <div ref={pinRef} className="hero-pin" data-shape-pin="">
+        {half(above, 'above')}
+        <div className="hero-channel">
+          <div className="hero-role">
+            <p className="hero-role-title font-title">{title}</p>
+            <p className="hero-typed">
+              <Scramble text={typed} delay={900} speed={14} />
+            </p>
           </div>
-          <p data-rise="">
-            <LabelTape className="hero-title">{title}</LabelTape>
-          </p>
-          <p className="hero-typed" data-rise="">
-            <Scramble text={typed} delay={800} speed={14} />
-          </p>
-          <button type="button" className="hero-cue" onClick={scrollToSheet} data-rise="">
-            <span className="hero-cue-hand" aria-hidden="true">
-              ☞
+          <span className="hero-tip" data-shape-anchor="" aria-hidden="true" />
+        </div>
+        {half(below, 'below')}
+
+        <div className="hero-impressions" aria-hidden="true">
+          {impressions.map(({ key, x, y, angle }) => (
+            <span key={key} className="impression" lang="zh-HK" style={{ left: `${x}%`, top: `${y}%`, rotate: `${angle}deg` }}>
+              字
             </span>
-            <Scramble text={cue} delay={1100} />
-          </button>
+          ))}
         </div>
 
-        <div className="hero-cluster" aria-hidden="true">
-          {thumbs.slice(0, 3).map((thumb, i) => {
-            const spot = SPOTS[i];
-            return (
-              <div
-                key={thumb.id}
-                className="frag frag-photo"
-                data-scatter=""
-                style={{ left: `${spot.left}%`, top: `${spot.top}%` }}
-              >
-                <div className="frag-drag" data-drag="" data-cursor="">
-                  <div className="frag-paper" data-paste="">
-                    <div className="photo-wrap" style={{ transform: `rotate(${spot.rotate}deg)` }}>
-                      <Torn
-                        seed={`photo-${thumb.id}`}
-                        sides={['top', 'right', 'bottom', 'left']}
-                        depth={7}
-                        className="photo-scrap"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element -- duotone photomontage of YouTube thumbnails */}
-                        <img src={thumbnailUrl(thumb.id)} alt="" draggable={false} />
-                        <span className="photo-caption">{thumb.caption}</span>
-                      </Torn>
-                      <Tape className="tape-tl" />
-                      {i !== 1 && <Tape className="tape-br" />}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-
-          <div className="frag frag-seal" data-scatter="" style={{ left: '27%', top: '25%' }}>
-            <div className="frag-drag" data-drag="" data-cursor="">
-              <div className="frag-paper" data-paste="">
-                <Seal chars={zhName} />
-              </div>
+        <div className="hero-scraps" aria-hidden="true">
+          {photo && (
+            <Scrap name="photo">
+              <Torn seed={`photo-${photo.id}`} sides={['top', 'right', 'bottom', 'left']} depth={7} className="photo-scrap">
+                {/* eslint-disable-next-line @next/next/no-img-element -- duotone photomontage of a YouTube thumbnail */}
+                <img src={thumbnailUrl(photo.id)} alt="" draggable={false} />
+                <span className="photo-caption">{photo.caption}</span>
+              </Torn>
+              <Tape className="tape-tl" />
+              <Tape className="tape-br" />
+            </Scrap>
+          )}
+          <Scrap name="ticket">
+            <TramTicket />
+          </Scrap>
+          {seal && (
+            <Scrap name="seal">
+              <Seal chars={seal} />
+            </Scrap>
+          )}
+          <Scrap name="type">
+            <div className="lead-walk">
+              <LeadType />
             </div>
-          </div>
+          </Scrap>
+        </div>
 
-          <div className="frag frag-news" data-scatter="" style={{ left: '9%', top: '71%' }}>
-            <div className="frag-drag" data-drag="" data-cursor="">
-              <div className="frag-paper" data-paste="">
-                <NewsScrap seed="hero-news" headline={news.headline} lines={news.lines} />
-              </div>
-            </div>
-          </div>
-
-          <div className="frag frag-stamp" data-scatter="" style={{ left: '76%', top: '41%' }}>
-            <div className="frag-drag" data-drag="" data-cursor="">
-              <Stamp ring={stamp.ring} centre={stamp.centre} sub={stamp.sub} size={150} rotate={-14} />
-            </div>
-          </div>
-
-          <p className="hero-drag-hint">
-            <Scramble text={dragHint} delay={1400} />
+        <div className="hero-foot">
+          <MinibusPlate label={cue} onClick={scrollToSheet} />
+          <p className="hero-note">
+            {kicker}
+            <span className="hero-drag-hint">{dragHint}</span>
           </p>
         </div>
       </div>

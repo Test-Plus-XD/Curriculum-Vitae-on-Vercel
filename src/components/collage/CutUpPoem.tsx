@@ -4,7 +4,6 @@ import { useMemo, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, useGSAP, Flip, prefersReducedMotion } from '@/lib/gsap';
 import { cutUp, hashSeed, rng, shuffled } from '@/lib/collage';
-import RansomText from './RansomText';
 
 interface Props {
   text: string;
@@ -85,7 +84,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
   return (
     <section ref={rootRef} className="cutup no-print" aria-label={title}>
       <div className="cutup-head">
-        <RansomText as="h2" text={title} className="cutup-title" seed={1920} paste={false} />
+        <h2 className="cutup-title font-title">{title}</h2>
         <p className="cutup-hint">{hint}</p>
       </div>
       <ol className="cutup-slips" aria-hidden="true">

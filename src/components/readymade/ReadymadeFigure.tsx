@@ -5,14 +5,14 @@ import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Tape } from '../collage/Paper';
 import { onPageSettled } from '@/lib/reveal';
-import type { WorkName } from './works';
+import type { ReadymadeName } from './works';
 
 const ReadymadeCanvas = dynamic(() => import('./ReadymadeCanvas'), { ssr: false });
 
 type State = 'waiting' | 'loading' | 'ready' | 'failed';
 
 interface Props {
-  work: WorkName;
+  work: ReadymadeName;
   /** Catalogue number on the label. */
   number: number;
   className?: string;

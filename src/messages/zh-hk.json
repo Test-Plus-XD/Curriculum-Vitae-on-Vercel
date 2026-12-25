@@ -170,16 +170,7 @@
     "typed": "{descriptor} · 港專 · 累積平均績點 {cgpa}",
     "cue": "閱讀履歷",
     "drag": "每張紙片都可以拿起移動。",
-    "stampRing": "港專 ★ 累積平均績點 ★ {year} ★ ",
-    "stampSub": "香港",
-    "numCgpa": "最終累積平均績點",
-    "numTerm": "最後學期平均績點",
-    "numFyp": "畢業專題",
-    "numCourses": "科目",
-    "numVideos": "錄影片段",
-    "numProjects": "項目",
     "numGrad": "畢業",
-    "numDada": "伏爾泰酒館",
     "sheetRing": "港專 ★ 香港 ★ 港專 ★ "
   },
   "cutup": {

@@ -170,16 +170,7 @@
     "typed": "{descriptor} · HKCT · CGPA {cgpa}",
     "cue": "Read the CV",
     "drag": "Every scrap can be picked up and moved.",
-    "stampRing": "HKCT ★ FINAL CGPA ★ {year} ★ ",
-    "stampSub": "Hong Kong",
-    "numCgpa": "Final CGPA",
-    "numTerm": "Final-term GPA",
-    "numFyp": "Final Year Project",
-    "numCourses": "Courses",
-    "numVideos": "Recorded videos",
-    "numProjects": "Projects",
     "numGrad": "Graduated",
-    "numDada": "Cabaret Voltaire",
     "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ "
   },
   "cutup": {

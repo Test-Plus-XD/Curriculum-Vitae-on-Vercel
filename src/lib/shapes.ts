@@ -159,13 +159,14 @@ export function outlinePoints(outline: Outline, unit = ''): string {
 
 // Lissitzky's wedge, driven in from the right. Reading on opens it until it fills the window, and it stays a true wedge
 // all the way: the tip runs far out to the left while the mouth widens.
-function wedge({ width, height, box }: Stage, progress: number): Outline {
+function wedge({ width, height, box }: Stage, read: number): Outline {
+  const progress = clamp(read / 0.82, 0, 1);
   const opened = progress * progress;
   const tipX = between(box.x, -3.4 * width, opened);
   const tipY = between(box.y + box.height * 0.46, height * 0.5, progress);
   const mouthX = width * 1.08;
-  const above = between(box.height * 1.05, height * 1.25, opened);
-  const below = between(box.height * 1.3, height * 1.25, opened);
+  const above = between(height * 0.37, height * 1.25, opened);
+  const below = between(height * 0.44, height * 1.25, opened);
   return sampleOutline([[tipX, tipY], [mouthX, tipY - above], [mouthX, tipY + below]]);
 }
 

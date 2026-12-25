@@ -41,40 +41,6 @@ export function Torn({
   );
 }
 
-/** Newsprint scrap: a headline and typewritten lines cut from the CV itself. Decorative. */
-export function NewsScrap({
-  seed,
-  headline,
-  lines,
-  className,
-  style,
-}: {
-  seed: string;
-  headline?: string;
-  lines: string[];
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <Torn
-      seed={seed}
-      sides={['top', 'right', 'bottom', 'left']}
-      depth={5}
-      className={`news-scrap ${className ?? ''}`}
-      style={style}
-    >
-      <div aria-hidden="true">
-        {headline && <p className="news-headline">{headline}</p>}
-        {lines.map((line, i) => (
-          <p key={i} className="news-line">
-            {line}
-          </p>
-        ))}
-      </div>
-    </Torn>
-  );
-}
-
 /**
  * Chinese name chop (白文印): carved cream characters on vermilion, read top-to-bottom, right-to-left —
  * the right column holds the surname, the left column the given name.
