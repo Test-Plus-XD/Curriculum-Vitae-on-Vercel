@@ -4930,6 +4930,11 @@
       0 0 0 8px color-mix(in srgb, var(--sheet-bg) 35%, transparent);
   }
 
+  /* It takes the focus only so that reading goes on from there. */
+  .cv-sheet:focus {
+    outline: 0;
+  }
+
   .dark .cv-sheet {
     --red: var(--red-ink);
     border-color: rgba(198, 42, 31, 0.35);

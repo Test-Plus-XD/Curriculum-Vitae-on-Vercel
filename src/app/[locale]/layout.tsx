@@ -99,7 +99,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: t('cvTitle'), template: `%s · ${t('siteName')}` },
     description: t('cvDescription', { cgpa: PROGRAMME.cgpa, projects: COUNTS.projects, videos: COUNTS.videos }),
     authors: [{ name: 'NG Yu Ham Baldwin' }],
-    openGraph: { type: 'website', siteName: t('siteName'), locale: locale === 'zh-hk' ? 'zh_HK' : 'en_GB' },
+    openGraph: {
+      type: 'website',
+      siteName: t('siteName'),
+      locale: locale === 'zh-hk' ? 'zh_HK' : 'en_GB',
+      // What a chat or a social network shows beside the link: a photograph of the landing poster.
+      images: [{ url: `/images/share/${locale}.jpg`, width: 1200, height: 630, type: 'image/jpeg', alt: t('shareAlt') }],
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 

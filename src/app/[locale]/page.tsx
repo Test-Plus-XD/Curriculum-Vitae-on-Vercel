@@ -99,7 +99,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
         <SheetIntro>
           <Tape className="tape-tl sheet-tape no-print" />
           <Tape className="tape-tr sheet-tape no-print" />
-          <article className="cv-sheet" id="cv-sheet">
+          <article className="cv-sheet" id="cv-sheet" tabIndex={-1}>
             <span className="sheet-mark sheet-mark-tl no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-tr no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-bl no-print" aria-hidden="true" />

@@ -227,7 +227,10 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
 
   const scrollToSheet = (event: MouseEvent) => {
     event.preventDefault();
-    document.getElementById('cv-sheet')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    const sheet = document.getElementById('cv-sheet');
+    sheet?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    // The keyboard and a screen reader go along, instead of being left behind on the poster.
+    sheet?.focus({ preventScroll: true });
   };
 
   // One half of the name; its strips share the width in proportion to how wide their letters are.
