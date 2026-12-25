@@ -2,7 +2,7 @@
 # the lower-case a now draws the family's own single-storey alpha, which the original keeps for phonetic writing, and the
 # hyphen and dashes, hairlines that vanish in a small headline, are drawn heavier.
 # Usage: python build_title_font.py <NotoSerifDisplay[wdth,wght].ttf> <output.woff2>   (needs fonttools and brotli)
-# Source: https://github.com/google/fonts/tree/main/ofl/notoserifdisplay   Licence: OFL.txt, beside this file
+# Source: https://github.com/google/fonts/tree/main/ofl/notoserifdisplay   Licence: licences/noto-serif-display.txt
 import sys
 from io import BytesIO
 from fontTools import subset

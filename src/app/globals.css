@@ -6,7 +6,7 @@
   --font-title: var(--ff-title), var(--ff-title-zh), var(--ff-zh), "Noto Serif Display", Georgia, serif;
   --font-title-light: var(--ff-title-light), var(--ff-zh), "Noto Serif Display", Georgia, serif;
   --font-en: var(--ff-en), var(--ff-zh), "LINE Seed JP", system-ui, sans-serif;
-  --font-zh: var(--ff-zh), "Iansui", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --font-zh: var(--ff-zh), "PingFang HK", "Microsoft JhengHei", sans-serif;
   --font-display: var(--ff-display), var(--ff-zh), "Unbounded", system-ui, sans-serif;
   --font-type: var(--ff-type), var(--ff-zh), "Special Elite", "Courier New", monospace;
 
@@ -25,6 +25,10 @@
 :root {
   color-scheme: light;
   --header-h: 104px;
+
+  /* The Chinese faces: Iansui for text and Noto Serif HK for headlines, declared in src/fonts/han.css. */
+  --ff-zh: "Merz Iansui";
+  --ff-title-zh: "Merz Serif HK";
 
   --bg: #f5efe6;
   --bg-2: #ede4d6;

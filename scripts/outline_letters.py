@@ -1,12 +1,11 @@
-"""Draws the lettering that SVG art needs without putting any text into the page.
-
-Text inside an SVG is still text: search engines and assistants read the newspaper's nameplate, printed twice and in painter's
-order, as "MERZMREZ". So the letters are turned into outlines here, once, and the component draws those.
-
-    python scripts/outline_letters.py      needs fonttools and brotli
-
-It reads the headline face in src/fonts and writes src/lib/outlines.ts.
-"""
+# Draws the lettering that SVG art needs without putting any text into the page.
+#
+# Text inside an SVG is still text: search engines and assistants read the newspaper's nameplate, printed twice and in painter's
+# order, as "MERZMREZ". So the letters are turned into outlines here, once, and the component draws those.
+#
+#     python scripts/outline_letters.py      needs fonttools and brotli
+#
+# It reads the headline face in src/fonts and writes src/lib/outlines.ts.
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen

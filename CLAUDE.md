@@ -3,7 +3,7 @@
 **Owner**: NG Yu Ham Baldwin | 吳宇涵
 
 ## Project Overview
-Bilingual (Traditional Chinese / British English) CV and portfolio built with Next.js 16 (App Router) for Vercel. The visual identity is **"Merz" — a Dada photomontage in Soviet poster colours**: Schwitters' collage, Lissitzky's red wedge and Rodchenko's red and black, printed as a cheap two-colour newspaper on torn, folded paper. Black condensed headlines, ransom letters, printers' cuts used as if they were words, a rocking horse (*dada* is a child's word for one) and a few scraps of Hong Kong street print. Animated with **GSAP**; **Three.js** prints the 3D objects live as halftone cut-outs. A fresh visit opens with a six-second **title sequence**. The CV sheet itself stays formal and prints as a clean black-and-white A4 document. Every page also exists as plain Markdown, for people and programs that would rather read than look.
+Bilingual (Traditional Chinese / British English) CV and portfolio built with Next.js 16 (App Router) for Vercel. The visual identity is **"Merz" — a Dada photomontage in Soviet poster colours**: Schwitters' collage, Lissitzky's red wedge and Rodchenko's red and black, printed as a cheap two-colour newspaper on torn, folded paper. Black condensed headlines, ransom letters, one museum engraving as large as a poster for each project, a rocking horse (*dada* is a child's word for one) and a few scraps of Hong Kong street print. Animated with **GSAP**; **Three.js** prints the 3D objects live as halftone cut-outs. A fresh visit opens with a six-second **title sequence**. The CV sheet itself stays formal and prints as a clean black-and-white A4 document. Every page also exists as plain Markdown, for people and programs that would rather read than look.
 
 How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file holds the rules and the signposts.
 
@@ -20,11 +20,11 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 
 ## Design rules
 - **One large symbolic gesture per screen.** A picture says it once; no crowd of small effects.
-- **Red is an ink, never a room.** No large red may stay behind text that is being read. The page's red shape may cross the window but not rest behind the reading.
+- **Red is an ink, never a room.** No large red may stay behind text that is being read. The page's red shape may cross the window but not rest behind the reading; mark the words it must keep off with `data-shape-clear`.
 - **Paper is torn, not drawn.** Joints between fields show a ragged edge and the white core of the paper. No rounded corners and no thin-lined cards.
 - **Nothing random is ever text.** Scrambled letters, ransom cut-outs, hoof beats and lettering inside drawings are painted: from an attribute (`data-glyphs`, drawn by a CSS pseudo-element), as an outline, or by the browser only (`Label`). The real words stand in the HTML once.
 - **Rare means loud.** Ransom letters are only for the name, the 404 and page changes.
-- **Pictures as words.** Each section heading carries one printers' cut (`src/lib/cuts.ts`), always beside the word it stands for.
+- **One emblem per project.** A single object stands for the project, as large as a poster and hanging over the edge of the window, with the story set round its outline. It has no caption, and no small pictures stand beside headings.
 
 ## Tech Stack
 - Next.js 16.5 (App Router, Turbopack), React 19, TypeScript 7 (the native compiler: no `baseUrl` in `tsconfig.json`)
@@ -60,17 +60,18 @@ src/
 │   ├── FactSheet · CaseSections · DetailPhoto · DevTimeline · InlineVideo · OrbitDiagram · KeepCompounds   # Case studies
 │   ├── StructuredData                            # schema.org data for each page
 │   ├── posters/ · abstracts/                     # A poster per project without a video; an animated drawing per project
+│   ├── emblem/                                   # The object that stands for a project, and its one gesture
 │   ├── collage/                                  # Landing poster, rocking horse, cuts, papers, ransom letters, poem
 │   ├── readymade/ · objets/                      # Three.js objects printed as halftone cut-outs
 │   ├── opening/                                  # Title sequence
 │   ├── transition/                               # Page change
 │   └── fx/                                       # Background, page shape, cursor, text and entrance effects
-├── fonts/         # The headline face, the script that builds it and its licence
+├── fonts/         # The site's own cuts of its faces, the scripts that make them and their licences
 ├── i18n/          # routing.ts · navigation.ts · request.ts
 ├── lib/           # Data modules, pure helpers (+ *.test.ts), plain/ (the Markdown edition)
 ├── messages/      # en.json · zh-hk.json
 └── proxy.ts
-public/images/     # cuts/ printers' cuts, press/ baked halftone prints, wall/ the wall of old papers, opening/, projects/<id>/ exhibits
+public/images/     # cuts/ printers' cuts, press/ baked halftone prints, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
 public/models/     # glTF models + CREDITS.txt
 scripts/           # Python: print_cuts, paste_wall, outline_letters (how the pictures and outlines were made)
 ```
@@ -80,12 +81,15 @@ scripts/           # Python: print_cuts, paste_wall, outline_letters (how the pi
 - **Courses, grades, GPA** → `src/lib/education.ts`
 - **Skills, jobs, languages, achievements** → `src/lib/cv.ts`
 - **The invitation and the "at a glance" facts** → `src/lib/glance.ts`. The invitation is a hope, never an instruction to an assistant; the facts are computed from the records.
-- **Projects, videos, milestones** → `src/lib/projects.ts` (ids are route slugs; `coauthored` marks work in someone else's repository, and the page then shows its owner and visibility; `FEATURED_IDS` picks the three on the CV; dates are ISO `YYYY-MM-DD`; `approximate: true` shows a milestone as "approx. Month Year"). The route, sitemap entry, Markdown page and structured data follow by themselves.
+- **Projects, videos, milestones** → `src/lib/projects.ts` (ids are route slugs; `coauthored` marks work in someone else's repository, and the page then shows its owner and visibility; `FEATURED_IDS` picks the three on the CV; `cover` names the film whose still leads, otherwise the newest; dates are ISO `YYYY-MM-DD`; `approximate: true` shows a milestone as "approx. Month Year"). The route, sitemap entry, Markdown page and structured data follow by themselves.
 - **Case-study evidence** → `src/lib/casefiles/<id>.ts`, registered in `casefiles/index.ts`. Every figure must be measured from the repository, never estimated; claim tests only as "written" unless a pass is recorded. The first fact is printed largest, so put the strongest one first. Excerpts are verbatim, public repositories only, with full-SHA permalinks (tested). A private repository contributes prose and counts only: no links, paths, hashes, excerpts or exhibits (tested).
 - **Repository posters** → `src/components/posters/<id>.tsx`, registered in `posters/index.ts`; every project with no video needs one (tested). No `id`, `<defs>`, patterns, gradients or `url()`, because the newspaper's page turn copies pages with their ids dropped. Words are `Label`s, never `<text>`.
 - **Animated abstracts** → `src/components/abstracts/works/<id>.tsx`, registered in `abstracts/index.tsx`; every project needs one (tested). A work's JSX is its finished frame, which is all that reduced-motion visitors get, and its `build` assembles that frame with GSAP. No `id`, `<defs`, `url()`, `Math.random` or `setTimeout`, and words are `Label`s (tested).
-- **UI labels** → `src/messages/*.json` (keep keys identical in both files — tested)
-- **Printers' cuts** → `scripts/print_cuts.py` makes them, `src/lib/cuts.ts` lists them, `public/images/cuts/CREDITS.txt` credits them (tested).
+- **Emblems** → `src/lib/emblems.ts` (which cut, how wide, how far over the edge, its outline) and one gesture in `src/components/emblem/gestures.ts`: a small movement that ends where it began. Every project needs one (tested).
+- **UI labels** → `src/messages/*.json` (keep keys identical in both files — tested). In Hong Kong Chinese a repository is 儲存庫; 程式庫 is a code library.
+- **Printers' cuts** → `scripts/print_cuts.py` makes them and works out their outlines, `src/lib/cuts.ts` lists them, `public/images/cuts/CREDITS.txt` credits them (tested).
+- **The wall of old papers** → `scripts/paste_wall.py` sets it from the summaries in the records; run it again after larger changes to them.
+- **Pictures for shared links** → `public/images/share/<locale>.jpg`, 1200 × 630: photographs of the landing poster (`/<locale>?intro=0`, light, header hidden, a 1600 × 840 window at 0.75 pixels to the pixel). Take them again when the poster changes.
 - **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts`.
 - **Pour Rice** includes its native Swift iOS app. The old `/projects/pourrice-ios` and `/projects/gaming-ai-companion` addresses redirect permanently (`next.config.mjs`).
 - Missing information gets a JSX comment: `{/* PLACEHOLDER: … */}`. Not supplied so far: profile photo, academic awards, earlier-semester grades, exact start dates for Computer Ethics and Data Communication and Networking (marked `approximate`).
@@ -126,10 +130,10 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 **Videos**: 30 distinct YouTube links across the 15 projects (tested).
 
 ## Pages
-- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), a minibus plate that leads to the CV, the invitation as a small notice and the dictionary's entry for *dada*. Scrolling drives the wedge through: the letters fly, the paper is torn open and the wall of old papers stays behind the CV. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
+- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), a minibus plate that leads to the CV, the invitation as a small notice and the dictionary's entry for *dada*. Scrolling drives the wedge through: the letters fly, a giant hand comes down to point at the CV, the paper is torn open and the wall of old papers stays behind the sheet. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
 - **`/education`** — Hausmann's head on the red square; the CGPA at poster size beside a **tower of nineteen squares**, one per course, whose capstone is the page's own shape; the four semesters as four torn fields of paper with ticket-stub courses, moving sideways while pinned from 1024 px with full motion, stacked otherwise.
-- **`/projects`** — Duchamp's wheel on the red circle; the projects as a **broadsheet** with a masthead, category sections and a 3D page turn held by a Dada hand (drag the dog-eared corner); **Inside this edition**, a list of every project with a pointing hand; the hanging mobile of four found objects.
-- **`/projects/[id]`** — the title as large as it fits; the latest reel's still (or a poster of the repository) taped across the red line; the fact sheet with the strongest figure at poster size; imprint; overview and an animated drawing; then, where there is evidence, contributions, platforms, how it works, exhibits, engineering notes, source excerpts; the development record by month, newest first; the neighbouring stories. The red line becomes a thread in the margin, drawn as far as one has read.
+- **`/projects`** — Duchamp's wheel on the red circle; the projects as a **broadsheet** with a masthead, category sections and a 3D page turn held by a Dada hand (drag the dog-eared corner); **Inside this edition**, a list of every project beside a stage onto which the line under the pointer throws its emblem; the hanging mobile of four found objects.
+- **`/projects/[id]`** — the title as large as it fits; the latest reel's still (or a poster of the repository) taped across the red line; the fact sheet with the strongest figure at poster size; the overview set round the project's emblem; an animated drawing beside the imprint; then, where there is evidence, contributions, platforms, how it works, exhibits, engineering notes, source excerpts; the development record by month, newest first; the neighbouring stories. The red line becomes a thread in the margin, drawn as far as one has read.
 - **404** — the nought of 404 is a hole torn in the paper, through which one sees the stars and Man Ray's iron.
 
 ## GSAP rules (important)
@@ -167,7 +171,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 | Unbounded (variable, Cyrillic) | Stamps, cut-out letters, label tape, kickers | `--ff-display` |
 | Special Elite | Typewritten scraps, ticket serials, cut-up slips (never at display sizes) | `--ff-type` |
 
-`body.locale-zh` switches the body font; Chinese mode disables `text-transform` so embedded Latin keeps its case. The headline file holds Latin and Cyrillic only: add characters in `src/fonts/build_title_font.py` and rebuild it.
+`body.locale-zh` switches the body font; Chinese mode disables `text-transform` so embedded Latin keeps its case. The headline file holds Latin and Cyrillic only: add characters in `src/fonts/build_title_font.py` and rebuild it. The text faces hold only the characters that the site uses: when `fonts.test.ts` names a missing one, run `python src/fonts/build_site_fonts.py <folder for the originals>`.
 
 ## Print
 - `@media print` + `@page { size: A4; margin: 12mm 13mm }`; colours forced to black/white and `color-scheme: light !important`.

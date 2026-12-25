@@ -73,12 +73,13 @@ Every route is written ahead of time for both languages. Pages are **server comp
 │   │   ├── opening/                  # Title sequence on a fresh visit
 │   │   ├── transition/               # Page-change provider and link
 │   │   ├── posters/ · abstracts/     # Drawn posters and animated drawings of the projects
+│   │   ├── emblem/                   # The object that stands for a project, and its gesture
 │   │   └── *.tsx                     # Page sections and site chrome
-│   ├── fonts/                        # merz-display.woff2, the script that builds it, OFL.txt
+│   ├── fonts/                        # The site's own cuts of its faces, han.css, the two scripts that make them, licences/
 │   ├── i18n/                         # routing.ts · navigation.ts · request.ts
 │   ├── lib/                          # Data modules and pure helpers (+ *.test.ts); plain/ writes the Markdown edition
 │   └── messages/                     # en.json · zh-hk.json
-├── public/images/                    # cuts/, press/, wall/, opening/, projects/<id>/, Pour Rice icons, header monogram
+├── public/images/                    # cuts/, press/, wall/, share/, opening/, projects/<id>/, Pour Rice icons, header monogram
 ├── public/models/                    # glTF models + CREDITS.txt
 ├── scripts/                          # print_cuts.py · paste_wall.py · outline_letters.py
 ├── next.config.mjs                   # next-intl plugin, Turbopack root, redirects, rewrites for the Markdown edition
@@ -98,7 +99,7 @@ Every route is written ahead of time for both languages. Pages are **server comp
 - `src/i18n/request.ts` loads `messages/{locale}.json`.
 - `[locale]/layout.tsx` validates the locale (`hasLocale`), calls `setRequestLocale` for static rendering, sets `<html lang="en-GB|zh-HK">` and the `locale-en|locale-zh` body class.
 - Content strings live in the data modules as `{ en, zh }` pairs and are chosen with `pick(text, locale)`; interface labels come from `useTranslations` / `getTranslations`.
-- Metadata: each page sets title and description per locale, plus the canonical address, `hreflang` alternates and its Markdown version (`lib/seo.ts`). `PAGE_PATHS` there is the one list of the site's pages; the sitemap, the Markdown edition and the tests all read it.
+- Metadata: each page sets title and description per locale, plus the canonical address, `hreflang` alternates and its Markdown version (`lib/seo.ts`). `PAGE_PATHS` there is the one list of the site's pages; the sitemap, the Markdown edition and the tests all read it. The layout adds a photograph of the landing poster in the page's language, which chats and social networks print beside a link (`public/images/share/`).
 
 ---
 
@@ -137,9 +138,9 @@ Search engines, crawlers and AI assistants read the site too, and most of them n
 | `glance.ts` | The invitation, the site's counts and the six strongest facts, computed from the other records |
 | `collage.ts` | Seeded generators: `rng`, `hashSeed`, `shuffled`, `tornClipPath()`, `tornSlab()`, `rippedHalves()`, `ransomGlyphs()` (neighbouring letters never share a paper), `cutUp()` |
 | `shapes.ts` · `tower.ts` · `ring.ts` · `titleFit.ts` | Pure geometry: the page's shape, the tower of courses, letters on a ring, how large a title fits |
-| `cuts.ts` · `outlines.ts` | The printers' cuts and their sizes; lettering turned into paths |
-| `youtube.ts` | `parseYouTube()` (youtu.be, Shorts, watch, embed), thumbnails, privacy-enhanced embed URLs |
-| `i18n-text.ts` | `Bilingual` type, `bi()`, `pick()`, `formatDate()`, `formatMonth()` |
+| `cuts.ts` · `emblems.ts` · `outlines.ts` | The printers' cuts and their sizes; the object that stands for each project, with its place and outline; lettering turned into paths |
+| `youtube.ts` | `parseYouTube()` (youtu.be, Shorts, watch, embed), stills in every width a screen may ask for, privacy-enhanced embed URLs |
+| `i18n-text.ts` | `Bilingual` type, `bi()`, `pick()`, `formatDate()`, `formatMonth()`, `forDropCap()` |
 | `text-fx.ts` | Pure text-effect helpers: segmentation, seeded PRNG, displacements, glitch glyph pools |
 
 The CV, the projects page and the Markdown edition export `revalidate = 86400`, so the displayed age and the newspaper's date stay current without a redeploy.
@@ -200,7 +201,8 @@ Rules this pattern encodes:
 |---|---|
 | `DadaTypography` | Text segmented into nowrap word groups, fixed-width spaces and breakable CJK glyphs; each glyph is a transform target. Seeded Park–Miller PRNG, first paint clamped to ±2 px, alignment scheduled with two rAFs and a 10 ms failsafe, hover re-scatters with a fresh seed (×1.8), springs approximated with `back.out` eases and per-glyph stagger; optional misregistration. Plain text until mounted. |
 | `GlitchText` · `Scramble` | rAF loop resolving one character per `max(4, speed)` ms; unresolved characters are drawn from Cyrillic and symbol pools (English) or Bauhaus glyphs only (Chinese) in an overlay painted from `data-glyphs`, while the real text keeps the layout and never changes. Each noise glyph holds for `GLITCH_GLYPH_HOLD_MS` (110 ms ± 30 %). `Scramble` is the load-in without hover replay; it is kept for the hero lines and the navigation. |
-| `RevealHeading` | A heavy bar drawn across, the title rising from behind it (`clip-path`, the title is never split), and a printer's cut that drops onto the bar as onto a shelf, lands on one corner and rocks until it stands. |
+| `RevealHeading` | A heavy bar drawn across, and the title rising from behind it (`clip-path`; the title is never split). |
+| `CaseEmblem` | The project's object is thrown in from the edge of the window when it is first scrolled to, and then does the one thing it is for; a mouse makes it do so again. See *Emblems*. |
 | `Scatter` | `ScrollTrigger.batch` entrances: `scatter` (+32 px diagonal and slight rotation), `collage` (+48 px), `rise`; fade-only for reduced motion. |
 | `Counter` | Tweens a number on scroll; formats with thousands separators; restores the server value before printing. |
 | `Magnetic` | `gsap.quickTo` for pointer-driven translation; elastic release. |
@@ -209,8 +211,8 @@ Rules this pattern encodes:
 | `CourseTower` | Nineteen squares fall one after another, each landing askew and knocked square by its own weight; the page's shape shrinks and becomes the capstone. |
 | `SemesterTrack` | Pinned section; the track tweens `x` with `ease: 'none'` scrubbed to scroll; numerals run slower than their fields and panel entrances use `containerAnimation`; a row of squares along the foot shows progress. Same media query in CSS and JS. |
 | `ProjectsGazette` · `gazetteHand` | Page turn: before the React state change the current page is cloned (inert, no ids) into a leaf with a newsprint back; after it, one timeline swings the leaf over the left spine (`rotationY` 0 → -180, a slight bow, a shade on the leaf and a cast shadow on the new page) — or, backwards, the earlier page swings in from -90° over a copy of the old one. The dog-eared corner carries a `Draggable` (on a detached proxy, so it survives re-renders) that drives the same leaf by hand; released past 40 % (or flicked left) it completes, otherwise it falls back. A halftone hand is posed on the leaf's free edge frame by frame, in the turn's own 2600 px perspective. A turn in flight is finished before the next; completion removes the copies and refreshes ScrollTrigger on the next frame. |
-| `EditionIndex` | A printer's hand slides in from the edge of the window and points at the line under the pointer or the keyboard focus. |
-| `InlineVideo` | The thumbnail is a link to YouTube; a plain click opens the player instead. Manual FLIP from the thumbnail's rectangle to the player frame; the iframe loads after landing; focus trap, Escape, scroll lock, focus return. |
+| `EditionIndex` | From 1200 px a stage stands beside the list, and the line under the pointer or the keyboard focus throws its emblem onto it. The picture is fetched only after the pointer has rested for a moment, and is shown once it has been decoded; a visitor who has moved on in the meantime gets the newer one. |
+| `InlineVideo` | The thumbnail is a link to YouTube; a plain click opens the player instead. Manual FLIP from the thumbnail's rectangle to the player frame; the iframe loads after landing. Everything behind an open player is `inert`, because keys typed in the frame of another site never reach a focus trap; Escape, scroll lock, focus return. |
 | `CutUpPoem` | Scissors run through the profile, whose words drop out in slips; "shake the bag" rearranges them with Flip, "restore" sorts them back. The slips are painted, because the profile already stands on the sheet above; a new arrangement is announced in a polite live region. |
 | `FooterName` | BALDWIN from edge to edge, the A a ladder and the I a hand that points up and goes there. |
 | `AbstractStage` | Owns what every animated drawing needs: the wait for the page's reveal, playing only while on screen, the pause button, and the paper veil that dissolves each loop into the next. |
@@ -223,19 +225,19 @@ Rules this pattern encodes:
 
 One shape of red paper belongs to each page: the CV's wedge (Lissitzky), Education's square (Malevich), the circle of Projects (the wheel, the reel), the line of a case study, and the hole of the 404. It is the site's one large gesture and changes into the next page's shape.
 
-**Cues.** A page names its shape with `data-shape="square"` on a section, may mark the object it stands behind with `data-shape-anchor`, and a pinned scene with `data-shape-pin`. Sections are read in order: the shape holds the first one's pose and moves to the next as that section scrolls in.
+**Cues.** A page names its shape with `data-shape="square"` on a section, may mark the object it stands behind with `data-shape-anchor`, the words it must keep off with `data-shape-clear`, and a pinned scene with `data-shape-pin`. Sections are read in order: the shape holds the first one's pose and moves to the next as that section scrolls in.
 
 | Page | Cues |
 |---|---|
 | CV | `wedge` (pinned landing poster), with a wake that opens the wall of old papers |
 | Education | `square` behind the statue → `capstone` of the tower |
 | Projects | `circle` behind the wheel → `wheel` rolling down the newspaper's edge → `sun` behind the hanging objects |
-| Case study | `bar` behind the photograph → `thread` in the margin, as long as one has read |
+| Case study | `bar` behind the photograph, stopped short of the words → `thread` in the margin, as long as one has read |
 | 404 | `hole`, which also cuts the window through which the stars are seen |
 
 **Geometry** (`lib/shapes.ts`, pure and tested). Every outline, whatever its corners, is sampled to 96 points, so any shape can melt into any other point by point (`mixOutlines`); `bestTurn` pairs the points so that they do not cross. It is torn only when drawn: `tearOutline` adds a seeded ragged edge, and a second tear leaning outwards is the paper's white core. Each pose in `POSES` is sized from the object it stands behind and is deliberately larger than its place, so the window crops it. Tests hold it to the design rule: it stays a small accent beside the newspaper, the hanging objects and a case study, and has left the window once the wedge has passed.
 
-**Drawing** (`components/fx/PageShape.tsx`). Cues are measured in page coordinates, at the place where their object will come to rest (its entrance transforms are taken off). The shape follows the scroll with a light lag on `gsap.ticker` and is redrawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is printed on the page and scrolls away with it.
+**Drawing** (`components/fx/PageShape.tsx`). Cues are measured in page coordinates, at the place where their object will come to rest (its entrance transforms are taken off). The shape follows the scroll with a light lag on `gsap.ticker` and is redrawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is printed on the page and scrolls away with it; it then ends at the foot of its own section (`floor`), because nothing would carry it off before the next one is read.
 
 ---
 
@@ -245,9 +247,9 @@ Everything lives in `src/components/collage/` and draws its randomness from the 
 
 | Component | Technique |
 |---|---|
-| `CollageHero` | The landing poster, screen only and pinned. The name in two halves of ransom letters, fitted to the window by each strip's measured width; the wedge splits them at the entrance and throws them out when it is driven through by the scroll. Scraps are `Draggable` with inertia on fine pointers. |
+| `CollageHero` | The landing poster, screen only and pinned. The name in two halves of ransom letters, fitted to the window by each strip's measured width; the wedge splits them at the entrance and throws them out when it is driven through by the scroll, while a giant hand comes down and points at the CV. Scraps are `Draggable` with inertia on fine pointers. |
 | `RansomText` | `ransomGlyphs()` gives each letter its own paper, face and tilt. The words are in the page once as readable text; the cut-outs are painted. |
-| `Cut` | One printer's cut from `lib/cuts.ts`: a museum engraving or a site model, cut out and printed as two-colour halftone by `scripts/print_cuts.py` at twice its size, so the dots stay sharp. It stands for a word that is always written beside it. |
+| `Cut` | One printer's cut from `lib/cuts.ts`: a museum engraving or a site model, cut out and printed as two-colour halftone by `scripts/print_cuts.py` at twice its size, so the dots stay sharp. It is decoration and hidden from assistive technology: whatever it stands for is always written beside it. |
 | `RockingHorse` · `LeadType` · `HongKong` | The horse with a tram ticket in its teeth; the piece of lead type that prints 字 where it is clicked; the tram ticket and the minibus plate, drawn without any operator's name, logo or livery. |
 | `Paper` | `Tape`, `Torn` (a `tornClipPath()` polygon and paper shadow), `Rip` (the torn upper edge of a sheet that lies over what comes before it), `Seal` (a vermilion 白文 name chop), `LabelTape` (embossed Dymo strip). |
 | `Stamp` | Ring text placed letter by letter from measured widths (`lib/ring.ts`), a centre numeral, rubber-stamp ink. |
@@ -255,7 +257,9 @@ Everything lives in `src/components/collage/` and draws its randomness from the 
 
 **Torn joints.** Fields of paper that meet (the semesters, the fact sheet, the neighbouring stories, the footer) overlap, and the upper one is cut by two polygons a few pixels apart: the field, and the white core that shows beside it. The polygons are custom properties in `globals.css` (`--rip-across`, `--rip-down` and their `-core` pairs), leaned by `--slant`.
 
-**The wall of old papers** (`public/images/wall/`, pasted up by `scripts/paste_wall.py` from the site's own prints and words) lies behind the CV, faded so that the sheet on it is the only thing to read, and covers the window at a page change.
+**Emblems.** Every project has one object that stands for it (`lib/emblems.ts`): a spoon for Pour Rice, a knight for the chess game, a blindfolded bust for computer ethics. It is as large as a poster and hangs over the edge of the window, and from 720 px the story runs round it: the print script prints each outline as a polygon, which becomes the float's `shape-outside`, so the lines are set before the picture has arrived and never move. On a phone it lies above the story. `Emblem` is the picture alone, `CaseEmblem` its entrance in a case study, and `gestures.ts` holds one gesture per object, typed so that an emblem without one does not compile. An emblem may be put together from parts on sheets of one size, as the scissors are, so that the parts can move against each other.
+
+**The wall of old papers** (`public/images/wall/`, pasted up by `scripts/paste_wall.py` from the site's own prints and the summaries in its records) lies behind the CV, faded so that the sheet on it is the only thing to read, and covers the window at a page change.
 
 Paper surfaces (course tickets, clippings, milestone notes) keep their paper colour in both themes and re-scope the text tokens so their contents stay readable in dark mode.
 
@@ -370,8 +374,8 @@ The cover's tweens are created outside any GSAP context on purpose: GSAP runs a 
 |---|---|
 | `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, minibus plate, the invitation as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
 | `/education` | Poster hero (institution, title at poster size, programme facts, Readymade № 1 on the square), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields of paper with ticket-stub courses. |
-| `/projects` | Poster hero with Readymade № 2 on the circle, `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own), the found-object mobile. A project without a video prints its poster in place of a photograph. |
-| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, imprint (role, technology, courses, repositories), overview beside the animated abstract, then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches`, `CaseExcerpts` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
+| `/projects` | Poster hero with Readymade № 2 on the circle, `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own, beside the stage for its emblem), the found-object mobile. A project without a video prints its poster in place of a photograph. |
+| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches`, `CaseExcerpts` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
 | 404 | "4 ○ 4": two painted figures round a hole torn in the paper with Readymade № 3 in it, the message in ransom letters and a way home. |
 
 Every page ends in the same **footer**: the paper is torn away and there is only ink behind it. On it stand the invitation, the e-mail address set large, the other contacts, a link to the plain-text version of the page, and `FooterName`.
@@ -391,14 +395,19 @@ Every page ends in the same **footer**: the paper is torn away and there is only
 
 ## Fonts
 
-- **Merz Display** (`src/fonts/merz-display.woff2`, loaded with `next/font/local`) → `--ff-title`: Noto Serif Display cut down to weights 700–900 and widths 62.5–80 %, with its phonetic alpha in the place of the two-storey a and heavier hyphens. `build_title_font.py` makes it from the original; the licence is beside it. It covers Latin and Cyrillic; other characters fall through to the next family.
+- **Merz Display** (`src/fonts/merz-display.woff2`, loaded with `next/font/local`) → `--ff-title`: Noto Serif Display cut down to weights 700–900 and widths 62.5–80 %, with its phonetic alpha in the place of the two-storey a and heavier hyphens. `build_title_font.py` makes it from the original. It covers Latin and Cyrillic; other characters fall through to the next family.
 
-The others come from `next/font/google`:
+**The text faces** are cut down to the characters that the site uses by `build_site_fonts.py`. Google serves a Chinese face in about a hundred slices, and every page used to fetch two to four megabytes of characters that it never shows, behind 140 kB of declarations in the style sheet. (Next also takes the unlabelled slices of a Japanese face for Latin ones and preloads them all.) The script reads the sources, so it knows every character in the records, the messages and the components:
 
+- **LINE Seed JP** 400/700 → `--ff-en`: English body text. Latin and the signs that the site uses, 22 kB each, preloaded.
+- **Iansui** 400 → `--ff-zh`: Chinese body text and `lang="zh-HK"` elements.
 - **Noto Serif HK** 900 → `--ff-title-zh`: Chinese headlines.
-- **Noto Serif Display** italic (variable width) → `--ff-title-light`: the quiet accent, and the name on the CV sheet.
-- **LINE Seed JP** 400/700 → `--ff-en` (English body).
-- **Iansui** 400 → `--ff-zh` (Chinese body and `lang="zh-HK"` elements); not preloaded, since its CJK slices load on demand.
+- **Noto Serif Display** italic, weights 300–400 → `--ff-title-light`: the quiet accent, and the name on the CV sheet.
+
+Each Chinese face is two files, declared in the generated `han.css`: `…-both` holds what stands in both editions (street signs, the owner's name, the Chinese names of the courses) and `…-chinese` the rest. Every declaration lists its characters (`unicode-range`), so an English page never fetches the large files, and a sign that no face has does not make the browser try them all. When new copy brings a new character, `fonts.test.ts` names it and the script is run again; until then a system font stands in for it.
+
+From `next/font/google` come only the two small collage faces:
+
 - **Unbounded** (variable, Latin + Cyrillic) → `--ff-display`: stamps, cut-out letters, label tape, kickers. Not preloaded.
 - **Special Elite** → `--ff-type`: typewritten scraps, ticket serials, cut-up slips; never used at display sizes. Not preloaded.
 
@@ -421,7 +430,7 @@ The others come from `next/font/google`:
 - Decorative layers (background, cover, cursor, cuts, scraps, diagrams, glitch overlays) are `aria-hidden`; text effects keep the real text. A drawing has one sentence that says what it shows.
 - `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, the page's shape printed once, and CSS loops stopped.
 - Contrast is held to 4.5:1 for small text and 3:1 for large, against what is really behind it, in both themes.
-- Skip link, visible focus rings, `aria-current` in navigation, `aria-pressed` on the newspaper's sections, a live region for the story count, and a focus-trapped video dialog.
+- Skip link, visible focus rings, `aria-current` in navigation, `aria-pressed` on the newspaper's sections, a live region for the story count, a video dialog with everything behind it inert, and a "Read the CV" plate that takes the focus along.
 
 ---
 
@@ -437,18 +446,21 @@ The others come from `next/font/google`:
 | `proxy.test.ts` | Which addresses get a language, `.md` and `Accept: text/markdown`, renamed addresses |
 | `shapes.test.ts` · `tower.test.ts` · `titleFit.test.ts` | Outlines, pairing and tearing; every pose finite and behind its object; red a small accent beside the reading; the tower's rows; every title inside the page |
 | `abstracts/drawings.test.tsx` | Drawings send one sentence and no loose words, and are complete in the browser |
-| `collage.test.ts` · `cuts.test.ts` | Seeded generators, torn edges, ransom glyphs, lossless cut-up; every cut's size and credit |
-| `profile.test.ts` · `youtube.test.ts` · `text-fx.test.ts` | Age boundaries in Hong Kong time; video links; lossless segmentation, glitch pools and hold times |
+| `collage.test.ts` · `cuts.test.ts` · `emblems.test.ts` | Seeded generators, torn edges, ransom glyphs, lossless cut-up; every cut's size and credit; an emblem for every project, with a sound outline and parts of one size |
+| `share.test.ts` · `fonts.test.ts` | The pictures for shared links: as large as the metadata says, and light enough for a chat; the Chinese faces hold every character that the site uses |
+| `profile.test.ts` · `youtube.test.ts` · `text-fx.test.ts` · `i18n-text.test.ts` | Age boundaries in Hong Kong time; video links and stills; lossless segmentation, glitch pools and hold times; no word lost to a drop cap |
 | `opening/*.test.ts` | When the opening plays and who gets the still page; ribbon geometry; the solids thrown for a visit; labels in order, six seconds |
 
 ---
 
 ## Adding content
 
-- **New project**: add an entry to `PROJECTS` in `src/lib/projects.ts` (unique `id`, bilingual fields, course codes that exist in `education.ts`, ISO dates) and an animated abstract in `components/abstracts/works/`; without a video it also needs a poster in `components/posters/`. The route, sitemap entry, Markdown page and structured data follow by themselves. Run `npm test`.
+- **New project**: add an entry to `PROJECTS` in `src/lib/projects.ts` (unique `id`, bilingual fields, course codes that exist in `education.ts`, ISO dates), an emblem in `src/lib/emblems.ts` and an animated abstract in `components/abstracts/works/`; without a video it also needs a poster in `components/posters/`. The route, sitemap entry, Markdown page and structured data follow by themselves. Run `npm test`.
 - **New video**: append to the project's `videos` with its date and kind; the photographs, the counts and the timeline update by themselves.
 - **New UI label**: add the key to both `messages/en.json` and `messages/zh-hk.json`.
+- **New Chinese character**: when `fonts.test.ts` names one, run `python src/fonts/build_site_fonts.py <folder for the originals>` (needs fonttools and brotli; it fetches the originals itself).
 - **New printers' cut**: add the picture's recipe to `scripts/print_cuts.py`, run it, list the result in `src/lib/cuts.ts` and credit the source in `public/images/cuts/CREDITS.txt` (public domain or CC0 only).
+- **New emblem**: print its cut with the `EMBLEM` settings, copy the outline that the script prints into `src/lib/emblems.ts`, and give the object one gesture in `components/emblem/gestures.ts` (small, little of it to the left, where the text stands, and ending where it began).
 - **New found object**: drop the model folder in `public/models/<name>/`, add an entry to `FOUND_OBJECTS` in `src/components/objets/objects.ts` and a spot in both `WIDE` and `NARROW`, credit it in `CREDITS.txt`, and add it to `MODELS` in `data.test.ts`.
 - **New pose for the page's shape**: add it to `POSES` in `src/lib/shapes.ts`, sized from its object, and mark the section with `data-shape`.
 - **New effect**: build it in `components/fx/` following the component pattern above.

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { Iansui, LINE_Seed_JP, Noto_Serif_Display, Noto_Serif_HK, Special_Elite, Unbounded } from 'next/font/google';
+import { Special_Elite, Unbounded } from 'next/font/google';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -20,10 +20,15 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import OpeningSequence from '@/components/opening/OpeningSequence';
 import { OPENING_GATE } from '@/components/opening/gate';
+import '../../fonts/han.css';
 import '../globals.css';
 
-// Headlines: Noto Serif Display in its black, condensed cut, drawn with the family's own single-storey a. It is served from
-// src/fonts, where the script that makes it is kept with its licence.
+/// The faces of the site. Next's own font helper is used for the small Latin ones. The others are cut down to the characters that the site
+/// uses by src/fonts/build_site_fonts.py: as Google serves them, every page would fetch two megabytes of characters that it never
+/// shows. The Chinese faces are declared in han.css, and their names are in globals.css beside the font stacks.
+
+// Headlines: Noto Serif Display in its black, condensed cut, drawn with the family's own single-storey a. src/fonts holds the script
+// that makes it.
 const title = localFont({
   src: '../../fonts/merz-display.woff2',
   weight: '700 900',
@@ -35,31 +40,25 @@ const title = localFont({
 });
 
 // The same family's hairline italic, for the CV sheet and the quiet lines under a headline. Its a is single-storey already.
-const titleLight = Noto_Serif_Display({
-  subsets: ['latin'],
+const titleLight = localFont({
+  src: '../../fonts/noto-serif-display-italic.woff2',
+  weight: '300 400',
   style: 'italic',
-  axes: ['wdth'],
   variable: '--ff-title-light',
   display: 'swap',
-});
-
-// Chinese headlines: the black Ming of a Hong Kong front page, the partner of the Latin fat face above. Body text stays in Iansui.
-const titleZh = Noto_Serif_HK({
-  subsets: ['latin'],
-  weight: '900',
-  variable: '--ff-title-zh',
-  display: 'swap',
   preload: false,
-  adjustFontFallback: false,
+  adjustFontFallback: 'Times New Roman',
 });
 
-// Next has no metric overrides for these two families, so no size-adjusted fallback is generated.
-const en = LINE_Seed_JP({
-  subsets: ['latin'],
-  weight: ['400', '700'],
+// English body text.
+const en = localFont({
+  src: [
+    { path: '../../fonts/line-seed-400.woff2', weight: '400' },
+    { path: '../../fonts/line-seed-700.woff2', weight: '700' },
+  ],
   variable: '--ff-en',
   display: 'swap',
-  adjustFontFallback: false,
+  adjustFontFallback: 'Arial',
 });
 
 // Collage accents: a constructivist display face (with Cyrillic) and a typewriter. Decorative, so not preloaded.
@@ -76,15 +75,6 @@ const type = Special_Elite({
   variable: '--ff-type',
   display: 'swap',
   preload: false,
-});
-
-const zh = Iansui({
-  subsets: ['latin'],
-  weight: '400',
-  variable: '--ff-zh',
-  display: 'swap',
-  preload: false,
-  adjustFontFallback: false,
 });
 
 export function generateStaticParams() {
@@ -138,7 +128,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html
       lang={locale === 'zh-hk' ? 'zh-HK' : 'en-GB'}
-      className={`js-fx ${title.variable} ${titleLight.variable} ${titleZh.variable} ${en.variable} ${zh.variable} ${display.variable} ${type.variable}`}
+      className={`js-fx ${title.variable} ${titleLight.variable} ${en.variable} ${display.variable} ${type.variable}`}
       data-cover="off"
       suppressHydrationWarning
     >

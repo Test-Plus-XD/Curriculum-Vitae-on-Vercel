@@ -1,13 +1,12 @@
-"""Cuts objects out of museum pictures and prints them the way the site prints its 3D readymades.
-
-    python scripts/print_cuts.py <pictures folder> [name ...]      needs numpy, Pillow and opencv-python-headless
-
-The pictures are public domain or CC0 and are not kept in the repository; public/images/cuts/CREDITS.txt lists each one with the
-address of its page. Four are photographs of the site's own CC0 models on nothing, in the folder `render`. Every cut is a two-colour
-halftone: a 45° black screen, a 15° red one a little out of register, a paper margin that follows the outline the way scissors
-would, and a slipped red plate for a shadow. It is the look of src/components/readymade/print.ts, worked out in numpy. Writes
-public/images/cuts/<name>.webp, and prints the cut's line for src/lib/cuts.ts and its outline for src/lib/emblems.ts.
-"""
+# Cuts objects out of museum pictures and prints them the way the site prints its 3D readymades.
+#
+#     python scripts/print_cuts.py <pictures folder> [name ...]      needs numpy, Pillow and opencv-python-headless
+#
+# The pictures are public domain or CC0 and are not kept in the repository; public/images/cuts/CREDITS.txt lists each one with the
+# address of its page. Four are photographs of the site's own CC0 models on nothing, in the folder `render`. Every cut is a two-colour
+# halftone: a 45° black screen, a 15° red one a little out of register, a paper margin that follows the outline the way scissors
+# would, and a slipped red plate for a shadow. It is the look of src/components/readymade/print.ts, worked out in numpy. Writes
+# public/images/cuts/<name>.webp, and prints the cut's line for src/lib/cuts.ts and its outline for src/lib/emblems.ts.
 import sys
 from pathlib import Path
 
