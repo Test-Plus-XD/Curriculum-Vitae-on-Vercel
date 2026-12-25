@@ -351,7 +351,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
       <nav className="story-nav" aria-label={t('moreStories')}>
         <TransitionLink href={`/projects/${prev.id}`} label={L(prev.title)} className="story-nav-link is-prev">
-          <ArrowLeft size={84} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img className="story-nav-hand" src="/images/press/point-left.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
           <span className="story-nav-kicker">{t('previousStory')}</span>
           <span className="story-nav-title font-title">
             <KeepCompounds text={L(prev.title)} />
@@ -359,7 +360,8 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <span className="story-nav-deck">{L(prev.tagline)}</span>
         </TransitionLink>
         <TransitionLink href={`/projects/${next.id}`} label={L(next.title)} className="story-nav-link is-next">
-          <ArrowRight size={84} />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img className="story-nav-hand" src="/images/press/point-right.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
           <span className="story-nav-kicker">{t('nextStory')}</span>
           <span className="story-nav-title font-title">
             <KeepCompounds text={L(next.title)} />

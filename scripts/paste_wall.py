@@ -225,8 +225,15 @@ def tall():
     return age(wall)
 
 
+# One sheet of newsprint, very faint, for the fields that carry large type.
+def newsprint():
+    sheet = newspaper((1650, 1500), None, 0, 6, 16, paper=NEWSPRINT)
+    pixels = np.asarray(sheet, dtype=np.float32) * 0.2 + np.array(NEWSPRINT, dtype=np.float32) * 0.8
+    return Image.fromarray(pixels.astype('uint8'))
+
+
 OUT.mkdir(parents=True, exist_ok=True)
-for name, make in (('wide', wide), ('tall', tall)):
+for name, make in (('wide', wide), ('tall', tall), ('columns', newsprint)):
     if len(sys.argv) > 4 and name not in sys.argv[4:]:
         continue
     wall = make()

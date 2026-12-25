@@ -15,7 +15,12 @@ vintage_stapler       Mateusz Sadek      https://polyhaven.com/a/vintage_stapler
 vintage_telephone_wall_clock  Adrian C           https://polyhaven.com/a/vintage_telephone_wall_clock
 
 The halftone prints in public/images/press/ are renders of these same CC0 models, made with the
-site's own print pass (src/components/readymade/print.ts) and used as the scrolling background wall.
+site's own print pass (src/components/readymade/print.ts). The pointing hands are the generic hand below.
+Two prints were made from Poly Haven models that are not shipped with the site, also CC0 1.0:
+
+hobby-horse.webp      horse_head, by Tina                https://polyhaven.com/a/horse_head
+                      (the stick, the handle and the wheel are drawn for this site)
+ladder.webp           wooden_ladder, by Miroslav Turura  https://polyhaven.com/a/wooden_ladder
 
 generic_hand          WebXR Input Profiles, "generic-hand" right hand
                       https://github.com/immersive-web/webxr-input-profiles

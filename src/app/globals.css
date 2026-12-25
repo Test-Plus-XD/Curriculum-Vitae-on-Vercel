@@ -54,6 +54,13 @@
   --kraft: #c39a63;
   --tape: rgba(238, 226, 190, 0.72);
 
+  /* The same papers as whole fields, which would glare at night: there they turn dark, and their ink pale. */
+  --field-news: #ded2ba;
+  --field-kraft: #c39a63;
+  --field-scrap: #f6efe2;
+  --on-paper: #17120f;
+  --red-ink: #c8231a;
+
   /* The one solid shape behind each page, its slipped halftone plate, and the folds of the sheet it is printed on. */
   --shape: var(--vermilion);
   --shape-plate: rgba(23, 18, 15, 0.78);
@@ -98,6 +105,12 @@
   --gold: #ffb52e;
   --gold-bright: #ffa500;
   --accent-text: #ff8a5c;
+
+  --field-news: #332c25;
+  --field-kraft: #5b4529;
+  --field-scrap: #27211c;
+  --on-paper: #f3eadb;
+  --red-ink: #e8503c;
 
   --shape-plate: rgba(241, 236, 228, 0.5);
   --core: #cbbea6;
@@ -1775,7 +1788,18 @@
     }
   }
 
-  /* The semesters: four fields of solid colour, cut on a slant where one runs into the next. */
+  /* A torn joint, where one field of paper is pasted over the next: `across` for fields lying side by side, `down` for
+     stacked ones. Each is a pair, the field and, a few pixels out, the white core of its paper. `--slant` leans the rip. */
+  .semester-track,
+  .fact-sheet,
+  .story-nav {
+    --rip-across: polygon(calc(var(--slant) * 1.000 + 6.3px) 0.0%, calc(var(--slant) * 0.978 + 1.9px) 2.2%, calc(var(--slant) * 0.957 + 4.1px) 4.3%, calc(var(--slant) * 0.935 + 3.1px) 6.5%, calc(var(--slant) * 0.913 + 5.0px) 8.7%, calc(var(--slant) * 0.891 + 5.4px) 10.9%, calc(var(--slant) * 0.870 + 2.3px) 13.0%, calc(var(--slant) * 0.848 + 3.5px) 15.2%, calc(var(--slant) * 0.826 + 3.9px) 17.4%, calc(var(--slant) * 0.804 + 7.6px) 19.6%, calc(var(--slant) * 0.783 + 6.9px) 21.7%, calc(var(--slant) * 0.761 + 3.5px) 23.9%, calc(var(--slant) * 0.739 + 7.1px) 26.1%, calc(var(--slant) * 0.717 + 3.5px) 28.3%, calc(var(--slant) * 0.696 + 6.5px) 30.4%, calc(var(--slant) * 0.674 + 4.0px) 32.6%, calc(var(--slant) * 0.652 + 3.6px) 34.8%, calc(var(--slant) * 0.630 + 8.7px) 37.0%, calc(var(--slant) * 0.609 + 5.1px) 39.1%, calc(var(--slant) * 0.587 + 5.0px) 41.3%, calc(var(--slant) * 0.565 + 9.0px) 43.5%, calc(var(--slant) * 0.543 + 8.0px) 45.7%, calc(var(--slant) * 0.522 + 4.3px) 47.8%, calc(var(--slant) * 0.500 + 7.7px) 50.0%, calc(var(--slant) * 0.478 + 5.2px) 52.2%, calc(var(--slant) * 0.457 + 6.1px) 54.3%, calc(var(--slant) * 0.435 + 3.8px) 56.5%, calc(var(--slant) * 0.413 + 8.3px) 58.7%, calc(var(--slant) * 0.391 + 7.2px) 60.9%, calc(var(--slant) * 0.370 + 9.0px) 63.0%, calc(var(--slant) * 0.348 + 8.8px) 65.2%, calc(var(--slant) * 0.326 + 4.9px) 67.4%, calc(var(--slant) * 0.304 + 3.8px) 69.6%, calc(var(--slant) * 0.283 + 0.9px) 71.7%, calc(var(--slant) * 0.261 - 1.0px) 73.9%, calc(var(--slant) * 0.239 - 2.8px) 76.1%, calc(var(--slant) * 0.217 - 2.1px) 78.3%, calc(var(--slant) * 0.196 - 0.1px) 80.4%, calc(var(--slant) * 0.174 - 2.8px) 82.6%, calc(var(--slant) * 0.152 + 1.9px) 84.8%, calc(var(--slant) * 0.130 + 0.9px) 87.0%, calc(var(--slant) * 0.109 + 1.4px) 89.1%, calc(var(--slant) * 0.087 + 4.5px) 91.3%, calc(var(--slant) * 0.065 + 2.9px) 93.5%, calc(var(--slant) * 0.043 + 2.7px) 95.7%, calc(var(--slant) * 0.022 + 4.6px) 97.8%, calc(var(--slant) * 0.000 + 6.8px) 100.0%, 100% 100%, 100% 0);
+    --rip-across-core: polygon(calc(var(--slant) * 1.000 - 7.9px) 0.0%, calc(var(--slant) * 0.978 - 6.0px) 2.2%, calc(var(--slant) * 0.957 - 4.4px) 4.3%, calc(var(--slant) * 0.935 - 6.0px) 6.5%, calc(var(--slant) * 0.913 - 4.6px) 8.7%, calc(var(--slant) * 0.891 - 7.9px) 10.9%, calc(var(--slant) * 0.870 - 7.5px) 13.0%, calc(var(--slant) * 0.848 - 8.4px) 15.2%, calc(var(--slant) * 0.826 - 6.5px) 17.4%, calc(var(--slant) * 0.804 - 4.7px) 19.6%, calc(var(--slant) * 0.783 - 7.0px) 21.7%, calc(var(--slant) * 0.761 - 6.4px) 23.9%, calc(var(--slant) * 0.739 - 8.7px) 26.1%, calc(var(--slant) * 0.717 - 6.2px) 28.3%, calc(var(--slant) * 0.696 - 8.7px) 30.4%, calc(var(--slant) * 0.674 - 6.1px) 32.6%, calc(var(--slant) * 0.652 - 2.5px) 34.8%, calc(var(--slant) * 0.630 - 1.1px) 37.0%, calc(var(--slant) * 0.609 - 2.4px) 39.1%, calc(var(--slant) * 0.587 - 4.8px) 41.3%, calc(var(--slant) * 0.565 - 5.1px) 43.5%, calc(var(--slant) * 0.543 - 7.2px) 45.7%, calc(var(--slant) * 0.522 - 8.5px) 47.8%, calc(var(--slant) * 0.500 - 6.9px) 50.0%, calc(var(--slant) * 0.478 - 10.8px) 52.2%, calc(var(--slant) * 0.457 - 6.7px) 54.3%, calc(var(--slant) * 0.435 - 5.9px) 56.5%, calc(var(--slant) * 0.413 - 9.6px) 58.7%, calc(var(--slant) * 0.391 - 6.7px) 60.9%, calc(var(--slant) * 0.370 - 5.3px) 63.0%, calc(var(--slant) * 0.348 - 7.6px) 65.2%, calc(var(--slant) * 0.326 - 5.2px) 67.4%, calc(var(--slant) * 0.304 - 1.8px) 69.6%, calc(var(--slant) * 0.283 - 5.5px) 71.7%, calc(var(--slant) * 0.261 - 2.0px) 73.9%, calc(var(--slant) * 0.239 - 4.0px) 76.1%, calc(var(--slant) * 0.217 - 1.2px) 78.3%, calc(var(--slant) * 0.196 + 0.1px) 80.4%, calc(var(--slant) * 0.174 - 5.1px) 82.6%, calc(var(--slant) * 0.152 - 7.8px) 84.8%, calc(var(--slant) * 0.130 - 9.1px) 87.0%, calc(var(--slant) * 0.109 - 7.8px) 89.1%, calc(var(--slant) * 0.087 - 11.2px) 91.3%, calc(var(--slant) * 0.065 - 10.6px) 93.5%, calc(var(--slant) * 0.043 - 7.5px) 95.7%, calc(var(--slant) * 0.022 - 4.2px) 97.8%, calc(var(--slant) * 0.000 - 6.0px) 100.0%, 100% 100%, 100% 0);
+    --rip-down: polygon(0.0% calc(var(--slant) * 1.000 - 0.9px), 2.2% calc(var(--slant) * 0.978 - 0.9px), 4.3% calc(var(--slant) * 0.957 + 0.7px), 6.5% calc(var(--slant) * 0.935 + 2.6px), 8.7% calc(var(--slant) * 0.913 - 1.7px), 10.9% calc(var(--slant) * 0.891 - 1.4px), 13.0% calc(var(--slant) * 0.870 + 0.8px), 15.2% calc(var(--slant) * 0.848 + 2.9px), 17.4% calc(var(--slant) * 0.826 + 1.6px), 19.6% calc(var(--slant) * 0.804 + 1.6px), 21.7% calc(var(--slant) * 0.783 + 5.8px), 23.9% calc(var(--slant) * 0.761 + 1.4px), 26.1% calc(var(--slant) * 0.739 + 6.3px), 28.3% calc(var(--slant) * 0.717 + 2.7px), 30.4% calc(var(--slant) * 0.696 + 1.0px), 32.6% calc(var(--slant) * 0.674 - 0.3px), 34.8% calc(var(--slant) * 0.652 - 0.4px), 37.0% calc(var(--slant) * 0.630 + 1.5px), 39.1% calc(var(--slant) * 0.609 - 2.4px), 41.3% calc(var(--slant) * 0.587 + 0.2px), 43.5% calc(var(--slant) * 0.565 + 1.2px), 45.7% calc(var(--slant) * 0.543 + 0.6px), 47.8% calc(var(--slant) * 0.522 + 2.6px), 50.0% calc(var(--slant) * 0.500 + 0.6px), 52.2% calc(var(--slant) * 0.478 + 0.8px), 54.3% calc(var(--slant) * 0.457 + 1.5px), 56.5% calc(var(--slant) * 0.435 + 3.9px), 58.7% calc(var(--slant) * 0.413 + 2.2px), 60.9% calc(var(--slant) * 0.391 + 1.2px), 63.0% calc(var(--slant) * 0.370 + 2.5px), 65.2% calc(var(--slant) * 0.348 + 1.6px), 67.4% calc(var(--slant) * 0.326 + 0.6px), 69.6% calc(var(--slant) * 0.304 + 2.9px), 71.7% calc(var(--slant) * 0.283 + 1.7px), 73.9% calc(var(--slant) * 0.261 - 1.5px), 76.1% calc(var(--slant) * 0.239 - 0.1px), 78.3% calc(var(--slant) * 0.217 - 0.6px), 80.4% calc(var(--slant) * 0.196 + 1.7px), 82.6% calc(var(--slant) * 0.174 + 1.6px), 84.8% calc(var(--slant) * 0.152 - 0.0px), 87.0% calc(var(--slant) * 0.130 + 4.8px), 89.1% calc(var(--slant) * 0.109 + 0.6px), 91.3% calc(var(--slant) * 0.087 + 2.6px), 93.5% calc(var(--slant) * 0.065 + 4.2px), 95.7% calc(var(--slant) * 0.043 + 0.1px), 97.8% calc(var(--slant) * 0.022 + 1.0px), 100.0% calc(var(--slant) * 0.000 - 2.4px), 100% 100%, 0 100%);
+    --rip-down-core: polygon(0.0% calc(var(--slant) * 1.000 - 4.9px), 2.2% calc(var(--slant) * 0.978 - 4.2px), 4.3% calc(var(--slant) * 0.957 - 6.8px), 6.5% calc(var(--slant) * 0.935 - 4.8px), 8.7% calc(var(--slant) * 0.913 - 6.0px), 10.9% calc(var(--slant) * 0.891 - 1.5px), 13.0% calc(var(--slant) * 0.870 - 6.1px), 15.2% calc(var(--slant) * 0.848 - 1.9px), 17.4% calc(var(--slant) * 0.826 - 6.0px), 19.6% calc(var(--slant) * 0.804 - 2.6px), 21.7% calc(var(--slant) * 0.783 - 4.5px), 23.9% calc(var(--slant) * 0.761 - 4.1px), 26.1% calc(var(--slant) * 0.739 - 1.7px), 28.3% calc(var(--slant) * 0.717 - 6.6px), 30.4% calc(var(--slant) * 0.696 - 7.2px), 32.6% calc(var(--slant) * 0.674 - 3.5px), 34.8% calc(var(--slant) * 0.652 - 6.8px), 37.0% calc(var(--slant) * 0.630 - 10.0px), 39.1% calc(var(--slant) * 0.609 - 5.3px), 41.3% calc(var(--slant) * 0.587 - 5.6px), 43.5% calc(var(--slant) * 0.565 - 10.5px), 45.7% calc(var(--slant) * 0.543 - 9.0px), 47.8% calc(var(--slant) * 0.522 - 10.9px), 50.0% calc(var(--slant) * 0.500 - 10.1px), 52.2% calc(var(--slant) * 0.478 - 8.4px), 54.3% calc(var(--slant) * 0.457 - 10.8px), 56.5% calc(var(--slant) * 0.435 - 7.2px), 58.7% calc(var(--slant) * 0.413 - 10.1px), 60.9% calc(var(--slant) * 0.391 - 8.7px), 63.0% calc(var(--slant) * 0.370 - 4.5px), 65.2% calc(var(--slant) * 0.348 - 6.6px), 67.4% calc(var(--slant) * 0.326 - 6.6px), 69.6% calc(var(--slant) * 0.304 - 5.7px), 71.7% calc(var(--slant) * 0.283 - 6.6px), 73.9% calc(var(--slant) * 0.261 - 7.3px), 76.1% calc(var(--slant) * 0.239 - 9.5px), 78.3% calc(var(--slant) * 0.217 - 5.6px), 80.4% calc(var(--slant) * 0.196 - 3.9px), 82.6% calc(var(--slant) * 0.174 - 3.1px), 84.8% calc(var(--slant) * 0.152 - 3.7px), 87.0% calc(var(--slant) * 0.130 - 4.4px), 89.1% calc(var(--slant) * 0.109 - 3.5px), 91.3% calc(var(--slant) * 0.087 - 1.3px), 93.5% calc(var(--slant) * 0.065 - 1.5px), 95.7% calc(var(--slant) * 0.043 - 4.8px), 97.8% calc(var(--slant) * 0.022 - 4.4px), 100.0% calc(var(--slant) * 0.000 - 3.9px), 100% 100%, 0 100%);
+  }
+
+  /* The semesters: four fields of paper, pasted one over another. Red is only ever the ink. */
   .semester-track {
     --slant: 34px;
     position: relative;
@@ -1790,22 +1814,34 @@
   .semester-panel {
     --field: var(--ink-black);
     --on-field: var(--scrap);
-    --numeral: var(--vermilion);
+    --numeral: var(--scrap);
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     padding: 34px 20px 74px;
     background: var(--field);
     color: var(--on-field);
   }
 
-  .semester-panel:nth-child(4n + 2) { --field: var(--vermilion); --on-field: #fff8ea; --numeral: var(--ink-black); }
-  .semester-panel:nth-child(4n + 3) { --field: var(--kraft); --on-field: var(--ink-black); --numeral: var(--scrap); }
-  .semester-panel:nth-child(4n + 4) { --field: var(--scrap); --on-field: var(--ink-black); --numeral: var(--vermilion); }
+  .semester-panel:nth-child(4n + 2) { --field: var(--field-news) url("/images/wall/columns.webp") 0 0 / 1100px; --on-field: var(--on-paper); --numeral: var(--red-ink); }
+  .semester-panel:nth-child(4n + 3) { --field: var(--field-kraft); --on-field: var(--on-paper); --numeral: var(--ink-black); }
+  .semester-panel:nth-child(4n + 4) { --field: var(--field-scrap); --on-field: var(--on-paper); --numeral: var(--on-paper); }
+  .dark .semester-panel:nth-child(4n + 2) { --field: var(--field-news); }
 
   .semester-panel + .semester-panel {
     margin-top: calc(var(--slant) * -1);
     padding-top: 74px;
-    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+    background: var(--core);
+    clip-path: var(--rip-down-core);
+  }
+
+  .semester-panel + .semester-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--field);
+    clip-path: var(--rip-down);
   }
 
   .panel-numeral {
@@ -1992,7 +2028,11 @@
       margin-top: 0;
       margin-left: calc(var(--slant) * -1);
       padding: calc(var(--header-h) + 44px) calc(var(--slant) + 40px) 100px calc(var(--slant) + 56px);
-      clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+      clip-path: var(--rip-across-core);
+    }
+
+    .semester-panel + .semester-panel::before {
+      clip-path: var(--rip-across);
     }
 
     .semester-panel:last-child {
@@ -2003,7 +2043,8 @@
       top: auto;
       right: calc(var(--slant) + 10px);
       bottom: 58px;
-      font-size: min(104vh, 66vw);
+      /* As tall as the room between the course count and the foot of the track, whatever the window's height. */
+      font-size: min(calc((100svh - 300px) * 1.49), 66vw);
       line-height: 0.7;
     }
 
@@ -3912,9 +3953,10 @@
     font: inherit;
   }
 
-  /* The neighbouring stories: two fields of colour that meet on a slant, each with an arrow the size of a road sign. */
+  /* The neighbouring stories: newsprint and ink, pasted edge to edge, with a printer's fist pointing out of the joint each
+     way. Pointed at, the hand pokes. */
   .story-nav {
-    --slant: 7vw;
+    --slant: 34px;
     display: grid;
     width: 100vw;
     margin: 90px 0 0 calc(50% - 50vw);
@@ -3922,37 +3964,73 @@
 
   .story-nav-link {
     position: relative;
+    isolation: isolate;
     display: grid;
     align-content: start;
     gap: 8px;
-    padding: 34px 20px 40px;
-    background: var(--kraft);
-    color: var(--ink-black);
+    overflow: hidden;
+    padding: 34px 20px 48px;
+    background: var(--field-news);
+    color: var(--on-paper);
     text-decoration: none;
   }
 
   .story-nav-link.is-next {
-    background: var(--vermilion);
-    color: #fff8ea;
+    margin-top: calc(var(--slant) * -1);
+    padding-top: calc(var(--slant) + 30px);
+    background: var(--core);
+    color: var(--scrap);
+    clip-path: var(--rip-down-core);
   }
 
-  .story-nav-link .icon {
-    width: 58px;
-    height: 58px;
-    margin-bottom: 8px;
-    transition: translate 0.45s var(--ease-out);
+  .story-nav-link.is-next::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink-black);
+    clip-path: var(--rip-down);
   }
 
-  .story-nav-link.is-prev:hover .icon {
-    translate: -14px 0;
+  .story-nav-hand {
+    width: min(74%, 330px);
+    height: auto;
+    margin-bottom: 12px;
+    transition: translate 0.35s var(--ease-out);
   }
 
-  .story-nav-link.is-next:hover .icon {
-    translate: 14px 0;
+  .is-prev .story-nav-hand {
+    justify-self: end;
+    margin-right: -26px;
+  }
+
+  .is-next .story-nav-hand {
+    margin-left: -26px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story-nav-link:is(:hover, :focus-visible) .story-nav-hand {
+      animation: poke 0.9s var(--ease-in-out) infinite;
+    }
+
+    .is-prev .story-nav-hand {
+      --poke: -20px;
+    }
+
+    .is-next .story-nav-hand {
+      --poke: 20px;
+    }
+
+    @keyframes poke {
+      0%, 60%, 100% { translate: 0 0; }
+      22% { translate: var(--poke) 0; }
+      34% { translate: calc(var(--poke) * 0.3) 0; }
+      44% { translate: var(--poke) 0; }
+    }
   }
 
   .story-nav-link:focus-visible {
-    outline: 5px solid var(--ink-black);
+    outline: 5px solid var(--red-ink);
     outline-offset: -12px;
   }
 
@@ -3978,11 +4056,12 @@
 
   @media (min-width: 860px) {
     .story-nav {
+      --slant: 7vw;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .story-nav-link {
-      padding: 56px 32px 64px max(32px, calc((100vw - 1240px) / 2 + 48px));
+      padding: 46px 32px 64px max(32px, calc((100vw - 1240px) / 2 + 48px));
     }
 
     .story-nav-link.is-prev {
@@ -3991,15 +4070,28 @@
 
     .story-nav-link.is-next {
       justify-items: end;
-      margin-left: calc(var(--slant) * -1);
-      padding: 56px max(32px, calc((100vw - 1240px) / 2 + 48px)) 64px calc(var(--slant) * 1.4 + 32px);
+      margin: 0 0 0 calc(var(--slant) * -1);
+      padding: 46px max(32px, calc((100vw - 1240px) / 2 + 48px)) 64px calc(var(--slant) * 1.4 + 32px);
       text-align: right;
-      clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+      clip-path: var(--rip-across-core);
     }
 
-    .story-nav-link .icon {
-      width: 84px;
-      height: 84px;
+    .story-nav-link.is-next::before {
+      clip-path: var(--rip-across);
+    }
+
+    /* The sleeves run into the joint, as if one reader stood behind it pointing both ways. */
+    .story-nav-hand {
+      width: min(30vw, 440px);
+    }
+
+    .is-prev .story-nav-hand {
+      margin-right: calc(var(--slant) * -0.6 - 46px);
+    }
+
+    .is-next .story-nav-hand {
+      justify-self: start;
+      margin-left: calc(var(--slant) * -0.5 - 46px);
     }
   }
 
@@ -4014,7 +4106,7 @@
     margin-top: 28px;
   }
 
-  /* The numbers: a red field for the leading figure and a black one for the rest, meeting on a slant across the window. */
+  /* The numbers: the leading figure in red ink on newsprint, and the rest on a black field pasted over its edge. */
   .fact-sheet {
     --slant: 34px;
     --gutter: max(16px, calc((100vw - 1240px) / 2 + 48px));
@@ -4030,12 +4122,17 @@
     gap: 18px;
     overflow: hidden;
     padding: 46px var(--gutter) 66px;
-    background: var(--vermilion);
-    color: #fff8ea;
+    background: var(--field-news) url("/images/wall/columns.webp") 50% 40% / 1100px;
+    color: var(--on-paper);
+  }
+
+  .dark .fact-lead {
+    background: var(--field-news);
   }
 
   .fact-lead-value {
     margin-left: -0.03em;
+    color: var(--red-ink);
     font-size: min(56vw, calc(88vw / (var(--digits) * 0.5)));
     letter-spacing: -0.03em;
     line-height: 0.74;
@@ -4054,11 +4151,22 @@
     display: grid;
     align-content: center;
     gap: 20px;
+    position: relative;
+    isolation: isolate;
     margin-top: calc(var(--slant) * -1);
     padding: calc(var(--slant) + 30px) var(--gutter) 38px;
-    background: var(--ink-black);
+    background: var(--core);
     color: var(--scrap);
-    clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
+    clip-path: var(--rip-down-core);
+  }
+
+  .fact-ledger::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink-black);
+    clip-path: var(--rip-down);
   }
 
   .fact-ledger li {
@@ -4105,7 +4213,11 @@
     .fact-ledger {
       margin: 0 0 0 calc(var(--slant) * -1);
       padding: 46px max(32px, calc((100vw - 1240px) / 2 + 48px)) 46px calc(var(--slant) + 34px);
-      clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+      clip-path: var(--rip-across-core);
+    }
+
+    .fact-ledger::before {
+      clip-path: var(--rip-across);
     }
 
     .fact-ledger li {
