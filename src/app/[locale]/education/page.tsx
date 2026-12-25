@@ -88,7 +88,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
       </section>
 
       <section className="section" aria-labelledby="timeline-heading">
-        <RevealHeading id="timeline-heading" text={t('timeline')} cut="clock" />
+        <RevealHeading id="timeline-heading" text={t('timeline')} />
         <SemesterTrack semesters={SEMESTERS} />
         <p className="footnote">{t('gradesNote')}</p>
       </section>

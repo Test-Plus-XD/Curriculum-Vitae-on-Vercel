@@ -1,8 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
+import { CUTS } from '@/lib/cuts';
+import { emblemOf } from '@/lib/emblems';
 import { markReady, playOnReveal } from '@/lib/reveal';
+import Emblem from './emblem/Emblem';
 import KeepCompounds from './KeepCompounds';
 import RevealHeading from './fx/RevealHeading';
 import TransitionLink from './transition/TransitionLink';
@@ -15,20 +18,24 @@ export interface IndexedStory {
   page: string;
 }
 
+// How long the pointer must stay on a line before its object is fetched, so that lines which are only crossed on the way are not.
+const PAUSE = 70;
+
 // The contents of the edition: every project in one list, with a link of its own, because the newspaper above shows only a page at
-// a time. A printer's hand reaches in from the edge of the window and points at whichever line the visitor is on. The hand is
+// a time. On a wide window a stage stands beside the list, and whichever line the visitor is on throws its emblem onto it. The stage is
 // decoration: the list is an ordinary one, and works the same without it.
 export default function EditionIndex({ heading, stories }: { heading: string; stories: IndexedStory[] }) {
   const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(stories[0].id);
+  const wanted = useRef(shown);
 
   useGSAP(
     () => {
       const root = rootRef.current;
       if (!root) return;
-      const q = gsap.utils.selector(root);
-      const list = q('.index-list')[0] as HTMLElement;
-      const rows = q('.index-row') as HTMLElement[];
-      const hand = q('.index-hand')[0] as HTMLElement;
+      const list = root.querySelector<HTMLElement>('.index-list')!;
+      const rows = root.querySelectorAll('.index-row');
       const mm = gsap.matchMedia();
 
       mm.add(FULL_MOTION, (_ctx, contextSafe) => {
@@ -39,42 +46,35 @@ export default function EditionIndex({ heading, stories }: { heading: string; st
         });
       });
       markReady(list);
-
-      // Only where there is a margin for the arm, and a pointer to follow.
-      mm.add(`${FULL_MOTION} and (pointer: fine) and (min-width: 1200px)`, () => {
-        const toRow = gsap.quickTo(hand, 'y', { duration: 0.42, ease: 'back.out(1.6)' });
-        const centre = (row: HTMLElement) => row.offsetTop + row.offsetHeight / 2;
-        gsap.set(hand, { xPercent: -112, y: centre(rows[0]) });
-        gsap.to(hand, { xPercent: -26, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: list, start: 'top 70%', once: true } });
-        const point = (event: Event) => {
-          const row = (event.target as Element).closest<HTMLElement>('.index-row');
-          if (!row) return;
-          toRow(centre(row));
-          gsap.to(hand, { xPercent: 0, duration: 0.3, ease: 'back.out(2.4)', overwrite: 'auto' });
-        };
-        const rest = () => gsap.to(hand, { xPercent: -26, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
-        list.addEventListener('pointerover', point);
-        list.addEventListener('focusin', point);
-        list.addEventListener('pointerleave', rest);
-        return () => {
-          list.removeEventListener('pointerover', point);
-          list.removeEventListener('focusin', point);
-          list.removeEventListener('pointerleave', rest);
-        };
-      });
     },
     { scope: rootRef },
   );
 
+  // Puts the object of a line on the stage once its picture has arrived, unless the visitor has moved on in the meantime. Where there
+  // is no stage, nothing is fetched.
+  const point = (id: string) => {
+    if (!stageRef.current?.offsetWidth) return;
+    wanted.current = id;
+    window.setTimeout(async () => {
+      if (wanted.current !== id) return;
+      await Promise.allSettled(
+        emblemOf(id).parts.map((part) => {
+          const picture = new Image();
+          picture.src = `/images/${CUTS[part].file}`;
+          return picture.decode();
+        }),
+      );
+      if (wanted.current === id) setShown(id);
+    }, PAUSE);
+  };
+
   return (
     <section ref={rootRef} className="edition-index" aria-labelledby="index-heading">
-      <RevealHeading id="index-heading" text={heading} cut="typewriter" />
+      <RevealHeading id="index-heading" text={heading} />
       <div className="index-body">
-        {/* eslint-disable-next-line @next/next/no-img-element -- a prepared halftone print, never resampled */}
-        <img className="index-hand" src="/images/press/point-right.webp" width={1200} height={538} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable={false} />
         <ol className="index-list" data-fx-hide="">
           {stories.map((story) => (
-            <li key={story.id} className="index-row">
+            <li key={story.id} className="index-row" onPointerEnter={() => point(story.id)} onFocus={() => point(story.id)}>
               <TransitionLink href={`/projects/${story.id}`} label={story.title}>
                 <span className="index-title font-title">
                   <KeepCompounds text={story.title} />
@@ -85,6 +85,9 @@ export default function EditionIndex({ heading, stories }: { heading: string; st
             </li>
           ))}
         </ol>
+        <div ref={stageRef} className="index-stage">
+          <Emblem key={shown} id={shown} />
+        </div>
       </div>
     </section>
   );

@@ -128,7 +128,13 @@ export default function PageShape() {
       const { drift, outline, wake: wakeOf } = POSES[cue.pose];
       const travelled = (window.scrollY - cue.rest) * (reduced ? 1 : drift);
       const progress = reduced ? 0 : clamp01((scroll - (first ? 0 : cue.top)) / Math.max(1, cue.height - height));
-      const place = { width, height, box: { ...cue.box, y: cue.box.y - travelled }, clear: cue.clear && { ...cue.clear, y: cue.clear.y - travelled } };
+      const place = {
+        width,
+        height,
+        box: { ...cue.box, y: cue.box.y - travelled },
+        clear: cue.clear && { ...cue.clear, y: cue.clear.y - travelled },
+        floor: reduced ? cue.top + cue.height - window.scrollY : undefined,
+      };
       if (wakeOf && !reduced) wake = wakeOf(place, progress);
       return turnOutline(outline(place, progress), cue.turn);
     };

@@ -5,8 +5,9 @@ interface CutProps {
   name: CutName;
   className?: string;
   style?: CSSProperties;
-  // Fetch it with the page instead of when it comes near the window: for cuts that are on show at once.
-  eager?: boolean;
+  // Fetch it with the page instead of when it comes near the window: for cuts that are on show at once. One that starts its entrance
+  // beyond the window's edge would never be fetched otherwise; 'low' lets everything that is already in view go first.
+  eager?: boolean | 'low';
 }
 
 // One printer's cut. It stands for a word that is always written beside it, so it is hidden from assistive technology. The style
@@ -23,6 +24,7 @@ export default function Cut({ name, className = '', style, eager = false }: CutP
       aria-hidden="true"
       draggable={false}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={eager === 'low' ? 'low' : undefined}
       decoding="async"
       className={`cut cut-${name} ${className}`}
       style={{ '--cut': width / 2, ...style } as CSSProperties}

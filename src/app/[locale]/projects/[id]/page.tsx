@@ -18,6 +18,7 @@ import Scramble from '@/components/fx/Scramble';
 import TransitionLink from '@/components/transition/TransitionLink';
 import DevTimeline from '@/components/DevTimeline';
 import DetailPhoto from '@/components/DetailPhoto';
+import CaseEmblem from '@/components/emblem/CaseEmblem';
 import FactSheet from '@/components/FactSheet';
 import { CaseDispatches, CaseExcerpts, CaseExhibits, CaseFlow } from '@/components/CaseSections';
 import RevealHeading from '@/components/fx/RevealHeading';
@@ -60,6 +61,10 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const caseFile = getCaseFile(id);
   // Measured facts from the case file replace the record's older highlights where both exist.
   const facts = caseFile?.facts ?? project.highlights;
+  // A short story is set in larger type, so that it can hold its own beside the emblem. A Chinese character counts for about two letters.
+  const story = L(project.description);
+  const weight = story.length * (locale === 'zh-hk' ? 2.2 : 1);
+  const storySize = weight < 260 ? 'is-brief' : weight < 620 ? 'is-short' : '';
   // The title is set as large as the page allows, on a wide sheet and on a phone.
   const titleFit = {
     '--units-wide': fitTitle(title, { width: 1144, height: 340, largest: 260 }),
@@ -187,84 +192,85 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         {/* The numbers cover the page while the hero's bar turns into the thread, so no red passes behind the text. */}
         {facts && facts.length > 0 && <FactSheet facts={facts} />}
 
-        {/* The imprint: who did what, with which tools, for which course, and where the source is. */}
-        <div className="imprint">
-          {caseFile && (
-            <section className="imprint-block imprint-role">
-              <h2>{t('role')}</h2>
-              <p>{L(caseFile.role)}</p>
-            </section>
+        <section className="section case-overview" aria-labelledby="overview-heading">
+          <CaseEmblem id={id} />
+          <RevealHeading id="overview-heading" text={t('overview')} />
+          <p className={`detail-description ${storySize}`}>{forDropCap(story)}</p>
+          {project.details && (
+            <Scatter as="ul" className="detail-points" variant="rise">
+              {project.details.map((d, i) => (
+                <li key={i}>{L(d)}</li>
+              ))}
+            </Scatter>
           )}
-          {project.tech.length > 0 && (
-            <section className="imprint-block">
-              <h2>{t('tech')}</h2>
-              <ul className="imprint-tech">
-                {project.tech.map((tech) => (
-                  <li key={tech}>{tech}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {project.courses.length > 0 && (
-            <section className="imprint-block">
-              <h2>{t('courses')}</h2>
-              <ul className="imprint-list">
-                {project.courses.map((code) => {
-                  const course = getCourse(code);
-                  return (
-                    <li key={code}>
-                      {course ? L(course.name) : code}
-                      {course && <> <span className="imprint-code">{code}</span></>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-          <section className="imprint-block">
-            <h2>{t('repos')}</h2>
-            {project.coauthored && <p>{tp('owner', { owner: project.coauthored.owner })}</p>}
-            {project.coauthored?.visibility === 'private' ? (
-              <p>{tp('privateRepo')}</p>
-            ) : project.repos.length > 0 ? (
-              <ul className="imprint-list">
-                {project.repos.map((r) => (
-                  <li key={r.url}>
-                    <a href={r.url} target="_blank" rel="noopener noreferrer">
-                      {L(r.label)}
-                      <ArrowUpRight size={11} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>{t('noRepo')}</p>
-            )}
-          </section>
-        </div>
+        </section>
 
         <div className="case-pair">
-          <section className="section" aria-labelledby="overview-heading">
-            <RevealHeading id="overview-heading" text={t('overview')} cut="eye" />
-            <p className="detail-description">{forDropCap(L(project.description))}</p>
-            {project.details && (
-              <Scatter as="ul" className="detail-points" variant="rise">
-                {project.details.map((d, i) => (
-                  <li key={i}>{L(d)}</li>
-                ))}
-              </Scatter>
-            )}
-          </section>
-
           <section className="section" aria-labelledby="abstract-heading">
-            <RevealHeading id="abstract-heading" text={t('abstract')} cut="pony" />
+            <RevealHeading id="abstract-heading" text={t('abstract')} />
             <ProjectAbstract id={id} locale={locale} />
           </section>
+
+          {/* The imprint: who did what, with which tools, for which course, and where the source is. */}
+          <div className="imprint">
+            {caseFile && (
+              <section className="imprint-block imprint-role">
+                <h2>{t('role')}</h2>
+                <p>{L(caseFile.role)}</p>
+              </section>
+            )}
+            {project.tech.length > 0 && (
+              <section className="imprint-block imprint-tools">
+                <h2>{t('tech')}</h2>
+                <ul className="imprint-tech">
+                  {project.tech.map((tech) => (
+                    <li key={tech}>{tech}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {project.courses.length > 0 && (
+              <section className="imprint-block">
+                <h2>{t('courses')}</h2>
+                <ul className="imprint-list">
+                  {project.courses.map((code) => {
+                    const course = getCourse(code);
+                    return (
+                      <li key={code}>
+                        {course ? L(course.name) : code}
+                        {course && <> <span className="imprint-code">{code}</span></>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+            <section className="imprint-block">
+              <h2>{t('repos')}</h2>
+              {project.coauthored && <p>{tp('owner', { owner: project.coauthored.owner })}</p>}
+              {project.coauthored?.visibility === 'private' ? (
+                <p>{tp('privateRepo')}</p>
+              ) : project.repos.length > 0 ? (
+                <ul className="imprint-list">
+                  {project.repos.map((r) => (
+                    <li key={r.url}>
+                      <a href={r.url} target="_blank" rel="noopener noreferrer">
+                        {L(r.label)}
+                        <ArrowUpRight size={11} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{t('noRepo')}</p>
+              )}
+            </section>
+          </div>
         </div>
 
         {caseFile?.contributions && (
           <section className="section" aria-labelledby="contributions-heading">
-            <RevealHeading id="contributions-heading" text={tp('contributions')} cut="hand" />
+            <RevealHeading id="contributions-heading" text={tp('contributions')} />
             <Scatter as="ul" className="detail-points" variant="rise">
               {caseFile.contributions.map((c) => (
                 <li key={c.en}>{L(c)}</li>
@@ -275,7 +281,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         {project.platforms && (
           <section className="section" aria-labelledby="platforms-heading">
-            <RevealHeading id="platforms-heading" text={t('platforms')} cut="parasol" />
+            <RevealHeading id="platforms-heading" text={t('platforms')} />
             <div className="platforms-layout">
               <OrbitDiagram
                 core="Firebase"
@@ -317,34 +323,34 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         {caseFile?.flow && (
           <section className="section" aria-labelledby="flow-heading">
-            <RevealHeading id="flow-heading" text={t('howItWorks')} cut="hammer" />
+            <RevealHeading id="flow-heading" text={t('howItWorks')} />
             <CaseFlow steps={caseFile.flow} />
           </section>
         )}
 
         {caseFile?.exhibits && (
           <section className="section" aria-labelledby="exhibits-heading">
-            <RevealHeading id="exhibits-heading" text={t('exhibits')} cut="fish" />
+            <RevealHeading id="exhibits-heading" text={t('exhibits')} />
             <CaseExhibits exhibits={caseFile.exhibits} />
           </section>
         )}
 
         {caseFile && caseFile.dispatches.length > 0 && (
           <section className="section" aria-labelledby="dispatches-heading">
-            <RevealHeading id="dispatches-heading" text={t('dispatches')} cut="typewriter" />
+            <RevealHeading id="dispatches-heading" text={t('dispatches')} />
             <CaseDispatches dispatches={caseFile.dispatches} />
           </section>
         )}
 
         {caseFile?.excerpts && (
           <section className="section" aria-labelledby="excerpts-heading">
-            <RevealHeading id="excerpts-heading" text={t('excerpts')} cut="scissors" />
+            <RevealHeading id="excerpts-heading" text={t('excerpts')} />
             <CaseExcerpts excerpts={caseFile.excerpts} />
           </section>
         )}
 
         <section className="section" aria-labelledby="timeline-heading">
-          <RevealHeading id="timeline-heading" text={t('timeline')} cut="clock" />
+          <RevealHeading id="timeline-heading" text={t('timeline')} />
           {project.videos.length === 0 && <p className="footnote">{t('noVideos')}</p>}
           <DevTimeline entries={timeline} />
         </section>

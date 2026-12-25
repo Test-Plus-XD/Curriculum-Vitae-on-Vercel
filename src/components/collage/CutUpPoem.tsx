@@ -6,6 +6,7 @@ import { gsap, useGSAP, Flip, FULL_MOTION, ScrollTrigger, prefersReducedMotion }
 import { cutUp, hashSeed, rng, shuffled } from '@/lib/collage';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import Cut from './Cut';
+import { snip } from './snip';
 import { Rip } from './Paper';
 
 interface Props {
@@ -37,16 +38,6 @@ function look(word: string, index: number): Look {
   const largest = word.length > 9 ? 1.5 : 2.5;
   const size = face === '' ? 1 : Math.min(largest, share > 0.86 ? 2.5 : share > 0.55 ? 1.75 : 1.25);
   return { paper, face, size, drop: Math.round((next() * 2 - 1) * 9) };
-}
-
-// Closes and opens the scissors a few times: one snip is about a fifth of a second.
-function snip(blades: { upper: Element; lower: Element }, times: number) {
-  return gsap
-    .timeline({ repeat: times - 1 })
-    .to(blades.upper, { rotation: 8, duration: 0.09, ease: 'power2.in' }, 0)
-    .to(blades.lower, { rotation: -7, duration: 0.09, ease: 'power2.in' }, 0)
-    .to(blades.upper, { rotation: -9, duration: 0.14, ease: 'power2.out' }, 0.1)
-    .to(blades.lower, { rotation: 8, duration: 0.14, ease: 'power2.out' }, 0.1);
 }
 
 // Cut-up poetry after Tristan Tzara: scissors go through the profile and its words drop out in slips, "shake the bag" spills them

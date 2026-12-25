@@ -1378,17 +1378,13 @@
       1.5px 0 rgba(255, 165, 0, 0.75);
   }
 
-  /* A section opens under a heavy bar, with its number in a red square: Tschichold's grid, Schwitters' ink. */
+  /* A section opens under a heavy bar, as in a newspaper. The bar is a plain block, so it runs on beneath an emblem that lies on it. */
   .section-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: clamp(12px, 1.6vw, 22px);
-    align-items: center;
     margin-bottom: clamp(22px, 3vw, 38px);
   }
 
   .section-bar {
-    grid-column: 1 / -1;
+    display: block;
     height: clamp(7px, 0.8vw, 11px);
     margin-bottom: clamp(12px, 1.4vw, 20px);
     background: var(--ink);
@@ -1401,19 +1397,6 @@
     max-width: none;
     user-select: none;
     -webkit-user-drag: none;
-  }
-
-  /* The bar is a shelf, and the picture is an object standing on it, in the space left after the section before. */
-  .section-head.has-cut {
-    --cut-scale: clamp(0.56px, 0.072vw, 1.05px);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .section-cut {
-    justify-self: start;
-    margin: -28px 0 -5px clamp(2px, 0.8vw, 12px);
-    line-height: 0;
-    transform-origin: 50% 100%;
   }
 
   .section-title {
@@ -4310,7 +4293,7 @@
 
     .fact-ledger {
       margin: 0 0 0 calc(var(--slant) * -1);
-      padding: 46px max(32px, calc((100vw - 1240px) / 2 + 48px)) 46px calc(var(--slant) + 34px);
+      padding: 46px max(32px, calc((100vw - 1240px) / 2 + 48px)) 92px calc(var(--slant) + 34px);
       clip-path: var(--rip-across-core);
     }
 
@@ -4369,14 +4352,17 @@
   }
 
   .imprint-list a {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
     color: inherit;
     font-weight: 700;
     text-decoration-color: var(--vermilion);
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
+  }
+
+  .imprint-list svg {
+    display: inline;
+    margin-left: 7px;
+    vertical-align: -0.04em;
   }
 
   .imprint-list a:hover {
@@ -4394,16 +4380,76 @@
     position: relative;
   }
 
+  /* The emblem: one object that stands for the project, as large as a poster. It hangs over the window's edge, rises over the lower edge
+     of the numbers where there are any, and the story runs round its outline. On a phone it lies above the story instead. */
+  .case-overview {
+    display: flow-root;
+  }
+
+  .case-emblem {
+    --shown: calc(var(--emblem) * 1.72vw);
+    --rise: 52px;
+    position: relative;
+    z-index: 1;
+    width: var(--shown);
+    margin: calc(var(--rise) * -1) calc(50% - 50vw - var(--over) * var(--shown)) 18px auto;
+  }
+
+  .fact-sheet + .case-overview .case-emblem {
+    --rise: 122px;
+  }
+
+  .emblem-object {
+    position: absolute;
+    inset: 0;
+  }
+
+  .emblem .cut {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The rivet of the scissors. */
+  .cut-blade-lower,
+  .cut-blade-upper {
+    transform-origin: 43.6% 56.8%;
+  }
+
+  @media (min-width: 720px) {
+    .case-emblem {
+      --shown: min(calc(var(--emblem) * 1vw), calc(var(--emblem) * 18.6px));
+      float: right;
+      margin: calc(var(--rise) * -1) calc(50% - 50vw - var(--over) * var(--shown)) 24px 30px;
+      shape-outside: var(--contour) border-box;
+      shape-margin: 30px;
+    }
+  }
+
   @media (min-width: 1100px) {
-    /* The story and its moving picture lie side by side. */
+    /* The moving picture, and beside it who made the thing and with what. */
     .case-pair {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-      gap: 0 64px;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+      gap: 0 72px;
     }
 
     .case-pair .section-title {
       font-size: clamp(48px, 5vw, 76px);
+    }
+
+    .case-pair .imprint {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 28px 32px;
+      padding: 72px 0 24px;
+    }
+
+    .imprint-role,
+    .imprint-tools {
+      grid-column: 1 / -1;
     }
   }
 
@@ -4412,6 +4458,17 @@
     font-size: 17px;
     line-height: 1.75;
     color: var(--ink-2);
+  }
+
+  /* The shorter the story, the larger its type. */
+  .detail-description.is-short {
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.62;
+  }
+
+  .detail-description.is-brief {
+    font-size: clamp(21px, 2.4vw, 36px);
+    line-height: 1.38;
   }
 
   .detail-points {
@@ -6130,7 +6187,7 @@
     white-space: nowrap;
   }
 
-  .index-hand {
+  .index-stage {
     display: none;
   }
 
@@ -6180,18 +6237,57 @@
     }
   }
 
-  @media (min-width: 1200px) and (pointer: fine) {
-    .index-hand {
+  @media (min-width: 1200px) {
+    .index-body {
+      display: grid;
+      grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+      column-gap: 56px;
+    }
+
+    /* The list is narrower here, so its longest lines may turn over. */
+    .index-row a {
+      grid-template-columns: auto minmax(150px, 1fr) auto;
+    }
+
+    .index-title {
+      font-size: clamp(25px, 2.15vw, 32px);
+      white-space: normal;
+      text-wrap: balance;
+    }
+
+    .index-tagline {
+      white-space: normal;
+    }
+
+    /* The stage stays in view beside the list, and the object on it hangs over the edge of the window. */
+    .index-stage {
       display: block;
+      position: sticky;
+      top: calc(50vh - 220px);
+      align-self: start;
+      height: 480px;
+    }
+
+    .index-stage .emblem {
+      --shown: min(calc(var(--emblem) * 0.68vw), calc(var(--emblem) * 13px));
       position: absolute;
-      top: 0;
-      right: calc(100% - 6px);
-      z-index: 2;
-      width: 330px;
-      height: auto;
-      margin-top: -74px;
-      max-width: none;
-      pointer-events: none;
+      top: 50%;
+      right: calc((100vw - 1240px) / -2 - 48px - var(--over) * var(--shown));
+      width: var(--shown);
+      translate: 0 -50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html:not([data-still])) .index-stage .emblem-object {
+      animation: throw-in 0.6s var(--ease-out);
+    }
+  }
+
+  /* Thrown onto the paper from beyond the edge of the window. */
+  @keyframes throw-in {
+    from {
+      transform: translate(70%, -9%) rotate(24deg);
     }
   }
 
@@ -6310,7 +6406,6 @@
   .cutup-scissors img {
     position: absolute;
     inset: 0;
-    transform-origin: 43.6% 56.8%;
   }
 
   /* On a phone the title fills the sheet, so the scissors are smaller, lie flatter and keep to the empty corner above it. */

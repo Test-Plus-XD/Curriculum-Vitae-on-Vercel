@@ -24,12 +24,13 @@ export interface Box {
 }
 
 // Everything a pose may measure itself against: the window, the object it stands behind and, if the page marks any, the words
-// that it must never run behind.
+// that it must never run behind. `floor` is set when the shape cannot move out of the way later: it then has to end above that line.
 export interface Stage {
   width: number;
   height: number;
   box: Box;
   clear?: Box;
+  floor?: number;
 }
 
 export type PoseName = 'wedge' | 'square' | 'capstone' | 'circle' | 'wheel' | 'sun' | 'bar' | 'thread' | 'hole';
@@ -374,17 +375,19 @@ export const POSES: Record<PoseName, Pose> = {
     },
   },
   // The line, thrown across the page behind the photograph. It runs out from there both ways, and ends where it would meet the words:
-  // on a wide sheet they stand beside it, on a narrow one above.
+  // on a wide sheet they stand beside it, on a narrow one above. On a page without motion it also ends with its own section, because
+  // nothing would pull it out from behind the next one.
   bar: {
     drift: 1,
     outline: (stage) => {
-      const { width, height, box } = stage;
+      const { width, height, box, floor = Infinity } = stage;
       const thickness = clamp(Math.min(width, height) * 0.17, 92, 190);
       const [middleX, middleY] = [box.x + box.width * 0.5, box.y + box.height * 0.5];
       const [across, down] = [Math.sin((28 * Math.PI) / 180), Math.cos((28 * Math.PI) / 180)];
       const reach = Math.hypot(width, height) * 0.8;
       const above = freeRun(stage, middleX, middleY, across, -down, thickness / 2, reach);
-      const below = freeRun(stage, middleX, middleY, -across, down, thickness / 2, reach);
+      const drop = Math.max(0, (floor - middleY - (across * thickness) / 2) / down);
+      const below = Math.min(drop, freeRun(stage, middleX, middleY, -across, down, thickness / 2, reach));
       const shift = (above - below) / 2;
       return sampleOutline(slab(middleX + across * shift, middleY - down * shift, thickness, above + below, 28));
     },

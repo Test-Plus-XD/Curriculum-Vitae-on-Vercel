@@ -167,6 +167,13 @@ describe('the strip behind a photograph', () => {
     );
     expect(outside.length).toBeGreaterThan(0);
   });
+
+  it.each(layouts)('ends with its own section on a %s when the page has no motion', (_name, stage) => {
+    const floor = stage.box.y + stage.box.height + 40;
+    const strip = POSES.bar.outline({ ...stage, floor }, 0);
+    expect(Math.max(...strip.filter((_, index) => index % 2 === 1))).toBeLessThanOrEqual(floor + 0.001);
+    expect(Math.min(...strip.filter((_, index) => index % 2 === 1))).toBeLessThan(stage.box.y);
+  });
 });
 
 describe('tearing an edge', () => {
