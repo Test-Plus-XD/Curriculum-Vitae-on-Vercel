@@ -3,7 +3,7 @@ import aiAnnotation from './ai-annotation';
 import cardGame from './card-game';
 import chess from './2d-chess';
 import dshAutoReply from './dsh-autoreply';
-import gamingAiCompanion from './gaming-ai-companion';
+import vtuberx from './vtuberx';
 import pourRice from './pourrice';
 import puzzle from './2d-puzzle';
 import steamPlatform from './steam-platform';
@@ -16,7 +16,7 @@ export const CASE_FILES: Record<string, CaseFile> = {
   'card-game': cardGame,
   '2d-chess': chess,
   'dsh-autoreply': dshAutoReply,
-  'gaming-ai-companion': gamingAiCompanion,
+  vtuberx,
   '2d-puzzle': puzzle,
   pourrice: pourRice,
   'steam-platform': steamPlatform,

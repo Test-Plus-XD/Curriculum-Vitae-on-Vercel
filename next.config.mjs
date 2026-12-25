@@ -10,13 +10,17 @@ const nextConfig = {
   turbopack: {
     root: projectRoot,
   },
-  // The Swift iOS app is now part of the Pour Rice case study; keep old links working.
+  // Keep old links working: the Swift iOS app is now part of the Pour Rice case study, and the VTuber project that
+  // began as the Kaguya companion is now NØXELIA.
   async redirects() {
-    return ['en', 'zh-hk'].map((locale) => ({
-      source: `/${locale}/projects/pourrice-ios`,
-      destination: `/${locale}/projects/pourrice`,
-      permanent: true,
-    }));
+    const moved = { 'pourrice-ios': 'pourrice', 'gaming-ai-companion': 'vtuberx' };
+    return ['en', 'zh-hk'].flatMap((locale) =>
+      Object.entries(moved).map(([from, to]) => ({
+        source: `/${locale}/projects/${from}`,
+        destination: `/${locale}/projects/${to}`,
+        permanent: true,
+      })),
+    );
   },
 };
 

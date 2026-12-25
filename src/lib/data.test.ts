@@ -92,7 +92,7 @@ describe('projects', () => {
   });
 
   // The real repository of each private project, kept apart from its route id: the two need not match.
-  const PRIVATE_REPOSITORIES: Record<string, string> = { 'gaming-ai-companion': 'keithku321/gaming-ai-companion' };
+  const PRIVATE_REPOSITORIES: Record<string, string> = { vtuberx: 'keithku321/vtuberX' };
 
   it('never links a private collaboration', () => {
     for (const project of PROJECTS.filter((p) => p.coauthored?.visibility === 'private')) {

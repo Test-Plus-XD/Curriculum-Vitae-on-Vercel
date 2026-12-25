@@ -122,7 +122,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 | AI Annotation Tool v2 | https://github.com/Test-Plus-XD/Software-Engineering-Git-Assignment/tree/main/AI%20Annotation%20Tool%20v2 |
 | Card-Game | https://github.com/Test-Plus-XD/NetBeans-Projects/tree/main/CardMatchingGame |
 | Co-authored (public) | https://github.com/keithku321/object-detection |
-| Co-authored (private, never linked) | keithku321/gaming-ai-companion |
+| Co-authored (private, never linked) | keithku321/vtuberX (NØXELIA, route `/projects/vtuberx`; `/projects/gaming-ai-companion` redirects) |
 | DSH-Discord-AutoReply | https://github.com/Test-Plus-XD/DSH-Discord-AutoReply |
 
 **Videos**: 30 distinct YouTube links across the 14 projects (tested).

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import DshAutoReply from './dsh-autoreply';
-import GamingAiCompanion from './gaming-ai-companion';
+import Vtuberx from './vtuberx';
 import YoloObjectDetection from './yolo-object-detection';
 import ZuulGame from './zuul-game';
 
@@ -8,7 +8,7 @@ import ZuulGame from './zuul-game';
 // poster stands in for the missing reel in the gazette and the page hero.
 export const REPO_POSTERS: Record<string, ComponentType<{ locale: string }>> = {
   'dsh-autoreply': DshAutoReply,
-  'gaming-ai-companion': GamingAiCompanion,
+  vtuberx: Vtuberx,
   'yolo-object-detection': YoloObjectDetection,
   'zuul-game': ZuulGame,
 };
