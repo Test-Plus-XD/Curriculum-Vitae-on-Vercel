@@ -118,10 +118,12 @@ export function buildPoly(
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 60);
   camera.position.set(0, 0, 10);
-  const hemi = new HemisphereLight(0xfff1dc, 0x4a3828, 1.5);
-  const key = new DirectionalLight(0xffffff, 2.2);
+  // Since three.js r188 a hemisphere light also reflects off these materials, so it is set lower to keep the poster colours from washing out.
+  // The four strengths were fitted together against renders from r186; change one and the others need another look.
+  const hemi = new HemisphereLight(0xfff1dc, 0x4a3828, 0.7);
+  const key = new DirectionalLight(0xffffff, 2.25);
   key.position.set(-4, 6, 5);
-  const rim = new DirectionalLight(0xdfe8ff, 1.1);
+  const rim = new DirectionalLight(0xdfe8ff, 1);
   rim.position.set(5, 3, -6);
   scene.add(hemi, key, rim);
 
@@ -130,7 +132,7 @@ export function buildPoly(
   const room = new RoomEnvironment();
   const environment = pmrem.fromScene(room, 0.04).texture;
   scene.environment = environment;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.57;
   room.traverse((object) => {
     const mesh = object as Mesh;
     mesh.geometry?.dispose();
