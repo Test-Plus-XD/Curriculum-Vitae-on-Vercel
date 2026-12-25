@@ -16,12 +16,10 @@ function RegistrationMark({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-/**
- * Fixed, decorative layers behind every page: a folded sheet of paper, the page's one solid shape printed on it, two
- * faint halftone screens just out of register, the corner marks, a reading lamp and grain. The stars come out at night,
- * and by day only through the hole in the 404 page. The shape and the stars are client-only, so nothing unposed flashes
- * before hydration; all of it is hidden from print and assistive technology.
- */
+// Fixed, decorative layers behind every page: a folded sheet of paper, the page's one torn shape and the wall of old papers
+// it opens, two faint halftone screens just out of register, the corner marks, a reading lamp and grain. The stars come out
+// at night, and by day only through the hole in the 404 page. The shape and the stars are client-only, so nothing unposed
+// flashes before hydration; all of it is hidden from print and assistive technology.
 export default function BackgroundStage() {
   const [mounted, setMounted] = useState(false);
 

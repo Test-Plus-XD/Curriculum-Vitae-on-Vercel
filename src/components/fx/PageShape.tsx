@@ -9,10 +9,12 @@ import {
   POSES,
   bestTurn,
   entranceOutline,
+  fillsWindow,
   floodOutline,
   mixOutlines,
   outlinePoints,
   scaleOutline,
+  tearOutline,
   turnOutline,
   type Box,
   type Outline,
@@ -43,6 +45,9 @@ const FOLLOW = 7;
 const smooth = (amount: number) => amount * amount * (3 - 2 * amount);
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
+// Whether an outline is still a single point, waiting outside the window.
+const isPoint = (outline: Outline) => outline[0] === outline[2] && outline[1] === outline[3];
+
 // Measures the cues of the page on screen. A pinned scene is measured from its pin, so the scroll it happens to be at when
 // the page is resized does not matter.
 function readCues(height: number): Cue[] {
@@ -66,14 +71,14 @@ function readCues(height: number): Cue[] {
   });
 }
 
-/**
- * The page's one solid shape, printed in vermilion behind everything, with a halftone plate slipping out of register behind
- * it. On navigation it comes out of the page cover, which is the same ink. Drawn only when something has moved: a page at
- * rest costs nothing. Under reduced motion the first pose is simply
- * printed on the page and scrolls away with it.
- */
+// The page's one shape, torn from red paper: the ink, the white core of the paper showing along the rip, and a halftone
+// plate slipping out of register behind them. On the CV a wall of old papers opens in its wake, so the red passes and calm
+// paper stays. On navigation the shape comes out of the page cover, which is the same red. It is drawn only when something
+// has moved: a page at rest costs nothing. Under reduced motion the first pose is simply printed on the page and scrolls
+// away with it, and the wall stays shut.
 export default function PageShape() {
   const svgRef = useRef<SVGSVGElement>(null);
+  const wallRef = useRef<HTMLDivElement>(null);
   const engine = useRef<{ leave: () => void; arrive: () => void } | null>(null);
   const pathname = usePathname();
 
@@ -81,8 +86,11 @@ export default function PageShape() {
     const svg = svgRef.current;
     const stage = svg?.parentElement;
     const ink = svg?.querySelector('[data-ink]');
+    const core = svg?.querySelector('[data-core]');
     const plate = svg?.querySelector('[data-plate]');
-    if (!svg || !stage || !ink || !plate) return;
+    const rim = svg?.querySelector('[data-rim]');
+    const wall = wallRef.current;
+    if (!svg || !stage || !ink || !core || !plate || !rim || !wall) return;
 
     const reduced = prefersReducedMotion();
     const change = { amount: 1 };
@@ -91,6 +99,7 @@ export default function PageShape() {
     let cues: Cue[] = [];
     let drawn: Outline | null = null;
     let departed: Outline | null = null;
+    let wake: Outline | null = null;
     let held = true;
     let dirty = true;
     let scroll = window.scrollY;
@@ -98,14 +107,17 @@ export default function PageShape() {
 
     // The outline of one cue at this moment of the scroll, paired with the shape before it.
     const outlineOf = (cue: Cue, first: boolean): Outline => {
-      const { drift, outline } = POSES[cue.pose];
+      const { drift, outline, wake: wakeOf } = POSES[cue.pose];
       const travelled = (window.scrollY - cue.rest) * (reduced ? 1 : drift);
       const progress = reduced ? 0 : clamp01((scroll - (first ? 0 : cue.top)) / Math.max(1, cue.height - height));
-      return turnOutline(outline({ width, height, box: { ...cue.box, y: cue.box.y - travelled } }, progress), cue.turn);
+      const place = { width, height, box: { ...cue.box, y: cue.box.y - travelled } };
+      if (wakeOf && !reduced) wake = wakeOf(place, progress);
+      return turnOutline(outline(place, progress), cue.turn);
     };
 
     // Where the scroll puts the shape: the first pose, then each later one mixed in as its section arrives.
     const target = (): Outline | null => {
+      wake = null;
       if (!cues.length) return null;
       let outline = outlineOf(cues[0], true);
       let pose = cues[0].pose;
@@ -120,6 +132,16 @@ export default function PageShape() {
       return outline;
     };
 
+    // Opens the paper wall along the rip. Once the rip has passed every edge the clip is dropped, so a page being read is
+    // scrolled over a plain picture.
+    const openWall = (depth: number) => {
+      const shut = !wake || isPoint(wake);
+      const open = !shut && fillsWindow(wake as Outline, width, height);
+      wall.style.visibility = shut ? 'hidden' : 'visible';
+      wall.style.clipPath = shut || open ? 'none' : `polygon(${outlinePoints(tearOutline(wake as Outline, { seed: 29, depth }), 'px')})`;
+      rim.setAttribute('points', shut || open ? '' : outlinePoints(tearOutline(wake as Outline, { seed: 31, depth, lean: depth * 0.9 })));
+    };
+
     // Prints one frame, if anything has changed since the last.
     const draw = () => {
       if (held) return;
@@ -128,11 +150,15 @@ export default function PageShape() {
       if (!goal) return;
       drawn = departed && change.amount < 1 ? mixOutlines(departed, goal, change.amount) : goal;
       pageShape.drawn = drawn;
-      const points = outlinePoints(drawn);
+      const depth = Math.min(8, Math.max(4, Math.min(width, height) * 0.0085));
+      const edge = tearOutline(drawn, { seed: 5, depth });
+      const points = outlinePoints(edge);
       ink.setAttribute('points', points);
       plate.setAttribute('points', points);
+      core.setAttribute('points', outlinePoints(tearOutline(drawn, { seed: 11, depth: depth * 1.15, lean: depth * 0.7 })));
+      openWall(depth);
       // The 404's hole also cuts the window through which the stars are seen.
-      if (stage.dataset.pose === 'hole') stage.style.setProperty('--hole', `polygon(${outlinePoints(drawn, 'px')})`);
+      if (stage.dataset.pose === 'hole') stage.style.setProperty('--hole', `polygon(${outlinePoints(edge, 'px')})`);
     };
 
     const tick = (_time: number, elapsed: number) => {
@@ -219,14 +245,19 @@ export default function PageShape() {
   }, [pathname]);
 
   return (
-    <svg ref={svgRef} className="page-shape" aria-hidden="true">
-      <defs>
-        <pattern id="shape-dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <circle cx="4.5" cy="4.5" r="2.7" />
-        </pattern>
-      </defs>
-      <polygon data-plate="" className="page-shape-plate" fill="url(#shape-dots)" />
-      <polygon data-ink="" className="page-shape-ink" />
-    </svg>
+    <>
+      <svg ref={svgRef} className="page-shape" aria-hidden="true">
+        <defs>
+          <pattern id="shape-dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <circle cx="4.5" cy="4.5" r="2.7" />
+          </pattern>
+        </defs>
+        <polygon data-plate="" className="page-shape-plate" fill="url(#shape-dots)" />
+        <polygon data-core="" className="page-shape-core" />
+        <polygon data-ink="" className="page-shape-ink" />
+        <polygon data-rim="" className="page-shape-core" />
+      </svg>
+      <div ref={wallRef} className="bg-wall" />
+    </>
   );
 }

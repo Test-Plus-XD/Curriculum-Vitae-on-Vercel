@@ -57,6 +57,8 @@
   /* The one solid shape behind each page, its slipped halftone plate, and the folds of the sheet it is printed on. */
   --shape: var(--vermilion);
   --shape-plate: rgba(23, 18, 15, 0.78);
+  /* The unprinted inside of a sheet of paper, which shows wherever one has been torn. */
+  --core: #fbf5e9;
   --crease-opacity: 0.55;
   --fold-dark: rgba(70, 40, 15, 0.09);
   --fold-light: rgba(255, 255, 255, 0.34);
@@ -98,6 +100,7 @@
   --accent-text: #ff8a5c;
 
   --shape-plate: rgba(241, 236, 228, 0.5);
+  --core: #cbbea6;
   --crease-opacity: 0.1;
   --fold-dark: rgba(0, 0, 0, 0.5);
   --fold-light: rgba(255, 255, 255, 0.07);
@@ -363,7 +366,35 @@
     }
   }
 
-  /* The page's one shape: solid ink over a halftone plate that has slipped out of register. */
+  /* The wall under the poster: old papers pasted over one another, faded so the CV lying on it is the only thing to read.
+     It is loaded on the landing page alone, and opened there by the rip behind the wedge (see PageShape). */
+  .bg-wall {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    background: center / cover no-repeat;
+  }
+
+  .bg-stage[data-pose="wedge"] .bg-wall {
+    background-image: url("/images/wall/wide.webp");
+  }
+
+  .dark .bg-stage[data-pose="wedge"] .bg-wall {
+    background-image: linear-gradient(rgba(20, 17, 15, 0.86), rgba(20, 17, 15, 0.86)), url("/images/wall/wide.webp");
+  }
+
+  @media (max-aspect-ratio: 1 / 1) {
+    .bg-stage[data-pose="wedge"] .bg-wall {
+      background-image: url("/images/wall/tall.webp");
+    }
+
+    .dark .bg-stage[data-pose="wedge"] .bg-wall {
+      background-image: linear-gradient(rgba(20, 17, 15, 0.86), rgba(20, 17, 15, 0.86)), url("/images/wall/tall.webp");
+    }
+  }
+
+  /* The page's one shape, torn from red paper: its ink, the white core along the rip, and a halftone plate that has slipped
+     out of register. */
   .page-shape {
     position: absolute;
     inset: 0;
@@ -377,6 +408,10 @@
     transition: fill 0.5s;
   }
 
+  .page-shape-core {
+    fill: var(--core);
+  }
+
   .page-shape pattern circle {
     fill: var(--shape-plate);
   }
@@ -386,20 +421,16 @@
   }
 
   /* A thread is too thin to slip, and a hole has nothing printed on it: by day it shows the night, by night the day. */
-  .bg-stage[data-pose="thread"] .page-shape-plate {
+  .bg-stage[data-pose="thread"] :is(.page-shape-plate, .page-shape-core) {
     opacity: 0;
   }
 
   .bg-stage[data-pose="hole"] .page-shape-ink {
     fill: #0d0b0a;
-    stroke: var(--scrap);
-    stroke-width: 9px;
-    stroke-linejoin: round;
   }
 
   .dark .bg-stage[data-pose="hole"] .page-shape-ink {
     fill: var(--scrap);
-    stroke: #35302b;
   }
 
   /* The sheet has been crumpled, smoothed out and folded in four. */

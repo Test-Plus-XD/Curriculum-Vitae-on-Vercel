@@ -61,8 +61,8 @@ export default function ObjetsFigure({ className = '' }: Props) {
   const catalogue = FOUND_OBJECTS.map((o, i) => `№ ${i + 1} ${t(`names.${o.key}`)}`).join(' · ');
 
   return (
-    <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')}>
-      <div ref={stageRef} className="objets-stage">
+    <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')} data-shape="sun">
+      <div ref={stageRef} className="objets-stage" data-shape-anchor="">
         <svg className="objets-rig" viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true">
           <path className="objets-arm" d="M -20 26 C 220 16, 560 34, 820 20" />
           <rect className="objets-tape" data-tape="" x={-8} y={19} width={30} height={15} transform="rotate(-4 7 27)" />

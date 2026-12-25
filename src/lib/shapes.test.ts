@@ -6,10 +6,13 @@ import {
   bestTurn,
   circleOutline,
   entranceOutline,
+  fillsWindow,
+  insideOutline,
   mixOutlines,
   outlinePoints,
   sampleOutline,
   scaleOutline,
+  tearOutline,
   turnOutline,
   type Outline,
   type PoseName,
@@ -18,17 +21,6 @@ import {
 
 const DESKTOP: Stage = { width: 1440, height: 900, box: { x: 960, y: 180, width: 400, height: 520 } };
 const PHONE: Stage = { width: 375, height: 812, box: { x: 40, y: 420, width: 300, height: 380 } };
-
-// Whether a point is inside an outline (ray casting).
-function contains(outline: Outline, x: number, y: number): boolean {
-  let inside = false;
-  const count = outline.length / 2;
-  for (let index = 0, last = count - 1; index < count; last = index, index += 1) {
-    const [ax, ay, bx, by] = [outline[index * 2], outline[index * 2 + 1], outline[last * 2], outline[last * 2 + 1]];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
-  }
-  return inside;
-}
 
 // The points of an outline as sorted text, to compare two outlines whatever their first point.
 const points = (outline: Outline) => outlinePoints(outline).split(' ').sort();
@@ -93,14 +85,14 @@ describe.each([
   it('stand behind the object they belong to', () => {
     const { box } = stage;
     for (const name of ['square', 'circle', 'bar', 'hole'] as const) {
-      expect(contains(POSES[name].outline(stage, 0), box.x + box.width / 2, box.y + box.height / 2)).toBe(true);
+      expect(insideOutline(POSES[name].outline(stage, 0), box.x + box.width / 2, box.y + box.height / 2)).toBe(true);
     }
   });
 
   it('open the wedge until it fills the window', () => {
     const { width, height } = stage;
     const corners = [[0, 0], [width, 0], [0, height], [width, height]];
-    const covers = (progress: number) => corners.filter(([x, y]) => contains(POSES.wedge.outline(stage, progress), x, y)).length;
+    const covers = (progress: number) => corners.filter(([x, y]) => insideOutline(POSES.wedge.outline(stage, progress), x, y)).length;
     expect(covers(0)).toBeLessThan(4);
     expect(covers(1)).toBe(4);
   });
@@ -109,6 +101,80 @@ describe.each([
     const end = (progress: number) => Math.max(...POSES.thread.outline(stage, progress).filter((_value, index) => index % 2));
     expect(end(0)).toBeLessThan(end(0.5));
     expect(end(1)).toBeGreaterThanOrEqual(stage.height);
+  });
+});
+
+describe.each([
+  ['desktop', DESKTOP],
+  ['phone', PHONE],
+])('red behind the reading on a %s', (_name, stage) => {
+  // How much of the window a shape covers, by counting the points of a grid that fall inside it.
+  const share = (outline: Outline) => {
+    let hits = 0;
+    for (let across = 0; across < 40; across += 1) {
+      for (let down = 0; down < 40; down += 1) {
+        if (insideOutline(outline, ((across + 0.5) / 40) * stage.width, ((down + 0.5) / 40) * stage.height)) hits += 1;
+      }
+    }
+    return hits / 1600;
+  };
+
+  it('has left the window once the wedge has passed, because the paper wall has overtaken it', () => {
+    const wake = POSES.wedge.wake!;
+    expect(share(wake(stage, 0))).toBe(0);
+    expect(fillsWindow(wake(stage, 1), stage.width, stage.height)).toBe(true);
+  });
+
+  it('never lets the rip run ahead of the red', () => {
+    for (let read = 0; read <= 1; read += 0.05) {
+      const red = POSES.wedge.outline(stage, read);
+      const rip = POSES.wedge.wake!(stage, read);
+      for (let index = 0; index < rip.length; index += 2) {
+        const [x, y] = [rip[index], rip[index + 1]];
+        if (x > 0 && x < stage.width && y > 0 && y < stage.height) expect(insideOutline(red, x, y)).toBe(true);
+      }
+    }
+  });
+
+  it('stays a small accent beside the newspaper, the hanging objects and a case study', () => {
+    for (const name of ['wheel', 'sun', 'thread'] as const) {
+      for (const progress of [0, 0.5, 1]) expect(share(POSES[name].outline(stage, progress)), name).toBeLessThan(0.2);
+    }
+  });
+});
+
+describe('tearing an edge', () => {
+  it('tears the same way every time, and never further than it is told to', async () => {
+    const outline = POSES.square.outline(DESKTOP, 0);
+    await fc.assert(
+      fc.property(fc.integer({ min: 1, max: 9999 }), fc.integer({ min: 0, max: 12 }), fc.integer({ min: 0, max: 8 }), (seed, depth, lean) => {
+        const torn = tearOutline(outline, { seed, depth, lean });
+        expect([...tearOutline(outline, { seed, depth, lean })]).toEqual([...torn]);
+        const teeth = torn.length / outline.length;
+        for (let index = 0; index < outline.length; index += 2) {
+          const strayed = Math.hypot(torn[index * teeth] - outline[index], torn[index * teeth + 1] - outline[index + 1]);
+          expect(strayed).toBeLessThanOrEqual(depth + lean + 0.001);
+        }
+      }),
+    );
+  });
+
+  it('shows the white core outside the ink, whichever way the outline runs', () => {
+    const outline = circleOutline(500, 500, 300);
+    const backwards = new Float64Array(outline.length);
+    for (let index = 0; index < outline.length; index += 2) {
+      backwards[index] = outline[outline.length - 2 - index];
+      backwards[index + 1] = outline[outline.length - 1 - index];
+    }
+    for (const way of [outline, backwards]) {
+      const core = tearOutline(way, { seed: 7, depth: 0, lean: 6 });
+      for (let index = 0; index < core.length; index += 2) expect(Math.hypot(core[index] - 500, core[index + 1] - 500)).toBeGreaterThan(300);
+    }
+  });
+
+  it('leaves a point a point', () => {
+    const point = scaleOutline(circleOutline(20, 30, 50), 0);
+    expect(new Set(points(tearOutline(point, { seed: 3, depth: 9, lean: 4 })))).toEqual(new Set(['20.0,30.0']));
   });
 });
 

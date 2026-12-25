@@ -1,7 +1,8 @@
-/// One solid shape belongs to each page: the CV's wedge, Education's square, the circle of Projects, the line of a case
-/// study and the hole of the 404. Every outline, whatever its corners, is sampled to the same number of points, so any
-/// shape can melt into any other by moving point to point. Everything here is pure geometry; the browser half, which
-/// reads the pages' cues and draws, is `components/fx/PageShape.tsx`.
+/// One shape of red paper belongs to each page: the CV's wedge, Education's square, the circle of Projects, the line of a
+/// case study and the hole of the 404. Every outline, whatever its corners, is sampled to the same number of points, so any
+/// shape can melt into any other by moving point to point, and is torn by hand only when it is drawn. Red is an ink here
+/// and never a room: a shape may cross the window, but none may stay behind the reading. Everything in this file is pure
+/// geometry; the browser half, which reads the pages' cues and draws, is `components/fx/PageShape.tsx`.
 import { rng } from './collage';
 import { TOWER } from './tower';
 
@@ -27,7 +28,7 @@ export interface Stage {
   box: Box;
 }
 
-export type PoseName = 'wedge' | 'square' | 'capstone' | 'circle' | 'sun' | 'bar' | 'thread' | 'hole';
+export type PoseName = 'wedge' | 'square' | 'capstone' | 'circle' | 'wheel' | 'sun' | 'bar' | 'thread' | 'hole';
 
 interface Pose {
   // How much of the scroll the shape travels with: 1 is pasted to the page, 0 is fixed to the window.
@@ -36,6 +37,15 @@ interface Pose {
   outline: (stage: Stage, progress: number) => Outline;
   // Where the shape waits before its first entrance; without one it grows from its own centre.
   entrance?: (stage: Stage) => Outline;
+  // What the shape leaves behind it: the opening through which the wall under the poster is seen.
+  wake?: (stage: Stage, progress: number) => Outline;
+}
+
+// How an edge is torn: `depth` is how far the rip wanders to either side of the line, `lean` how far outside it lies.
+export interface Tear {
+  depth: number;
+  lean?: number;
+  seed: number;
 }
 
 // Keeps a value within two limits.
@@ -149,6 +159,75 @@ export function mixOutlines(from: Outline, to: Outline, amount: number): Outline
   return from.map((value, index) => between(value, to[index], amount));
 }
 
+// How many points a torn edge has for each one of the clean outline.
+const TEETH = 4;
+
+// The run of a rip, from -1 to 1: slow waves with short fibres on top, joined end to end so the edge closes. It belongs to
+// the points and not to their places, so a moving shape keeps the same tear, as paper does.
+const rips = new Map<string, Float64Array>();
+function ripOf(seed: number, count: number): Float64Array {
+  const key = `${seed}/${count}`;
+  const known = rips.get(key);
+  if (known) return known;
+  const random = rng(seed);
+  const waves = Array.from({ length: Math.max(3, Math.round(count / 13)) }, () => random() * 2 - 1);
+  const rip = Float64Array.from({ length: count }, (_, index) => {
+    const place = (index / count) * waves.length;
+    const step = Math.floor(place);
+    const amount = place - step;
+    const wave = between(waves[step], waves[(step + 1) % waves.length], amount * amount * (3 - 2 * amount));
+    return wave * 0.62 + (random() * 2 - 1) * 0.38;
+  });
+  rips.set(key, rip);
+  return rip;
+}
+
+// Tears an outline by hand. A small scrap is torn more finely than a large one, and a single point not at all.
+export function tearOutline(outline: Outline, { depth, lean = 0, seed }: Tear): Outline {
+  const count = outline.length / 2;
+  const rip = ripOf(seed, count * TEETH);
+  let area = 0;
+  for (let index = 0; index < count; index += 1) {
+    const following = (index + 1) % count;
+    area += (outline[index * 2] * outline[following * 2 + 1] - outline[following * 2] * outline[index * 2 + 1]) / 2;
+  }
+  // Outwards is to the left of an outline that runs clockwise, and to the right of one that does not.
+  const outwards = area < 0 ? -1 : 1;
+  const scale = Math.min(1, Math.sqrt(Math.abs(area)) / 220);
+  const torn = new Float64Array(outline.length * TEETH);
+  for (let index = 0; index < count; index += 1) {
+    const following = (index + 1) % count;
+    const startX = outline[index * 2];
+    const startY = outline[index * 2 + 1];
+    const acrossX = outline[following * 2] - startX;
+    const acrossY = outline[following * 2 + 1] - startY;
+    const length = Math.hypot(acrossX, acrossY) || 1;
+    for (let tooth = 0; tooth < TEETH; tooth += 1) {
+      const place = index * TEETH + tooth;
+      const offset = ((lean + rip[place] * depth) * scale * outwards) / length;
+      torn[place * 2] = startX + (acrossX * tooth) / TEETH + acrossY * offset;
+      torn[place * 2 + 1] = startY + (acrossY * tooth) / TEETH - acrossX * offset;
+    }
+  }
+  return torn;
+}
+
+// Whether a point lies inside an outline.
+export function insideOutline(outline: Outline, x: number, y: number): boolean {
+  let inside = false;
+  const count = outline.length / 2;
+  for (let index = 0, last = count - 1; index < count; last = index, index += 1) {
+    const [startX, startY, endX, endY] = [outline[index * 2], outline[index * 2 + 1], outline[last * 2], outline[last * 2 + 1]];
+    if (startY > y !== endY > y && x < ((endX - startX) * (y - startY)) / (endY - startY) + startX) inside = !inside;
+  }
+  return inside;
+}
+
+// Whether an outline without dents hides the whole window.
+export function fillsWindow(outline: Outline, width: number, height: number): boolean {
+  return insideOutline(outline, 0, 0) && insideOutline(outline, width, 0) && insideOutline(outline, 0, height) && insideOutline(outline, width, height);
+}
+
 // Writes an outline as the `points` of an SVG polygon, or with a unit as the points of a CSS `polygon()`.
 export function outlinePoints(outline: Outline, unit = ''): string {
   const points: string[] = [];
@@ -181,17 +260,49 @@ export function canGrow(outline: Outline, width: number, height: number): boolea
   return seen && !fills;
 }
 
-// Lissitzky's wedge, driven in from the right. Reading on opens it until it fills the window, and it stays a true wedge
-// all the way: the tip runs far out to the left while the mouth widens.
-function wedge({ width, height, box }: Stage, read: number): Outline {
+// The measurements of Lissitzky's wedge, driven in from the right. Reading on opens it, and it stays a true wedge all the
+// way: the tip runs far out to the left while the mouth widens.
+function wedgeAt({ width, height, box }: Stage, read: number) {
   const progress = clamp(read / 0.82, 0, 1);
   const opened = progress * progress;
-  const tipX = between(box.x, -3.4 * width, opened);
-  const tipY = between(box.y + box.height * 0.46, height * 0.5, progress);
-  const mouthX = width * 1.08;
-  const above = between(height * 0.37, height * 1.25, opened);
-  const below = between(height * 0.44, height * 1.25, opened);
+  return {
+    tipX: between(box.x, -3.4 * width, opened),
+    tipY: between(box.y + box.height * 0.46, height * 0.5, progress),
+    mouthX: width * 1.08,
+    above: between(height * 0.37, height * 1.25, opened),
+    below: between(height * 0.44, height * 1.25, opened),
+  };
+}
+
+// The wedge itself.
+function wedge(stage: Stage, read: number): Outline {
+  const { tipX, tipY, mouthX, above, below } = wedgeAt(stage, read);
   return sampleOutline([[tipX, tipY], [mouthX, tipY - above], [mouthX, tipY + below]]);
+}
+
+// The rip that follows the wedge. It sets out late, runs inside the red and overtakes the window's edges after it, so the red
+// is only ever a moving strip and the reader is left with old paper.
+function wedgeWake(stage: Stage, read: number): Outline {
+  const { tipY, mouthX, above, below } = wedgeAt(stage, read);
+  const progress = clamp((read - 0.14) / 0.8, 0, 1);
+  const share = between(0.24, 0.97, progress);
+  const tipX = between(1.3 * stage.width, -3.1 * stage.width, progress * progress);
+  // Until the rip has reached the window it waits outside it.
+  if (tipX >= mouthX) return scaleOutline(sampleOutline([[tipX, tipY], [tipX + 1, tipY - 1], [tipX + 1, tipY + 1]]), 0);
+  return sampleOutline([[tipX, tipY], [mouthX, tipY - above * share], [mouthX, tipY + below * share]]);
+}
+
+// A length of thread dropped on the page, after Duchamp's Standard Stoppages: never quite straight, and drawn as far down as
+// it has been read.
+function thread(x: number, end: number, height: number, thickness: number): Outline {
+  const steps = 14;
+  const swayAt = (y: number) => (Math.sin((y / height) * 5.1 + 0.7) * 0.72 + Math.sin((y / height) * 11.7) * 0.28) * thickness * 1.15;
+  const side = (edge: number) =>
+    Array.from({ length: steps + 1 }, (_, step): Corner => {
+      const y = between(-20, end, step / steps);
+      return [x + swayAt(y) + edge, y];
+    });
+  return sampleOutline([...side(thickness / -2), ...side(thickness / 2).reverse()]);
 }
 
 /// The poses. Each one is sized from the object it stands behind, so the composition holds from a phone to a wide window,
@@ -201,6 +312,7 @@ export const POSES: Record<PoseName, Pose> = {
     drift: 0,
     outline: wedge,
     entrance: (stage) => shiftOutline(wedge(stage, 0), stage.width * 1.1, 0),
+    wake: wedgeWake,
   },
   square: {
     drift: 1,
@@ -223,10 +335,22 @@ export const POSES: Record<PoseName, Pose> = {
     },
     entrance: ({ width, height, box }) => circleOutline(box.x + box.width * 0.5, height * 1.7, Math.min(width, height) * 0.4),
   },
-  // The circle again, risen behind the newspaper until only its edge shows past the page.
-  sun: {
+  // The circle again, a wheel now, rolling down the edge of the newspaper as it is read and mostly hidden behind it.
+  wheel: {
     drift: 0,
-    outline: ({ width, height }) => circleOutline(width / 2, height / 2, Math.hypot(width, height) * 0.43),
+    outline: ({ width, height, box }, progress) => {
+      const radius = clamp(Math.min(width, height) * 0.13, 46, 126);
+      const x = Math.min(box.x + box.width + radius * 0.16, width - radius * 0.1);
+      return circleOutline(x, between(height * 0.3, height * 0.8, progress), radius);
+    },
+  },
+  // …and last a low sun behind the hanging objects, sized so that it is a dot in the picture and not its ground.
+  sun: {
+    drift: 1,
+    outline: ({ width, height, box }) => {
+      const radius = clamp(Math.min(width, height) * 0.23, 96, 210);
+      return circleOutline(box.x + box.width * 0.72, box.y + box.height * 0.5, radius);
+    },
   },
   // The line, thrown across the page behind the photograph…
   bar: {
@@ -243,11 +367,8 @@ export const POSES: Record<PoseName, Pose> = {
   // …and then pulled straight into the margin, where it is drawn as far as the reader has read.
   thread: {
     drift: 0,
-    outline: ({ height, box }, progress) => {
-      const thickness = clamp(box.width * 0.16, 4, 10);
-      const end = between(height * 0.3, height * 1.02, progress);
-      return sampleOutline(slab(box.x + box.width * 0.5, end / 2 - 10, thickness, end + 20, 0));
-    },
+    outline: ({ height, box }, progress) =>
+      thread(box.x + box.width * 0.5, between(height * 0.3, height * 1.02, progress), height, clamp(box.width * 0.13, 4, 8)),
   },
   hole: {
     drift: 1,
