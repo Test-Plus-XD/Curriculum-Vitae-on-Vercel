@@ -30,8 +30,8 @@ function bilinguals(value: unknown, out: Bilingual[] = []): Bilingual[] {
 }
 
 describe('projects', () => {
-  it('has fourteen projects with unique ids', () => {
-    expect(PROJECTS).toHaveLength(14);
+  it('has fifteen projects with unique ids', () => {
+    expect(PROJECTS).toHaveLength(15);
     expect(new Set(PROJECT_IDS).size).toBe(PROJECT_IDS.length);
   });
 
@@ -76,7 +76,7 @@ describe('projects', () => {
   });
 
   it('lays the projects out as newspaper pages: three on the front, four after', () => {
-    expect(paginateEdition(PROJECTS).map((page) => page.length)).toEqual([3, 4, 4, 3]);
+    expect(paginateEdition(PROJECTS).map((page) => page.length)).toEqual([3, 4, 4, 4]);
     expect(paginateEdition(PROJECTS).flat()).toEqual(PROJECTS);
     expect(paginateEdition([1, 2, 3, 4, 5])).toEqual([[1, 2, 3], [4, 5]]);
     expect(paginateEdition([1])).toEqual([[1]]);

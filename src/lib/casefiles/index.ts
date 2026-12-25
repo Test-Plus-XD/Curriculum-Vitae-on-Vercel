@@ -6,6 +6,7 @@ import dshAutoReply from './dsh-autoreply';
 import vtuberx from './vtuberx';
 import pourRice from './pourrice';
 import puzzle from './2d-puzzle';
+import quitOnClose from './quit-on-close';
 import steamPlatform from './steam-platform';
 import yoloObjectDetection from './yolo-object-detection';
 import zuulGame from './zuul-game';
@@ -19,6 +20,7 @@ export const CASE_FILES: Record<string, CaseFile> = {
   vtuberx,
   '2d-puzzle': puzzle,
   pourrice: pourRice,
+  'quit-on-close': quitOnClose,
   'steam-platform': steamPlatform,
   'yolo-object-detection': yoloObjectDetection,
   'zuul-game': zuulGame,

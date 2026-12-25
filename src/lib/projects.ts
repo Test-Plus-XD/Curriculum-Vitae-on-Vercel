@@ -1,7 +1,7 @@
 import { bi, type Bilingual } from './i18n-text';
 
-export type Category = 'mobile' | 'web' | 'game' | 'backend' | 'ai';
-export const CATEGORIES: Category[] = ['mobile', 'web', 'game', 'backend', 'ai'];
+export type Category = 'mobile' | 'web' | 'desktop' | 'game' | 'backend' | 'ai';
+export const CATEGORIES: Category[] = ['mobile', 'web', 'desktop', 'game', 'backend', 'ai'];
 
 export type VideoKind = 'presentation' | 'operation' | 'demo';
 
@@ -430,6 +430,44 @@ export const PROJECTS: Project[] = [
     videos: [],
   },
   {
+    id: 'quit-on-close',
+    title: bi('QuitOnClose', 'QuitOnClose'),
+    tagline: bi('Close the last window, quit the app', '關閉最後一個視窗，即結束程式'),
+    categories: ['desktop'],
+    summary: bi(
+      'A tiny macOS background app that quits an app when its last window is closed with the red button, and reopens an app in full screen if that is how it was last used.',
+      '一個細小的 macOS 背景程式：以紅色按鈕關閉應用程式的最後一個視窗時，會一併結束該程式；上次以全螢幕使用的程式，重新開啟時亦會回到全螢幕。',
+    ),
+    description: bi(
+      'On a Mac, closing the last window of an app usually leaves the app running. QuitOnClose watches for clicks on the red button through the Accessibility API, waits until the window has really closed, and asks the app to quit if nothing else is open. It also remembers which apps were last used in full screen and returns them to it. It has no window, menu or Dock icon, does nothing between events and never uses the network.',
+      '在 Mac 上，關閉應用程式的最後一個視窗後，程式通常仍會繼續執行。QuitOnClose 透過輔助使用 API 留意紅色按鈕的點按，待視窗確實關閉後，如再無其他視窗，便會要求該程式結束。它亦會記住哪些程式上次以全螢幕使用，並在重新開啟時還原。本程式沒有視窗、選單或 Dock 圖示，沒有事件時不作任何工作，亦從不使用網絡。',
+    ),
+    details: [
+      bi(
+        'It only ever asks an app to quit, so a prompt about unsaved work still appears, and it waits while that prompt is open.',
+        '只會要求程式結束，因此有關未儲存內容的提示仍會出現，而提示開啟期間亦會一直等候。',
+      ),
+      bi(
+        'An app keeps running if the window had several tabs, if it has windows on another desktop, or if it is on an exclusion list that the user can edit.',
+        '如視窗開啟了多個分頁、程式在其他桌面仍有視窗，或程式列於用戶可自行編輯的例外名單，便會繼續執行。',
+      ),
+      bi(
+        'Needs macOS 13 or later and the Accessibility permission. One command builds it, signs it and sets it to start at login.',
+        '須使用 macOS 13 或以上版本，並授予輔助使用權限。一個指令即可完成編譯、簽署及設定登入時啟動。',
+      ),
+    ],
+    courses: [],
+    tech: ['Swift', 'AppKit', 'Accessibility API', 'launchd', 'Make'],
+    repos: [{ label: bi('App source', '程式原始碼'), url: 'https://github.com/Test-Plus-XD/QuitOnClose' }],
+    milestones: [
+      { date: '2026-12-23', title: bi('Apps with windows on other desktops keep running; MIT licence', '在其他桌面仍有視窗的程式繼續執行；加入 MIT 授權條款') },
+      { date: '2026-12-23', title: bi('Apps last used in full screen reopen in full screen', '上次以全螢幕使用的程式，以全螢幕重新開啟') },
+      { date: '2026-12-23', title: bi('Apps with several tabs open are left running', '開啟了多個分頁的程式繼續執行') },
+      { date: '2026-12-22', title: bi('First version, a lightweight replacement for RedQuits', '首個版本，作為 RedQuits 的輕量替代品') },
+    ],
+    videos: [],
+  },
+  {
     id: 'zuul-game',
     title: bi('Zuul Text Adventure Game', 'Zuul 文字冒險遊戲'),
     tagline: bi('Java · console text adventure', 'Java・主控台文字冒險'),
@@ -452,7 +490,7 @@ export const PROJECTS: Project[] = [
     id: 'card-game',
     title: bi('Card Matching Game', '翻牌配對遊戲'),
     tagline: bi('Java Swing desktop game', 'Java Swing 桌面遊戲'),
-    categories: ['game'],
+    categories: ['game', 'desktop'],
     summary: bi(
       'A Java Swing memory game: flip numbered cards to find pairs across five levels of growing grids, with flip animations, a timer and background music.',
       '以 Java Swing 編寫的記憶遊戲：翻開數字卡牌尋找配對，共五個關卡，棋盤逐步擴大，設有翻牌動畫、計時及背景音樂。',

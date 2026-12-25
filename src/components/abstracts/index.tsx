@@ -17,6 +17,7 @@ const WORKS: Record<string, Work> = {
   'yolo-object-detection': dynamic(() => import('./works/yolo-object-detection')),
   vtuberx: dynamic(() => import('./works/vtuberx')),
   'dsh-autoreply': dynamic(() => import('./works/dsh-autoreply')),
+  'quit-on-close': dynamic(() => import('./works/quit-on-close')),
   'zuul-game': dynamic(() => import('./works/zuul-game')),
   'card-game': dynamic(() => import('./works/card-game')),
   'linux-server': dynamic(() => import('./works/linux-server')),

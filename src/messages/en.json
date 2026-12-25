@@ -84,6 +84,7 @@
     "all": "All",
     "mobile": "Mobile",
     "web": "Web",
+    "desktop": "Desktop",
     "game": "Game",
     "backend": "Backend",
     "ai": "AI",
