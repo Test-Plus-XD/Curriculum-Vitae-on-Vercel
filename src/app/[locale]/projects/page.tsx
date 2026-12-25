@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROJECTS } from '@/lib/projects';
+import { getCaseFile } from '@/lib/casefiles';
 import { alternates } from '@/lib/seo';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scramble from '@/components/fx/Scramble';
@@ -35,6 +36,8 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   const t = await getTranslations('projects');
   const issueDate = getYesterdayDate();
+  // Only the facts cross to the browser: the case files themselves stay on the server.
+  const facts = Object.fromEntries(PROJECTS.map((p) => [p.id, (getCaseFile(p.id)?.facts ?? p.highlights ?? []).slice(0, 4)]));
 
   return (
     <div className="page page-projects">
@@ -49,7 +52,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
         <ReadymadeFigure work="duchamp" number={2} />
       </section>
 
-      <ProjectsGazette projects={PROJECTS} issueDate={issueDate} />
+      <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={issueDate} />
     </div>
   );
 }

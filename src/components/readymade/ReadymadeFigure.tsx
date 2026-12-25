@@ -22,7 +22,7 @@ interface Props {
 /**
  * A "readymade": a 3D object printed as a halftone photomontage cut-out, with a museum label. The WebGL code
  * (and three.js) is only fetched once the page is idle and the figure is near the viewport; until then a
- * dotted cutting line holds its place. If WebGL is unavailable the figure removes itself. Screen only.
+ * baked print of the same piece stands in, and stays for good if WebGL is unavailable. Screen only.
  */
 export default function ReadymadeFigure({ work, number, className = '' }: Props) {
   const t = useTranslations('readymade');
@@ -69,7 +69,8 @@ export default function ReadymadeFigure({ work, number, className = '' }: Props)
     <figure className={`readymade readymade-${work} no-print ${className}`} data-state={state}>
       <div ref={stageRef} className="readymade-stage" data-cursor="">
         {(state === 'loading' || state === 'ready') && <ReadymadeCanvas work={work} onReady={onReady} onFail={onFail} />}
-        <span className="readymade-cut" aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+        <img className="readymade-print" src={`/images/press/${work}.webp`} alt="" draggable={false} />
       </div>
       <figcaption className="readymade-label">
         <Tape className="tape-tl" />

@@ -2452,6 +2452,46 @@
     font-size: clamp(30px, 3.4vw, 46px);
   }
 
+  .story-column {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  /* The box score: a big story's measured facts, struck in wood type under a double rule. */
+  .story-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    gap: 10px 18px;
+    margin: 4px 0;
+    padding: 10px 0 12px;
+    border-block: 3px double var(--rule);
+  }
+
+  .story-figures div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+
+  .story-figures dd {
+    color: var(--red);
+    font-family: var(--font-title);
+    font-size: clamp(34px, 3.6vw, 50px);
+    font-weight: 900;
+    font-stretch: 66%;
+    font-variant-numeric: lining-nums;
+    line-height: 0.92;
+  }
+
+  .story-figures dt {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
   /* Side stories and briefs lead with their photograph. */
   .story-side .story-photo,
   .story-brief .story-photo {
@@ -2552,24 +2592,37 @@
     .story-wide {
       display: grid;
       grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-      grid-auto-flow: dense;
-      align-content: start;
       column-gap: 30px;
-      row-gap: 9px;
     }
 
-    .story-wide > * {
-      grid-column: 2;
+    .story-wide .story-column-photo {
+      order: -1;
     }
 
     .story-wide .story-photo {
-      grid-column: 1;
-      grid-row: 1 / span 7;
       margin: 0;
     }
 
     .story-wide .story-more {
       margin-top: 4px;
+    }
+
+    /* The lead's photograph takes up whatever height the sidebar leaves, so the front page has no hole. */
+    .grid-front.has-3 .story-lead .story-photo {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+    }
+
+    .grid-front.has-3 .story-lead .story-plate {
+      flex: 1 1 auto;
+      aspect-ratio: auto;
+      min-height: 340px;
+    }
+
+    .grid-front.has-3 .story-lead .press-thumb {
+      position: absolute;
+      inset: 0;
     }
 
     .grid-inner .story-brief,
@@ -2585,8 +2638,18 @@
       border-left: 0;
     }
 
-    .grid-inner .story-brief:nth-child(4) {
+    .grid-inner .story-brief:last-child {
       padding-right: 0;
+    }
+
+    /* A short page shares its width between the briefs it has, rather than leaving a column blank. */
+    .grid-inner.has-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-inner.has-2,
+    .grid-inner.has-1 {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -3406,21 +3469,6 @@
     rotate: -0.6deg;
   }
 
-  /* The overview's drop cap is a cut-out block, like one ransom letter. Chinese sets no drop cap. */
-  .detail-description::first-letter {
-    margin-right: 0.1em;
-    padding: 0.09em 0.13em 0.03em;
-    background: var(--vermilion);
-    color: var(--scrap);
-  }
-
-  .locale-zh .detail-description::first-letter {
-    margin-right: 0;
-    padding: 0;
-    background: none;
-    color: inherit;
-  }
-
   .side-role {
     font-size: 14px;
     line-height: 1.55;
@@ -3686,11 +3734,13 @@
     }
   }
 
-  /* The overview opens like a feature story, on a drop cap (Chinese papers set none). */
+  /* The overview opens like a feature story, on a drop cap cut out of red paper (Chinese papers set none). */
   .detail-description::first-letter {
     float: left;
-    padding: 0.06em 0.1em 0 0;
-    color: var(--accent-text);
+    margin-right: 0.12em;
+    padding: 0.1em 0.14em 0.06em;
+    background: var(--vermilion);
+    color: var(--scrap);
     font-family: var(--font-title);
     font-size: 3.4em;
     font-weight: 900;
@@ -3699,7 +3749,9 @@
 
   .locale-zh .detail-description::first-letter {
     float: none;
+    margin-right: 0;
     padding: 0;
+    background: none;
     color: inherit;
     font: inherit;
   }
@@ -5449,10 +5501,6 @@
     margin: 36px auto 0;
   }
 
-  .readymade[data-state="failed"] {
-    display: none;
-  }
-
   .readymade-stage {
     position: relative;
     aspect-ratio: 4 / 5;
@@ -5481,27 +5529,23 @@
     height: 100%;
   }
 
-  /* Until the piece arrives: a dotted cutting line, with scissors, where it will be pasted. */
-  .readymade-cut {
+  /* A baked print of the same piece stands in until the live one is drawn (or for good, without WebGL). */
+  .readymade-print {
     position: absolute;
-    inset: 9% 12% 14%;
-    border: 2px dashed var(--line-strong);
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
     pointer-events: none;
-    transition: opacity 0.8s var(--ease-out);
+    transition: opacity 0.35s linear;
   }
 
-  .readymade-cut::before {
-    content: "✂";
-    position: absolute;
-    top: -14px;
-    left: 14px;
-    color: var(--muted);
-    font-size: 22px;
-    line-height: 1;
-  }
-
-  .readymade[data-state="ready"] .readymade-cut {
+  .readymade[data-state="ready"] .readymade-print {
     opacity: 0;
+  }
+
+  .readymade[data-state="failed"] .readymade-action {
+    display: none;
   }
 
   .readymade-label {

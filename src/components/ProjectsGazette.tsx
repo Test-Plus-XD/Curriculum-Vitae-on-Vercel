@@ -20,6 +20,7 @@ import {
   paginateEdition,
   videosNewestFirst,
   type Category,
+  type Highlight,
   type Project,
 } from '@/lib/projects';
 import { formatDate, pick } from '@/lib/i18n-text';
@@ -124,8 +125,15 @@ function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline 
   return tl;
 }
 
-/** One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. */
-function Story({ project, role }: { project: Project; role: Role }) {
+/** How many of the measured facts each big story prints, and how many tools a small one has room for. */
+const FIGURES: Partial<Record<Role, number>> = { lead: 4, wide: 3 };
+const SHORT_STACK = 6;
+
+/**
+ * One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. The big
+ * stories also print their strongest measured facts, so the space beside a long story carries news of its own.
+ */
+function Story({ project, role, facts }: { project: Project; role: Role; facts?: Highlight[] }) {
   const locale = useLocale();
   const t = useTranslations('projects');
   const title = pick(project.title, locale);
@@ -136,9 +144,11 @@ function Story({ project, role }: { project: Project; role: Role }) {
   const body = feature ? project.description : project.summary;
   const href = `/projects/${project.id}`;
   const Poster = REPO_POSTERS[project.id];
+  const figures = facts?.slice(0, FIGURES[role] ?? 0) ?? [];
+  const stack = feature ? project.tech : project.tech.slice(0, SHORT_STACK);
 
-  return (
-    <article className={`story story-${role}`} data-story="">
+  const heading = (
+    <>
       <p className="story-kicker">
         {project.coauthored && <span>{t('coauthored')}</span>}
         {project.categories.map((c) => (
@@ -151,6 +161,9 @@ function Story({ project, role }: { project: Project; role: Role }) {
         </TransitionLink>
       </h3>
       <p className="story-deck">{pick(project.tagline, locale)}</p>
+    </>
+  );
+  const photo = (
       <figure className="story-photo">
         <div className="story-plate">
           {video && yt ? (
@@ -172,6 +185,9 @@ function Story({ project, role }: { project: Project; role: Role }) {
           </figcaption>
         )}
       </figure>
+  );
+  const copy = (
+    <>
       <div className="story-body">
         <p>
           {!feature && (
@@ -191,13 +207,47 @@ function Story({ project, role }: { project: Project; role: Role }) {
         {project.tech.length > 0 && (
           <div>
             <dt>{t('gazette.builtWith')}</dt>
-            <dd>{project.tech.join(' / ')}</dd>
+            <dd>{stack.join(' / ')}</dd>
           </div>
         )}
       </dl>
       <TransitionLink href={href} label={title} className="story-more" aria-label={`${t('gazette.fullStory')}: ${title}`}>
         {t('gazette.fullStory')} <ArrowRight size={13} aria-hidden="true" />
       </TransitionLink>
+    </>
+  );
+  const box = figures.length > 0 && (
+    <dl className="story-figures">
+      {figures.map((fact) => (
+        <div key={fact.label.en}>
+          <dt>{pick(fact.label, locale)}</dt>
+          <dd>{`${fact.value.toLocaleString('en-GB', { minimumFractionDigits: fact.decimals ?? 0 })}${fact.suffix ?? ''}`}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+
+  // The wide story sets two independent columns, so neither leaves a hole beside the other.
+  if (role === 'wide') {
+    return (
+      <article className="story story-wide" data-story="">
+        <div className="story-column">
+          {heading}
+          {copy}
+        </div>
+        <div className="story-column story-column-photo">
+          {photo}
+          {box}
+        </div>
+      </article>
+    );
+  }
+  return (
+    <article className={`story story-${role}`} data-story="">
+      {heading}
+      {photo}
+      {box}
+      {copy}
     </article>
   );
 }
@@ -274,7 +324,7 @@ function copyPage(page: HTMLElement): HTMLElement {
  * the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
  * The paper itself stays paper-coloured in both themes (light grey at night).
  */
-export default function ProjectsGazette({ projects, issueDate }: { projects: Project[]; issueDate: string }) {
+export default function ProjectsGazette({ projects, facts, issueDate }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
   const locale = useLocale();
   const t = useTranslations('projects');
   const [view, setView] = useState<View>({ section: 'all', page: 0 });
@@ -848,7 +898,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
           )}
           <div className={`gazette-grid ${page === 0 ? 'grid-front' : 'grid-inner'} has-${stories.length}`}>
             {stories.map((p, i) => (
-              <Story key={p.id} project={p} role={page === 0 ? (i === 0 ? 'lead' : 'side') : i === 0 ? 'wide' : 'brief'} />
+              <Story key={p.id} project={p} facts={facts[p.id]} role={page === 0 ? (i === 0 ? 'lead' : 'side') : i === 0 ? 'wide' : 'brief'} />
             ))}
           </div>
           <footer className="gazette-foot">
