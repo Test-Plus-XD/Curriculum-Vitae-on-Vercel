@@ -351,14 +351,17 @@
     display: block;
   }
 
+  /* The night lies behind the paper, so neither its folds nor the lamp may fall on it. */
   .bg-stage[data-pose="hole"] .cosmos-canvas {
     z-index: 1;
     display: block;
+    background: #0d0b0a;
     clip-path: var(--hole);
   }
 
   .dark .bg-stage[data-pose="hole"] .cosmos-canvas {
     z-index: auto;
+    background: none;
     clip-path: none;
   }
 
@@ -840,13 +843,22 @@
   }
 
   /* ------------------------------------------------------------- footer */
+  /* The page is torn off at the end, and what is left is ink. */
   .site-footer {
+    --sheet: var(--ink-black);
+    --line: rgba(246, 239, 226, 0.22);
+    --muted: rgba(246, 239, 226, 0.66);
     position: relative;
     z-index: 1;
     margin-top: 120px;
-    border-top: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 85%, transparent);
-    backdrop-filter: blur(6px);
+    padding-top: clamp(64px, 7vw, 104px);
+    color: var(--scrap);
+    overflow: clip;
+  }
+
+  /* Where the poem's kraft paper comes last, the ink starts at once. */
+  .page:has(> .cutup:last-child) {
+    padding-bottom: 0;
   }
 
   .morse-ticker {
@@ -859,9 +871,9 @@
     color: var(--muted);
   }
 
-  .site-footer .morse-ticker:last-child {
-    border-bottom: 0;
+  .site-footer .morse-ticker {
     border-top: 1px solid var(--line);
+    border-bottom: 0;
   }
 
   .morse-track {
@@ -870,72 +882,200 @@
   }
 
   .footer-inner {
-    max-width: 1320px;
+    display: grid;
+    gap: 52px;
+    max-width: 1440px;
     margin: 0 auto;
-    padding: 56px 16px 40px;
+    padding: 0 clamp(16px, 3.2vw, 60px);
+  }
+
+  .footer-label {
+    width: fit-content;
+    margin-bottom: 18px;
+    padding: 0.34em 0.8em 0.3em;
+    background: var(--scrap);
+    color: var(--ink-black);
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    rotate: -1.6deg;
+  }
+
+  .footer-wish {
+    max-width: 19em;
+    font-size: clamp(29px, 3.9vw, 60px);
+    line-height: 1.02;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+  .locale-zh .footer-wish {
+    font-size: clamp(27px, 3.3vw, 50px);
+    line-height: 1.28;
+    letter-spacing: 0.01em;
+  }
+
+  .footer-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 24px;
+  }
+
+  .footer-pages a,
+  .footer-base a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--vermilion);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .footer-pages a:hover,
+  .footer-base a:hover {
+    background: var(--scrap);
+    color: var(--ink-black);
+    box-shadow: 0 0 0 4px var(--scrap);
+  }
+
+  .footer-email {
+    display: inline-block;
+    color: inherit;
+    font-size: clamp(25px, 2.7vw, 42px);
+    line-height: 1.1;
+    text-decoration: none;
+    border-bottom: 4px solid var(--vermilion);
+    transition: padding 0.35s var(--ease-out);
+  }
+
+  .footer-email:hover {
+    padding-inline: 0.25em;
+    background: var(--scrap);
+    color: var(--ink-black);
+  }
+
+  .footer-links {
     display: grid;
-    gap: 40px;
-  }
-
-  @media (min-width: 900px) {
-    .footer-inner {
-      grid-template-columns: 1.5fr 1fr;
-      padding: 72px 32px 48px;
-    }
-  }
-
-  .footer-name {
-    font-size: clamp(42px, 8.5vw, 112px);
-    line-height: 0.95;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--ink);
-  }
-
-  .footer-zh {
-    margin-top: 10px;
-    font-size: 26px;
-    letter-spacing: 0.4em;
-    color: var(--red);
-  }
-
-  .footer-contact .eyebrow {
-    margin-bottom: 16px;
-  }
-
-  .footer-contact ul {
-    display: grid;
-    gap: 10px;
+    gap: 11px;
+    margin-top: 24px;
   }
 
   .footer-link {
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    color: var(--ink-2);
+    color: inherit;
     text-decoration: none;
-    transition: color 0.3s, transform 0.3s var(--ease-out);
+    transition: translate 0.3s var(--ease-out);
   }
 
   .footer-link:hover {
-    color: var(--red);
-    transform: translateX(6px);
-  }
-
-  .footer-base {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 0 16px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 28px;
-    font-size: 12px;
-    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-color: var(--vermilion);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+    translate: 6px 0;
   }
 
   @media (min-width: 900px) {
-    .footer-base {
-      padding: 0 32px 24px;
+    .footer-inner {
+      grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+      gap: 60px;
     }
+  }
+
+  /* BALDWIN from edge to edge. Every letter is as tall as the next, whatever face it is set in. */
+  .closing-name {
+    --cap: 12.5vw;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: clamp(36px, 3.4vw, 56px);
+    padding: 0 clamp(10px, 2.6vw, 50px);
+    line-height: 0;
+  }
+
+  .closing-sort {
+    display: block;
+    height: calc(var(--cap) * 1.02);
+    overflow: clip;
+    overflow-clip-margin: 2px;
+  }
+
+  .closing-letter {
+    display: block;
+    line-height: 0.72;
+    white-space: nowrap;
+  }
+
+  .closing-title {
+    font-family: var(--font-title);
+    font-size: calc(var(--cap) / 0.714);
+    font-weight: 900;
+    font-stretch: 62.5%;
+  }
+
+  .closing-italic {
+    padding-inline: 0.04em 0.06em;
+    font-family: var(--font-title);
+    font-size: calc(var(--cap) / 0.714);
+    font-style: italic;
+    font-weight: 300;
+    font-stretch: 100%;
+  }
+
+  .closing-display {
+    font-family: var(--font-display);
+    font-size: calc(var(--cap) / 0.714);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+
+  .closing-ladder img,
+  .closing-hand img {
+    display: block;
+    width: auto;
+    max-width: none;
+  }
+
+  .closing-ladder img {
+    height: calc(var(--cap) * 1.22);
+    margin-bottom: calc(var(--cap) * -0.03);
+  }
+
+  /* The hand is cut off at the cuff by the letters' own line. */
+  .closing-reach {
+    height: calc(var(--cap) * 1.84);
+    clip-path: inset(-40% -12% 0);
+    cursor: pointer;
+  }
+
+  .closing-hand {
+    display: block;
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  .closing-hand img {
+    height: calc(var(--cap) * 1.86);
+    translate: 0 7%;
+    transition: translate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .closing-reach:hover img,
+  .closing-reach:focus-visible img {
+    translate: 0 0;
+  }
+
+  .footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin: 0 auto;
+    padding: clamp(18px, 2.4vw, 34px) clamp(16px, 3.2vw, 60px) 18px;
+    color: var(--muted);
+    font-size: 13px;
   }
 
   /* -------------------------------------------------------- transitions */
@@ -952,21 +1092,58 @@
     pointer-events: auto;
   }
 
-  /* The page's shape, grown over the page: the red sheet and its slipped halftone plate, both cut to one outline. */
-  .cover-sheet,
-  .cover-plate {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
+  /* A red band, the white core of a rip, and the wall of old papers; then the same wall torn down as two halves. The wall's picture
+     is named only once the cover is ready for it, because a browser fetches the backgrounds of hidden layers too. */
+  .page-cover {
+    --wall: none;
   }
 
-  .cover-sheet {
+  .page-cover[data-ready] {
+    --wall: url("/images/wall/wide.webp");
+  }
+
+  @media (max-aspect-ratio: 1 / 1) {
+    .page-cover[data-ready] {
+      --wall: url("/images/wall/tall.webp");
+    }
+  }
+
+  .cover-lead,
+  .cover-core,
+  .cover-sheet,
+  .cover-half {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cover-lead {
     background: var(--shape);
   }
 
-  .cover-plate {
-    translate: clamp(9px, 1.1vw, 18px) clamp(10px, 1.3vw, 20px);
-    background: radial-gradient(circle, var(--shape-plate) 0 2.7px, transparent 3px) 0 0 / 9px 9px;
+  .cover-core {
+    background: #f9f4ea;
+  }
+
+  .cover-sheet {
+    background: var(--wall) center / cover, var(--field-news);
+  }
+
+  .dark .cover-sheet {
+    background: linear-gradient(rgba(20, 17, 15, 0.62), rgba(20, 17, 15, 0.62)), var(--wall) center / cover, var(--field-news);
+  }
+
+  .dark .cover-core {
+    background: #b9ae9c;
+  }
+
+  /* Each half turns about its own lower corner, so the rip opens from the top. */
+  .cover-half {
+    visibility: hidden;
+    transform-origin: 0 100%;
+  }
+
+  .cover-half + .cover-half {
+    transform-origin: 100% 100%;
   }
 
   .cover-content {
@@ -989,9 +1166,9 @@
   .cover-label[data-length="short"] { --size: clamp(56px, 11vw, 200px); }
   .cover-label[data-length="medium"] { --size: clamp(44px, 8vw, 140px); }
 
-  /* On red, a red or a bare letter needs another paper. */
-  .cover-label .ransom-red {
-    background: var(--ink-black);
+  /* On old papers, newsprint and bare letters need another paper. */
+  .cover-label .ransom-news {
+    background: var(--scrap);
   }
 
   .cover-label .ransom-bare {
@@ -1148,6 +1325,24 @@
     }
   }
 
+  /* ---- a sheet torn along its upper edge */
+  .rip,
+  .rip > span {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .rip > .rip-core {
+    background: #f9f4ea;
+  }
+
+  .rip > .rip-sheet {
+    top: 8px;
+    background: var(--sheet);
+  }
+
   /* ---------------------------------------------------------- text fx */
   /* Painted lettering. Everything drawn, random, repeated or loose is printed from this attribute, so the page's own text holds
      only real words, whatever the effects are doing. The empty text after the stroke keeps it out of the accessibility tree. */
@@ -1228,18 +1423,26 @@
     background: var(--ink);
   }
 
-  .section-index {
-    display: grid;
-    place-items: center;
-    width: clamp(40px, 4.4vw, 62px);
-    aspect-ratio: 1;
-    background: var(--vermilion);
-    color: var(--scrap);
-    font-family: var(--font-display);
-    font-size: clamp(14px, 1.5vw, 21px);
-    font-weight: 800;
-    font-variant-numeric: lining-nums tabular-nums;
-    rotate: -4deg;
+  /* A printer's cut: shown at the size it was printed for, or in step with a narrower window. */
+  .cut {
+    width: calc(var(--cut) * var(--cut-scale, 1px));
+    height: auto;
+    max-width: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* The bar is a shelf, and the picture is an object standing on it, in the space left after the section before. */
+  .section-head.has-cut {
+    --cut-scale: clamp(0.56px, 0.072vw, 1.05px);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-cut {
+    justify-self: start;
+    margin: -28px 0 -5px clamp(2px, 0.8vw, 12px);
+    line-height: 0;
+    transform-origin: 50% 100%;
   }
 
   .section-title {
@@ -2593,7 +2796,7 @@
     background: #2a2420;
   }
 
-  /* The photograph is a button: it opens the player. */
+  /* The photograph is a link to the video, and a plain click opens the player here. */
   .press-thumb {
     position: relative;
     display: block;
@@ -5390,6 +5593,8 @@
   /* The poster fills the window and stays put while the wedge is driven through it; the extra height is that scroll. */
   .hero-pin {
     --inset: clamp(12px, 3.2vw, 60px);
+    /* How wide the rocking horse stands. */
+    --steed: min(35.5vw, 55svh);
     position: relative;
     isolation: isolate;
     display: grid;
@@ -5518,19 +5723,8 @@
     padding-top: 14px;
   }
 
-  .hero-note {
-    display: grid;
-    gap: 2px;
-    margin-right: auto;
-    padding: 0.35em 0.7em;
-    background: var(--ink-black);
-    color: var(--scrap);
-    font-family: var(--font-type);
-    font-size: 12.5px;
-  }
-
   @media (pointer: coarse) {
-    .hero-drag-hint {
+    .hero-hint {
       display: none;
     }
 
@@ -5684,15 +5878,12 @@
     pointer-events: auto;
   }
 
-  .frag-photo { right: 4%; bottom: 2.5%; rotate: 5deg; }
-  .frag-ticket { right: 27%; bottom: -3%; rotate: -13deg; }
+  .frag-horse { right: 1.6%; bottom: 42px; }
   .frag-seal { top: 33.5%; right: 5%; rotate: 5deg; }
   .frag-type { top: 26%; left: 54%; }
 
   /* Low windows: the scraps shrink before they cover the name. */
   @media (min-width: 1024px) and (max-height: 800px) {
-    .frag-photo { zoom: 0.72; }
-    .frag-ticket { zoom: 0.78; }
     .frag-seal { zoom: 0.8; }
   }
 
@@ -5707,11 +5898,12 @@
   }
 
   @media (max-width: 1023px) {
-    .hero-note { display: none; }
-    .frag-photo { right: 3%; bottom: 3%; zoom: 0.72; }
-    .frag-ticket,
     .frag-seal { display: none; }
-    .frag-type { top: auto; right: 42%; bottom: 8%; left: auto; }
+    .frag-type { top: 15%; right: 3%; left: auto; }
+  }
+
+  @media (max-width: 767px) {
+    .frag-type { display: none; }
   }
 
   .frag-drag {
@@ -5727,34 +5919,333 @@
     filter: drop-shadow(0 20px 26px rgba(23, 18, 15, 0.32)) drop-shadow(0 2px 2px rgba(23, 18, 15, 0.2));
   }
 
-  .photo-scrap .torn-inner {
-    width: 236px;
-    padding: 9px 9px 28px;
-    background: var(--scrap);
+  /* The rocking horse. Its height follows the room left under the name. */
+  .horse {
+    --cut-scale: calc(var(--steed) / 607);
+    position: relative;
+    touch-action: pan-y;
   }
 
-  .photo-scrap img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    filter: url(#fx-duotone);
-    -webkit-user-drag: none;
-    user-select: none;
+  .horse-body {
+    position: relative;
   }
 
-  .frag-drag:hover .photo-scrap img {
-    filter: none;
-  }
-
-  .photo-caption {
+  .horse-ticket {
     position: absolute;
-    left: 12px;
-    bottom: 7px;
+    top: 20.5%;
+    left: 25.4%;
+    zoom: 0.72;
+    rotate: 7deg;
+    transform-origin: 20% 0;
+  }
+
+  .horse-beat {
+    position: absolute;
+    color: var(--vermilion);
+    font-family: var(--font-display);
+    font-size: clamp(22px, 2.9vw, 42px);
+    font-weight: 900;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .locale-zh .horse-beat {
+    font-family: var(--font-title);
+  }
+
+  .horse-beat:nth-of-type(even) {
     color: var(--ink-black);
+  }
+
+  /* The owner's wish, set as a small notice cut from the paper. */
+  .hero-notice {
+    width: clamp(290px, 25vw, 400px);
+    margin-right: auto;
+    rotate: 1.1deg;
+  }
+
+  .hero-notice .torn-inner {
+    padding: 13px 18px 15px;
+    background: repeating-linear-gradient(0deg, rgba(23, 18, 15, 0.045) 0 1px, transparent 1px 4px), var(--newsprint);
+    color: var(--ink-black);
+  }
+
+  .hero-notice-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-family: var(--font-title);
+    font-size: clamp(18px, 1.5vw, 23px);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .hero-notice-label::before,
+  .hero-notice-label::after {
+    content: "";
+    flex: 1;
+    height: 4px;
+    border-block: 1px solid var(--ink-black);
+  }
+
+  .hero-notice p {
     font-family: var(--font-type);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-size: clamp(15px, 1.3vw, 19px);
+    line-height: 1.36;
+    text-wrap: pretty;
+  }
+
+  .locale-zh .hero-notice p {
+    font-family: var(--font-zh);
+    font-size: clamp(16px, 1.45vw, 21px);
+  }
+
+  /* Torn out of a dictionary. */
+  .hero-entry {
+    position: absolute;
+    right: calc(var(--steed) + 14px);
+    bottom: 4px;
+    width: 268px;
+    rotate: -2.2deg;
+  }
+
+  .hero-entry .torn-inner {
+    padding: 12px 16px 14px;
+    background: var(--scrap);
+    color: var(--ink-black);
+    font-family: var(--font-title);
+    font-size: 13.5px;
+    line-height: 1.32;
+  }
+
+  .hero-entry-head b {
+    font-size: 25px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .hero-entry-head span {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+  }
+
+  .hero-entry ol {
+    margin-top: 5px;
+    counter-reset: meaning;
+  }
+
+  .hero-entry li {
+    counter-increment: meaning;
+    text-indent: -1.1em;
+    padding-left: 1.1em;
+  }
+
+  .hero-entry li::before {
+    content: counter(meaning);
+    display: inline-block;
+    width: 1.1em;
+    color: var(--accent-text);
+    font-weight: 800;
+    text-indent: 0;
+  }
+
+  .hero-entry em {
+    font-style: italic;
+  }
+
+  /* The dictionary goes first when the row runs out of room; the notice always stays. */
+  @media (max-width: 1239px) {
+    .hero-entry {
+      display: none;
+    }
+  }
+
+  /* On a tall sheet the horse has the open space under the name to itself. */
+  @media (min-width: 768px) and (max-width: 1239px) and (orientation: portrait) {
+    .hero-pin {
+      --steed: min(82vw, 52svh);
+    }
+
+    .frag-horse {
+      right: 6%;
+      bottom: 190px;
+    }
+
+    .horse-ticket {
+      zoom: 1;
+    }
+
+    .hero-hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero-pin {
+      --steed: 57vw;
+    }
+
+    .hero-foot {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-content: end;
+      gap: 34px 0;
+    }
+
+    .hero-notice {
+      grid-column: 1 / -1;
+      order: -1;
+      width: 100%;
+    }
+
+    .hero-notice .torn-inner {
+      padding: 10px 14px 12px;
+    }
+
+    .hero-hint {
+      display: none;
+    }
+
+    .horse-ticket {
+      zoom: 0.4;
+    }
+
+    .frag-horse {
+      right: 8px;
+      bottom: 10px;
+    }
+  }
+
+  /* The ground the horse rocks on is a line of type. */
+  .hero-hint {
+    position: absolute;
+    right: 0;
+    bottom: -2px;
+    width: var(--steed);
+    overflow: hidden;
+    border-top: 2px solid var(--ink);
+    color: var(--ink);
+    font-family: var(--font-type);
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+
+  /* ---- the contents of the edition */
+  .edition-index {
+    margin-top: clamp(96px, 11vw, 170px);
+  }
+
+  .index-body {
+    position: relative;
+  }
+
+  .index-list {
+    position: relative;
+    border-bottom: 3px solid var(--ink);
+    list-style: none;
+  }
+
+  .index-row {
+    border-top: 1px solid var(--ink);
+  }
+
+  .index-row a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 18px;
+    padding: 11px 4px 10px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .index-title {
+    font-size: clamp(23px, 2.35vw, 34px);
+    line-height: 1.05;
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  .index-tagline {
+    grid-row: 2;
+    color: var(--ink-2);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .index-page {
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .index-hand {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .index-row a {
+      grid-template-columns: auto minmax(20px, 1fr) auto;
+      gap: 18px;
+    }
+
+    .index-title {
+      white-space: nowrap;
+    }
+
+    /* The leader: the tagline, then dots as far as the page number. */
+    .index-tagline {
+      display: flex;
+      align-items: baseline;
+      grid-row: auto;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .index-tagline::after {
+      content: "";
+      flex: 1;
+      margin-left: 14px;
+      border-bottom: 3px dotted color-mix(in srgb, var(--ink) 55%, transparent);
+    }
+
+    .index-row a:hover,
+    .index-row a:focus-visible {
+      background: var(--ink);
+      color: var(--bg);
+      outline: 0;
+    }
+
+    .index-row a:hover .index-tagline,
+    .index-row a:focus-visible .index-tagline {
+      color: inherit;
+    }
+
+    .index-row a:hover .index-title,
+    .index-row a:focus-visible .index-title {
+      translate: 14px 0;
+    }
+  }
+
+  @media (min-width: 1200px) and (pointer: fine) {
+    .index-hand {
+      display: block;
+      position: absolute;
+      top: 0;
+      right: calc(100% - 6px);
+      z-index: 2;
+      width: 330px;
+      height: auto;
+      margin-top: -74px;
+      max-width: none;
+      pointer-events: none;
+    }
   }
 
   /* ---- cut-up poem */
@@ -5768,12 +6259,12 @@
     width: 100vw;
     margin: clamp(72px, 10vw, 140px) calc(50% - 50vw) 0;
     padding: clamp(64px, 8vw, 112px) max(16px, calc((100vw - 1180px) / 2)) clamp(56px, 7vw, 96px);
-    background:
+    --sheet:
       url("/images/opening/paper-crease.webp") 0 0 / 900px 900px,
       repeating-linear-gradient(90deg, rgba(23, 18, 15, 0.05) 0 1px, transparent 1px 7px),
       var(--kraft);
     color: var(--ink-black);
-    clip-path: polygon(0 26px, 3% 12px, 6% 21px, 11% 5px, 16% 18px, 21% 8px, 27% 24px, 33% 9px, 38% 17px, 44% 3px, 49% 19px, 55% 10px, 61% 25px, 66% 7px, 72% 15px, 78% 2px, 83% 20px, 89% 9px, 94% 23px, 100% 6px, 100% 100%, 0 100%);
+    overflow: clip;
   }
 
   .cutup-head {
@@ -5783,6 +6274,8 @@
   }
 
   .cutup-title {
+    max-width: 7.4em;
+    padding-bottom: 0.13em;
     font-size: clamp(46px, 8vw, 118px);
     line-height: 0.86;
     letter-spacing: -0.015em;
@@ -5790,6 +6283,7 @@
   }
 
   .locale-zh .cutup-title {
+    padding-bottom: 0;
     line-height: 1.05;
     letter-spacing: 0.01em;
   }
@@ -5800,10 +6294,18 @@
     font-family: var(--font-type);
   }
 
+  /* The words lie as they fell: every scrap from another page, no two at the same height. */
   .cutup-slips {
     display: flex;
     flex-wrap: wrap;
-    gap: 13px 11px;
+    align-items: center;
+    gap: 4px 9px;
+  }
+
+  .slip {
+    --size: 1;
+    display: inline-block;
+    margin-top: calc(var(--drop) * 1px);
   }
 
   .slip > span {
@@ -5812,12 +6314,67 @@
     background: repeating-linear-gradient(0deg, rgba(23, 18, 15, 0.05) 0 1px, transparent 1px 5px), var(--newsprint);
     color: var(--ink-black);
     font-family: var(--font-type);
-    font-size: clamp(15.5px, 1.35vw, 19px);
+    font-size: calc(clamp(15px, 1.35vw, 19px) * var(--size));
+    line-height: 1.35;
+    white-space: nowrap;
     box-shadow: 1px 2px 0 rgba(23, 18, 15, 0.3);
   }
 
+  .slip-scrap > span { background: var(--scrap); }
   .slip-red > span { background: var(--vermilion); color: #fbf3e4; }
   .slip-ink > span { background: var(--ink-black); color: #f3ead8; }
+
+  .slip-title > span {
+    padding: 0.1em 0.3em 0.16em;
+    font-family: var(--font-title);
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .slip-italic > span {
+    padding: 0.12em 0.4em 0.18em;
+    font-family: var(--font-title);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .slip-display > span {
+    padding: 0.3em 0.5em;
+    font-family: var(--font-display);
+    font-size: calc(clamp(12px, 1.08vw, 15.5px) * var(--size));
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  /* The scissors lie across the corner of the sheet, half over its edge. Both halves turn about the rivet. */
+  .cutup-scissors {
+    --cut-scale: clamp(0.42px, 0.071vw, 1.15px);
+    position: absolute;
+    top: clamp(26px, 5vw, 76px);
+    right: clamp(-96px, -4vw, -34px);
+    z-index: 2;
+    width: calc(554 * var(--cut-scale));
+    aspect-ratio: 1108 / 547;
+    rotate: -13deg;
+    pointer-events: none;
+  }
+
+  .cutup-scissors img {
+    position: absolute;
+    inset: 0;
+    transform-origin: 43.6% 56.8%;
+  }
+
+  /* On a phone the title fills the sheet, so the scissors are smaller, lie flatter and keep to the empty corner above it. */
+  @media (max-width: 640px) {
+    .cutup-scissors {
+      --cut-scale: 0.35px;
+      top: 12px;
+      right: -40px;
+      rotate: 9deg;
+    }
+  }
 
   .cutup-actions {
     display: flex;
@@ -5844,29 +6401,98 @@
   }
 
   /* ------------------------------------------------------------- 404 */
+  /* The nought of the 404 is a hole torn in the page. */
   .page-404 {
+    --figure: min(60svh, 37vw);
     display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 12px;
-    min-height: 70vh;
-    text-align: center;
+    align-content: center;
+    min-height: calc(100svh - var(--header-h));
+    padding-block: 20px 56px;
   }
 
-  .code-404 {
-    font-size: clamp(120px, 30vw, 340px);
-    line-height: 0.8;
-    font-stretch: 65%;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--red);
+  .sum-404 {
+    display: grid;
+    grid-template-columns: 1fr calc(var(--figure) * 0.78) 1fr;
+    align-items: center;
+    justify-items: center;
+  }
+
+  .figure-404 {
+    display: block;
+    height: calc(var(--figure) * 1.02);
+    color: var(--ink);
+    font-size: calc(var(--figure) / 0.714);
+    line-height: 0.74;
+  }
+
+  /* The object is as large as the hole it hangs in, and the hole as tall as the figures beside it. */
+  .page-404 .readymade {
+    width: calc(var(--figure) * 0.98);
+    margin: 0;
+  }
+
+  .page-404 .readymade-label {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 50%;
+    z-index: 3;
+    flex-wrap: nowrap;
+    width: max-content;
+    margin: 0;
+    translate: -50% 0;
+  }
+
+  /* The message is pasted across the foot of the sum; the note hangs clear of the figures. */
+  .message-404 {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 10px 40px;
+    align-items: start;
+    margin-top: calc(var(--figure) * -0.1);
   }
 
   .ransom-404 {
-    font-size: clamp(40px, 8vw, 96px);
+    font-size: min(8.4vw, 13.5svh);
   }
 
-  .page-404 .action-button {
-    margin-top: 16px;
+  .note-404 {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+    font-size: 17px;
+  }
+
+  @media (min-width: 900px) {
+    .message-404 {
+      grid-template-columns: auto minmax(0, 330px);
+      justify-content: space-between;
+    }
+
+    /* Clear of the pasted letters: from the middle of the hole towards the second four. */
+    .page-404 .readymade-label {
+      top: calc(100% - 20px);
+      translate: calc(var(--figure) * 0.06) 0;
+    }
+
+    .note-404 {
+      margin-top: calc(var(--figure) * 0.15);
+    }
+  }
+
+  @media (max-width: 899px) {
+    .page-404 {
+      align-content: start;
+      padding-top: 40px;
+    }
+
+    .message-404 {
+      margin-top: 74px;
+    }
+
+    .ransom-404 {
+      font-size: 17.5vw;
+    }
   }
 
   /* ------------------------------------------------------------ readymades */
@@ -6190,50 +6816,6 @@
 
     .objets-stamp {
       display: none;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .page-hero.has-readymade {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(300px, 34vw, 430px);
-      column-gap: 32px;
-      align-items: start;
-    }
-
-    .page-hero.has-readymade > :not(.readymade) {
-      position: relative;
-      z-index: 2;
-      grid-column: 1;
-    }
-
-    /* Inline pieces stay their own width inside the grid. */
-    .page-hero.has-readymade > .eyebrow {
-      justify-self: start;
-    }
-
-    .page-hero.has-readymade > .readymade {
-      z-index: 1;
-      grid-column: 2;
-      grid-row: 1 / span 8;
-      width: 100%;
-      margin: -12px 0 0;
-    }
-
-    .page-404.has-readymade {
-      grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
-      column-gap: 56px;
-      align-items: center;
-    }
-
-    .page-404.has-readymade > :not(.readymade) {
-      grid-column: 1;
-    }
-
-    .page-404.has-readymade > .readymade {
-      grid-column: 2;
-      grid-row: 1 / span 4;
-      margin: 0;
     }
   }
 

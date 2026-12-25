@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { PROJECTS } from '@/lib/projects';
+import { paginateEdition, PROJECTS } from '@/lib/projects';
+import { pick } from '@/lib/i18n-text';
 import { getCaseFile } from '@/lib/casefiles';
 import { COUNTS } from '@/lib/glance';
 import { alternates } from '@/lib/seo';
+import { projectsData } from '@/lib/structured-data';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scramble from '@/components/fx/Scramble';
+import EditionIndex from '@/components/EditionIndex';
 import ProjectsGazette from '@/components/ProjectsGazette';
+import StructuredData from '@/components/StructuredData';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 import ObjetsFigure from '@/components/objets/ObjetsFigure';
 
@@ -40,8 +44,18 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
   // Only the facts cross to the browser: the case files themselves stay on the server.
   const facts = Object.fromEntries(PROJECTS.map((p) => [p.id, (getCaseFile(p.id)?.facts ?? p.highlights ?? []).slice(0, 4)]));
 
+  const stories = paginateEdition(PROJECTS).flatMap((page, number) =>
+    page.map((project) => ({
+      id: project.id,
+      title: pick(project.title, locale),
+      tagline: pick(project.tagline, locale),
+      page: t('gazette.folio', { page: number + 1 }),
+    })),
+  );
+
   return (
     <div className="page page-projects">
+      <StructuredData data={projectsData(locale)} />
       <section className="poster-hero" data-shape="circle">
         <div className="poster-intro">
           <p className="eyebrow">
@@ -55,6 +69,8 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
       </section>
 
       <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={issueDate} />
+
+      <EditionIndex heading={t('index')} stories={stories} />
 
       <ObjetsFigure />
     </div>

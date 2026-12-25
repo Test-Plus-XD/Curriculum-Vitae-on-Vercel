@@ -10,7 +10,6 @@ import {
   bestTurn,
   entranceOutline,
   fillsWindow,
-  floodOutline,
   mixOutlines,
   outlinePoints,
   scaleOutline,
@@ -24,7 +23,7 @@ import {
 /// How the shape finds its place. A page says which shape it owns with `data-shape="square"` on a section, and may mark
 /// the object the shape stands behind with `data-shape-anchor`. The sections are the shape's cues, in reading order: it
 /// holds the first one's pose and moves to the next as that section scrolls in. On navigation the page changes under the
-/// cover, and once the cover lifts the last page's shape melts into the new one's.
+/// cover, and once the cover is ripped away the last page's shape melts into the new one's.
 
 // A section that owns the shape for a while, measured in page coordinates.
 interface Cue {
@@ -73,8 +72,7 @@ function readCues(height: number): Cue[] {
 
 // The page's one shape, torn from red paper: the ink, the white core of the paper showing along the rip, and a halftone
 // plate slipping out of register behind them. On the CV a wall of old papers opens in its wake, so the red passes and calm
-// paper stays. On navigation the shape comes out of the page cover, which is the same red. It is drawn only when something
-// has moved: a page at rest costs nothing. Under reduced motion the first pose is simply printed on the page and scrolls
+// paper stays. It is drawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is simply printed on the page and scrolls
 // away with it, and the wall stays shut.
 export default function PageShape() {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -191,15 +189,11 @@ export default function PageShape() {
       measuring = requestAnimationFrame(() => !held && measure());
     };
 
-    // Changing from one shape to another. Out of the page cover it lets go quickly; from the wings it winds up first.
+    // Changing from one shape to another, or coming in from the wings.
     let melt: gsap.core.Tween | null = null;
-    const startMelt = (fromCover: boolean) => {
+    const startMelt = () => {
       melt?.kill();
-      melt = gsap.fromTo(
-        change,
-        { amount: 0 },
-        { amount: 1, duration: fromCover ? 1.05 : 1.25, ease: fromCover ? 'power4.inOut' : 'expo.inOut', onUpdate: () => void (dirty = true) },
-      );
+      melt = gsap.fromTo(change, { amount: 0 }, { amount: 1, duration: 1.25, ease: 'expo.inOut', onUpdate: () => void (dirty = true) });
     };
 
     engine.current = {
@@ -212,13 +206,11 @@ export default function PageShape() {
         width = stage.clientWidth;
         height = stage.clientHeight;
         const cue = readCues(height)[0];
-        const fromCover = pageShape.flooded && !reduced;
-        pageShape.flooded = false;
-        departed = fromCover ? floodOutline(width, height) : (drawn ?? (cue ? entranceOutline(cue.pose, { width, height, box: cue.box }) : null));
+        departed = drawn ?? (cue ? entranceOutline(cue.pose, { width, height, box: cue.box }) : null);
         scroll = window.scrollY;
         change.amount = reduced || !departed ? 1 : 0;
         measure();
-        if (change.amount < 1) startMelt(fromCover);
+        if (change.amount < 1) startMelt();
       },
     };
 

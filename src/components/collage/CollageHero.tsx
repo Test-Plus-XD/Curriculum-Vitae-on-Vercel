@@ -3,11 +3,11 @@
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
-import { thumbnailUrl } from '@/lib/youtube';
 import RansomText from './RansomText';
 import LeadType from './LeadType';
-import { MinibusPlate, TramTicket } from './HongKong';
-import { Seal, Tape, Torn } from './Paper';
+import { MinibusPlate } from './HongKong';
+import { Seal, Torn } from './Paper';
+import RockingHorse, { KICK_EVENT } from './RockingHorse';
 import Scramble from '../fx/Scramble';
 import { PRESS_EVENT } from './press';
 
@@ -19,11 +19,21 @@ export interface NamePiece {
   seed: number;
 }
 
+// The dictionary's word for all this: what it sounds like, its part of speech, and its three meanings, the second with an example.
+export interface DictionaryEntry {
+  word: string;
+  sound: string;
+  kind: string;
+  one: string;
+  two: string;
+  example: string;
+  three: string;
+}
+
 export interface CollageHeroProps {
   label: string;
   // The whole name as readable text; the letters on the poster are painted and cut in two.
   name: string;
-  kicker: string;
   // The name above and below the channel that the wedge is driven through.
   above: NamePiece[];
   below: NamePiece[];
@@ -33,7 +43,11 @@ export interface CollageHeroProps {
   typed: string;
   cue: string;
   dragHint: string;
-  photo: { id: string; caption: string } | null;
+  // The owner's one wish, set like a small notice in a newspaper.
+  notice: { label: string; text: string };
+  entry: DictionaryEntry;
+  // The sound of a hoof, printed wherever one lands.
+  beat: string;
 }
 
 // An impression left by the lead type: where it met the paper, and how squarely.
@@ -64,7 +78,7 @@ function Scrap({ name, children }: { name: string; children: ReactNode }) {
 // handful of scraps. The wedge itself is the page's background shape (`data-shape`); this only marks the channel its tip points
 // down. Scrolling drives it on: the letters are thrown out of its way, the sheet is torn open and the CV slides in over the wall
 // behind it. Under reduced motion the poster simply stands still and scrolls away.
-export default function CollageHero({ label, name, kicker, above, below, seal, title, typed, cue, dragHint, photo }: CollageHeroProps) {
+export default function CollageHero({ label, name, above, below, seal, title, typed, cue, dragHint, notice, entry, beat }: CollageHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [impressions, setImpressions] = useState<Impression[]>([]);
@@ -84,10 +98,21 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
           { letters: q('[data-half="below"] [data-l]'), way: 1 },
         ];
 
+        const horse = q('[data-horse]')[0] as HTMLElement;
+        // The horse belongs to another component, so it is only ever spoken to through an event, from a task of its own.
+        const kick = (force: number) => window.setTimeout(() => horse.dispatchEvent(new CustomEvent(KICK_EVENT, { detail: force })), 0);
+
         // Scrolling: the wedge reaches the letters on the right first, and throws each one out of the window.
         const scene = gsap.timeline({
           defaults: { ease: 'power2.in' },
-          scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.45, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => Math.abs(self.getVelocity()) > 240 && kick(1.1),
+          },
         });
         for (const { letters, way } of halves) {
           gsap.set(letters, { transformPerspective: 1100 });
@@ -112,6 +137,8 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
             { x: () => random(-300, 300), y: () => window.innerHeight * random(0.95, 1.35), rotation: () => random(-150, 150), duration: 0.6, stagger: 0.03 },
             0.02,
           )
+          // The horse bolts ahead of the wedge, the way it is facing.
+          .to(q('.horse-stage'), { x: () => -window.innerWidth * 1.25, duration: 0.5, ease: 'power1.in' }, 0)
           .to(q('.hero-foot'), { y: 120, opacity: 0, duration: 0.25 }, 0)
           .to(q('.hero-impressions'), { opacity: 0, duration: 0.25 }, 0.05)
           // Nothing may linger behind the CV sheet once the poster has been cleared.
@@ -125,6 +152,7 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
         gsap.set(q('.hero-role > *'), { clipPath: 'inset(-10% 100% -20% 0%)' });
         gsap.set(papers, { opacity: 0, scale: 1.5, rotation: () => random(-26, 26) });
         gsap.set(q('.hero-foot > *'), { opacity: 0, y: 26 });
+        gsap.set(q('.horse-rider'), { x: () => window.innerWidth * 0.62 });
         markReady(root);
         return playOnReveal(safe, () => {
           gsap
@@ -132,7 +160,11 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
             .to(q('[data-half]'), { y: 0, duration: 0.95, ease: 'back.out(2.2)' }, 0.62)
             .to(q('.hero-role > *'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 0.8, ease: 'expo.out', stagger: 0.12, clearProps: 'clipPath' }, 0.78)
             .to(papers, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'power4.in', stagger: 0.12 }, 0.95)
-            .to(q('.hero-foot > *'), { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 1.2);
+            .to(q('.hero-foot > *'), { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 1.2)
+            // It rides in from the right, da-da, da-da, and rocks itself to a standstill.
+            .to(q('.horse-rider'), { x: 0, duration: 1.15, ease: 'power2.out' }, 0.7)
+            .call(kick, [6], 0.75)
+            .call(kick, [5], 1.5);
         });
       });
 
@@ -219,20 +251,15 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
         </div>
 
         <div className="hero-scraps" aria-hidden="true">
-          {photo && (
-            <Scrap name="photo">
-              <Torn seed={`photo-${photo.id}`} sides={['top', 'right', 'bottom', 'left']} depth={7} className="photo-scrap">
-                {/* eslint-disable-next-line @next/next/no-img-element -- duotone photomontage of a YouTube thumbnail */}
-                <img src={thumbnailUrl(photo.id)} alt="" draggable={false} />
-                <span className="photo-caption" data-glyphs={photo.caption} />
-              </Torn>
-              <Tape className="tape-tl" />
-              <Tape className="tape-br" />
-            </Scrap>
-          )}
-          <Scrap name="ticket">
-            <TramTicket />
-          </Scrap>
+          <div className="frag frag-horse">
+            <div className="horse-stage">
+              <div className="frag-drag" data-drag="" data-cursor="">
+                <div className="horse-rider">
+                  <RockingHorse beat={beat} />
+                </div>
+              </div>
+            </div>
+          </div>
           {seal && (
             <Scrap name="seal">
               <Seal chars={seal} />
@@ -247,9 +274,23 @@ export default function CollageHero({ label, name, kicker, above, below, seal, t
 
         <div className="hero-foot">
           <MinibusPlate label={cue} onClick={scrollToSheet} />
-          <p className="hero-note">
-            {kicker} <span className="hero-drag-hint">{dragHint}</span>
-          </p>
+          <Torn as="aside" seed="notice" sides={['top', 'right', 'bottom', 'left']} depth={4} className="hero-notice">
+            <h2 className="hero-notice-label">{notice.label}</h2>
+            <p>{notice.text}</p>
+          </Torn>
+          <Torn as="div" seed="entry" sides={['top', 'right', 'bottom', 'left']} depth={5} className="hero-entry">
+            <p className="hero-entry-head">
+              <b>{entry.word}</b> <span>{entry.sound}</span> <i>{entry.kind}</i>
+            </p>
+            <ol>
+              <li>{entry.one}</li>
+              <li>
+                {entry.two} <em>{entry.example}</em>
+              </li>
+              <li>{entry.three}</li>
+            </ol>
+          </Torn>
+          <p className="hero-hint">{dragHint}</p>
         </div>
       </div>
     </section>

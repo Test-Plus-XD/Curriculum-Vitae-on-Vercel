@@ -6,7 +6,7 @@
     "educationTitle": "學歷",
     "educationDescription": "香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）：四個學期共 19 個科目，最終累積平均績點 3.8。",
     "projectsTitle": "項目",
-    "projectsDescription": "{projects} 個涵蓋流動應用、網頁、桌面、遊戲、後端及人工智能的項目，附實測數據、工程筆記及 {videos} 段示範影片，包括三個客戶端共用同一後端的餐廳平台 Pour Rice 倒米。"
+    "projectsDescription": "{projects} 個涵蓋流動應用、網頁、桌面、遊戲、後端及人工智能的項目，附實測數據、工程札記及 {videos} 段示範影片，包括三個客戶端共用同一後端的餐廳平台 Pour Rice 倒米。"
   },
   "nav": {
     "label": "主要導覽",
@@ -117,7 +117,8 @@
       "place": "【本報訊】",
       "credit": "{count, plural, one {錄影截圖} other {最新錄影截圖（共 # 段）}}",
       "poster": "據程式庫內容繪製的海報"
-    }
+    },
+    "index": "本期目錄"
   },
   "project": {
     "overview": "概覽",
@@ -159,21 +160,41 @@
   "footer": {
     "contact": "聯絡",
     "source": "原始碼",
-    "built": "以 Next.js 及 GSAP 建構，託管於 Vercel。"
+    "built": "以 Next.js 及 GSAP 建構，託管於 Vercel。",
+    "notice": "啟事",
+    "plain": "純文字版",
+    "top": "返回頁首",
+    "kinds": {
+      "phone": "電話",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "youtube": "YouTube",
+      "discord": "Discord"
+    }
   },
   "notFound": {
     "title": "訊號中斷",
-    "body": "找不到此頁面。",
+    "body": "找不到此頁面，大概已經達達地跑掉了。",
     "home": "返回履歷"
   },
   "hero": {
     "label": "拼貼介紹",
-    "kicker": "拼貼作品集 · № {year}",
     "typed": "{descriptor} · 港專 · 累積平均績點 {cgpa}",
     "cue": "閱讀履歷",
     "drag": "每張紙片都可以拿起移動。",
     "numGrad": "畢業",
-    "sheetRing": "港專 ★ 香港 ★ 港專 ★ "
+    "sheetRing": "港專 ★ 香港 ★ 港專 ★ ",
+    "notice": "啟事",
+    "beat": "達",
+    "entry": {
+      "word": "達達",
+      "sound": "daat⁶ daat⁶",
+      "kind": "擬聲、名",
+      "one": "馬蹄聲。",
+      "two": "法語 dada，兒童口中的木馬；借指最愛談的題目：",
+      "example": "軟件就是他的 dada。",
+      "three": "剪刀、漿糊與偶然的藝術，1916 年生於蘇黎世。"
+    }
   },
   "cutup": {
     "title": "製作達達主義簡介",

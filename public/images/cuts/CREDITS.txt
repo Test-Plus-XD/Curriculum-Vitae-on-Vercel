@@ -1,0 +1,31 @@
+Printers' cuts: the small pictures beside the section headings, the rocking horse of the hero and the scissors of the cut-up poem.
+
+All of them were cut out of open museum pictures and printed as two-colour halftones by scripts/print_cuts.py. The originals are
+not kept in this repository. CC0 is Creative Commons Zero 1.0; PDM is the Public Domain Mark 1.0.
+
+horse.webp         Raoul Du Bois, "Hobby Horse Toy", 1935-1942, Index of American Design. National Gallery of Art, Washington. CC0.
+pony.webp          The same horse, printed small.
+                   https://commons.wikimedia.org/wiki/File:Raoul_Du_Bois,_Hobby_Horse_Toy,_1935-1942,_NGA_27718.jpg
+
+scissors.webp      Scissors of red copper, BK-NM-1010-267. Rijksmuseum, Amsterdam. PDM.
+blade-lower.webp   One half of the same scissors, so that they can open and close.
+blade-upper.webp   The other half.
+                   https://www.rijksmuseum.nl/nl/collectie/object/BK-NM-1010-267--2e3afc8b4766c8567ac90732aec1cc77
+
+eye.webp           Eye, a portrait miniature set in a brooch, 1961.327. Cleveland Museum of Art. CC0.
+                   https://clevelandart.org/art/1961.327
+
+typewriter.webp    Portable typewriter, about 1927-1930. Germanisches Nationalmuseum, Nuremberg; photograph by Daderot. CC0.
+                   The maker's name is inked over.
+                   https://commons.wikimedia.org/wiki/File:Portable_typewriter,_Remington_Rand,_Madison,_North_Carolina,_USA,_c._1927-1930,_iron,_steel,_wood_-_Germanisches_Nationalmuseum_-_Nuremberg,_Germany_-_DSC02400.jpg
+
+parasol.webp       Parasol with a cover of Brussels needle lace, BK-BR-J-17. Rijksmuseum, Amsterdam. PDM.
+                   https://www.rijksmuseum.nl/nl/collectie/object/BK-BR-J-17--d16631473963d0293e30c17e17a7a369
+
+fish.webp          Jean Bernard, "Fish", chalk drawing, 1775-1833, RP-T-1904-300. Rijksmuseum, Amsterdam. CC0.
+                   https://commons.wikimedia.org/wiki/File:Vis,_RP-T-1904-300.jpg
+
+hand.webp          Pointing hand, after an anonymous advertisement in Cine-Mundial, 1917. CC0.
+                   https://commons.wikimedia.org/wiki/File:Hand_pointing_up_and_to_right.svg
+
+The hammer and the clock used beside them are prints of 3D models: see public/models/CREDITS.txt.

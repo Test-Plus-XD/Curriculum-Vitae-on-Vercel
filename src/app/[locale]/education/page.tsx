@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROGRAMME, SEMESTERS, ALL_COURSES } from '@/lib/education';
 import { pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
+import { educationData } from '@/lib/structured-data';
 import DadaTypography from '@/components/fx/DadaTypography';
 import GlitchRevealText from '@/components/fx/GlitchRevealText';
 import RevealHeading from '@/components/fx/RevealHeading';
@@ -10,6 +11,7 @@ import Counter from '@/components/fx/Counter';
 import Scramble from '@/components/fx/Scramble';
 import CourseTower from '@/components/CourseTower';
 import SemesterTrack from '@/components/SemesterTrack';
+import StructuredData from '@/components/StructuredData';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -42,6 +44,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
 
   return (
     <div className="page page-education">
+      <StructuredData data={educationData(locale)} />
       <section className="poster-hero" data-shape="square">
         <div className="poster-intro">
           <p className="eyebrow">
@@ -85,7 +88,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
       </section>
 
       <section className="section" aria-labelledby="timeline-heading">
-        <RevealHeading id="timeline-heading" text={t('timeline')} index="01" />
+        <RevealHeading id="timeline-heading" text={t('timeline')} cut="clock" />
         <SemesterTrack semesters={SEMESTERS} />
         <p className="footnote">{t('gradesNote')}</p>
       </section>

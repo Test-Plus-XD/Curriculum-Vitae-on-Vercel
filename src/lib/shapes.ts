@@ -340,7 +340,9 @@ export const POSES: Record<PoseName, Pose> = {
     drift: 0,
     outline: ({ width, height, box }, progress) => {
       const radius = clamp(Math.min(width, height) * 0.13, 46, 126);
-      const x = Math.min(box.x + box.width + radius * 0.16, width - radius * 0.1);
+      const edge = box.x + box.width;
+      // Where the page leaves no margin for it, only its rim shows at the edge of the window, clear of the words.
+      const x = width - edge > radius * 0.5 ? Math.min(edge + radius * 0.16, width - radius * 0.1) : width + radius * 0.74;
       return circleOutline(x, between(height * 0.3, height * 0.8, progress), radius);
     },
   },
@@ -372,8 +374,7 @@ export const POSES: Record<PoseName, Pose> = {
   },
   hole: {
     drift: 1,
-    outline: ({ width, height, box }) =>
-      circleOutline(box.x + box.width * 0.5, box.y + box.height * 0.48, Math.max(box.width * 0.72, Math.min(width, height) * 0.36), 0.075),
+    outline: ({ box }) => circleOutline(box.x + box.width * 0.5, box.y + box.height * 0.5, box.width * 0.5, 0.075),
   },
 };
 

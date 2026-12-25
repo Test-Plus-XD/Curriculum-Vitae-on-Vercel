@@ -3,22 +3,23 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
-import { COUNTS } from '@/lib/glance';
+import { COUNTS, INVITATION } from '@/lib/glance';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
-import { FEATURED_IDS, getProject, videosNewestFirst, type Project } from '@/lib/projects';
+import { FEATURED_IDS, getProject, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
+import { cvData } from '@/lib/structured-data';
 import CvSection from '@/components/CvSection';
 import PrintButton from '@/components/PrintButton';
 import TransitionLink from '@/components/transition/TransitionLink';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
 import SheetIntro from '@/components/SheetIntro';
+import StructuredData from '@/components/StructuredData';
 import CollageHero from '@/components/collage/CollageHero';
 import CutUpPoem from '@/components/collage/CutUpPoem';
 import Stamp from '@/components/collage/Stamp';
 import { Tape } from '@/components/collage/Paper';
-import { parseYouTube } from '@/lib/youtube';
 
 // The age is derived from the current date, so regenerate the page daily.
 export const revalidate = 86400;
@@ -50,10 +51,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   ] as const;
 
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
-  // The landing poster: the name in the page's own language, one real project photograph and the page's plain facts.
-  const pictured = getProject('2d-chess');
-  const reel = pictured && videosNewestFirst(pictured)[0];
-  const still = reel && parseYouTube(reel.url);
+  // The landing poster: the name in the page's own language, the plain facts, the owner's wish and what the dictionary says.
   const inChinese = locale === 'zh-hk';
   // `fit` is each strip's width in its own type size (measured), and `seed` picks which papers it is cut from.
   const latinName = [
@@ -64,19 +62,29 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   const hero = {
     label: th('label'),
     name: `${PROFILE.name.en} ${PROFILE.name.zh}`,
-    kicker: th('kicker', { year: currentYear }),
     above: inChinese ? [{ text: PROFILE.name.zh, fit: 3.6, seed: 495 }] : latinName.slice(0, 2),
-    below: inChinese ? latinName : latinName.slice(2),
+    below: inChinese ? [{ text: 'NG YU HAM', fit: 7.7, seed: 41 }, latinName[2]] : latinName.slice(2),
     seal: inChinese ? null : (['吳', '宇', '涵'] as [string, string, string]),
     title: L(PROFILE.title),
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
     cue: th('cue'),
     dragHint: th('drag'),
-    photo: still && pictured ? { id: still.id, caption: `${upper(L(pictured.title))} · ${reel.date.slice(0, 4)}` } : null,
+    notice: { label: th('notice'), text: L(INVITATION) },
+    entry: {
+      word: th('entry.word'),
+      sound: th('entry.sound'),
+      kind: th('entry.kind'),
+      one: th('entry.one'),
+      two: th('entry.two'),
+      example: th('entry.example'),
+      three: th('entry.three'),
+    },
+    beat: th('beat'),
   };
 
   return (
     <>
+      <StructuredData data={cvData(locale)} />
       <CollageHero {...hero} />
       <div className="page page-cv">
         <div className="cv-toolbar no-print">

@@ -18,16 +18,15 @@ const NAV = [
   { href: '/projects', key: 'projects', index: '03' },
 ] as const;
 
+// Which part of the site an address belongs to; none for one that leads nowhere.
 function activeKey(pathname: string) {
   if (pathname.startsWith('/education')) return 'education';
   if (pathname.startsWith('/projects')) return 'projects';
-  return 'cv';
+  return pathname === '/' ? 'cv' : null;
 }
 
-/**
- * Fixed header: monogram, numbered navigation with a sliding constructivist marker, live telemetry, language
- * and theme controls, and a scroll-progress rule. It slides away while scrolling down and returns on the way up.
- */
+// Fixed header: monogram, numbered navigation with a sliding constructivist marker, live telemetry, language and theme controls,
+// and a scroll-progress rule. It slides away while scrolling down and returns on the way up.
 export default function Header() {
   const t = useTranslations('nav');
   const tt = useTranslations('transition');
@@ -88,7 +87,11 @@ export default function Header() {
       const header = headerRef.current;
       const marker = header?.querySelector<HTMLElement>('[data-marker]');
       const link = header?.querySelector<HTMLElement>(`[data-nav="${active}"]`);
-      if (!marker || !link) return;
+      if (!marker) return;
+      if (!link) {
+        gsap.set(marker, { width: 0 });
+        return;
+      }
       const place = (animate: boolean) => {
         const vars = { x: link.offsetLeft, width: link.offsetWidth };
         if (animate && !prefersReducedMotion()) {

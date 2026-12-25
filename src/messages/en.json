@@ -117,7 +117,8 @@
       "place": "HONG KONG –",
       "credit": "Still from the {count, plural, one {only reel} other {latest of # reels}}",
       "poster": "Poster drawn from the repository"
-    }
+    },
+    "index": "Inside this edition"
   },
   "project": {
     "overview": "Overview",
@@ -159,21 +160,41 @@
   "footer": {
     "contact": "Contact",
     "source": "Source code",
-    "built": "Built with Next.js and GSAP. Hosted on Vercel."
+    "built": "Built with Next.js and GSAP. Hosted on Vercel.",
+    "notice": "Notice",
+    "plain": "Plain-text edition",
+    "top": "Back to the top",
+    "kinds": {
+      "phone": "Phone",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "youtube": "YouTube",
+      "discord": "Discord"
+    }
   },
   "notFound": {
     "title": "Signal lost",
-    "body": "This page could not be found.",
+    "body": "This page could not be found. It seems to have bolted.",
     "home": "Return to the CV"
   },
   "hero": {
     "label": "Collage introduction",
-    "kicker": "Merz portfolio · № {year}",
     "typed": "{descriptor} · HKCT · CGPA {cgpa}",
     "cue": "Read the CV",
     "drag": "Every scrap can be picked up and moved.",
     "numGrad": "Graduated",
-    "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ "
+    "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ ",
+    "notice": "Notice",
+    "beat": "da",
+    "entry": {
+      "word": "dada",
+      "sound": "/ˈdɑːdɑː/",
+      "kind": "n., French",
+      "one": "a child’s word for a horse; a hobby-horse.",
+      "two": "the subject one cannot stop talking about:",
+      "example": "software is his dada.",
+      "three": "an art of scissors, paste and chance; Zürich, 1916."
+    }
   },
   "cutup": {
     "title": "Make a Dadaist profile",

@@ -107,28 +107,48 @@ export function ransomGlyphs(text: string, seed: number): RansomGlyph[] {
   });
 }
 
-/**
- * Cut text into slips for Tzara-style cut-up poetry. English keeps words with their punctuation; Chinese is
- * cut into short phrases of two to four characters, the way a newspaper column would be scissored.
- */
+// Cuts text into slips for Tzara-style cut-up poetry. English keeps words with their punctuation. Chinese is cut into short phrases
+// of two to four characters, the way a newspaper column would be scissored; a Latin word inside it counts as one character and is
+// never cut in half.
 export function cutUp(text: string, locale: string): string[] {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (locale !== 'zh-hk') return clean.split(' ').filter(Boolean);
   const slips: string[] = [];
-  let buffer = '';
   const rand = rng(hashSeed(clean));
-  let target = 2 + Math.floor(rand() * 3);
-  for (const ch of Array.from(clean)) {
-    buffer += ch;
-    const punctuation = /[，。、；：！？（）「」『』,.;:!?()]/.test(ch);
-    if (punctuation || Array.from(buffer.trim()).length >= target) {
-      if (buffer.trim()) slips.push(buffer.trim());
-      buffer = '';
-      target = 2 + Math.floor(rand() * 3);
-    }
+  const next = () => 2 + Math.floor(rand() * 3);
+  let buffer = '';
+  let count = 0;
+  let target = next();
+  const cut = () => {
+    if (buffer.trim()) slips.push(buffer.trim());
+    buffer = '';
+    count = 0;
+    target = next();
+  };
+  for (const piece of clean.match(/[A-Za-z0-9]+|./gu) ?? []) {
+    const latin = /^[A-Za-z0-9]{2,}$/.test(piece);
+    // A Latin word of some length starts a slip of its own.
+    if (latin && piece.length > 3) cut();
+    buffer += piece;
+    if (piece !== ' ') count += 1;
+    if ((latin && piece.length > 3) || /[，。、；：！？（）「」『』,.;:!?()]/.test(piece) || count >= target) cut();
   }
-  if (buffer.trim()) slips.push(buffer.trim());
+  cut();
   return slips;
+}
+
+// The two outlines of a sheet ripped in two from top to bottom, as CSS polygons for the left half and the right. `line` is where the
+// rip starts and ends, as percentages of the width. Both halves follow the same ragged line, so they join without a gap; `lean`
+// pushes it outwards from each half, which is where the paper's white core shows.
+export function rippedHalves(seed: number, line: [top: number, bottom: number], { depth = 16, teeth = 64, lean = 0 } = {}): [left: string, right: string] {
+  const next = rng(seed);
+  const nudges = Array.from({ length: teeth + 1 }, (_, index) => (next() * 2 - 1) * depth * (index % 5 === 0 ? 1 : 0.4));
+  const rip = (way: number) =>
+    nudges.map((nudge, index) => {
+      const share = index / teeth;
+      return `calc(${round(line[0] + (line[1] - line[0]) * share)}% + ${round(nudge + way * lean)}px) ${round(share * 100)}%`;
+    });
+  return [`polygon(0 0, ${rip(1).join(', ')}, 0 100%)`, `polygon(100% 0, ${rip(-1).join(', ')}, 100% 100%)`];
 }
 
 type Point2 = [number, number];

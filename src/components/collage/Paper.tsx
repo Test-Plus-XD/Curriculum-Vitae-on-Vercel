@@ -39,6 +39,18 @@ export function Torn({
   );
 }
 
+// The torn upper edge of a sheet that lies over what comes before it: two rips of one tear, so the paper's white core shows between
+// them. Put it first in a positioned block with a stacking context of its own; the sheet itself is painted from `--sheet`.
+export function Rip({ seed, className = '' }: { seed: string; className?: string }) {
+  const tear = (part: string) => ({ clipPath: tornClipPath(hashSeed(`${seed}-${part}`), { sides: ['top'], depth: 15, teeth: 74 }) });
+  return (
+    <span className={`rip ${className}`} aria-hidden="true">
+      <span className="rip-core" style={tear('core')} />
+      <span className="rip-sheet" style={tear('sheet')} />
+    </span>
+  );
+}
+
 // Chinese name chop (白文印): carved cream characters on vermilion, read from top to bottom and from right to left, so the right
 // column holds the surname and the left one the given name. The characters are painted, since the name stands beside it as text.
 export function Seal({ chars, className }: { chars: [string, string, string]; className?: string }) {

@@ -9,6 +9,7 @@ import { getCaseFile } from '@/lib/casefiles';
 import { getCourse } from '@/lib/education';
 import { formatDate, pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
+import { projectData } from '@/lib/structured-data';
 import { fitTitle } from '@/lib/titleFit';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
@@ -24,6 +25,7 @@ import ProjectAbstract from '@/components/abstracts';
 import { REPO_POSTERS } from '@/components/posters';
 import KeepCompounds from '@/components/KeepCompounds';
 import OrbitDiagram from '@/components/OrbitDiagram';
+import StructuredData from '@/components/StructuredData';
 
 export const dynamicParams = false;
 
@@ -64,8 +66,6 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     '--units-phone': fitTitle(title, { width: 350, height: 300, largest: 130 }),
   } as CSSProperties;
 
-  let section = 0;
-  const index = () => String(++section).padStart(2, '0');
   // The latest reel's still is pasted into the hero as a press photograph (Pour Rice shows its app icon).
   const lead = id === 'pourrice' ? undefined : videosNewestFirst(project)[0];
   // With no reel to show, a hand-drawn poster of the repository takes the photograph's place.
@@ -77,6 +77,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="page page-detail">
+      <StructuredData data={projectData(project, locale)} />
       <TransitionLink href="/projects" label={tn('projects')} className="back-link">
         <span className="back-link-mark">
           <ArrowLeft size={13} />
@@ -244,7 +245,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         <div className="case-pair">
           <section className="section" aria-labelledby="overview-heading">
-            <RevealHeading id="overview-heading" text={t('overview')} index={index()} />
+            <RevealHeading id="overview-heading" text={t('overview')} cut="eye" />
             <p className="detail-description">{L(project.description)}</p>
             {project.details && (
               <Scatter as="ul" className="detail-points" variant="rise">
@@ -256,14 +257,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </section>
 
           <section className="section" aria-labelledby="abstract-heading">
-            <RevealHeading id="abstract-heading" text={t('abstract')} index={index()} />
+            <RevealHeading id="abstract-heading" text={t('abstract')} cut="pony" />
             <ProjectAbstract id={id} locale={locale} />
           </section>
         </div>
 
         {caseFile?.contributions && (
           <section className="section" aria-labelledby="contributions-heading">
-            <RevealHeading id="contributions-heading" text={tp('contributions')} index={index()} />
+            <RevealHeading id="contributions-heading" text={tp('contributions')} cut="hand" />
             <Scatter as="ul" className="detail-points" variant="rise">
               {caseFile.contributions.map((c) => (
                 <li key={c.en}>{L(c)}</li>
@@ -274,7 +275,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         {project.platforms && (
           <section className="section" aria-labelledby="platforms-heading">
-            <RevealHeading id="platforms-heading" text={t('platforms')} index={index()} />
+            <RevealHeading id="platforms-heading" text={t('platforms')} cut="parasol" />
             <div className="platforms-layout">
               <OrbitDiagram
                 core="Firebase"
@@ -316,34 +317,34 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
         {caseFile?.flow && (
           <section className="section" aria-labelledby="flow-heading">
-            <RevealHeading id="flow-heading" text={t('howItWorks')} index={index()} />
+            <RevealHeading id="flow-heading" text={t('howItWorks')} cut="hammer" />
             <CaseFlow steps={caseFile.flow} />
           </section>
         )}
 
         {caseFile?.exhibits && (
           <section className="section" aria-labelledby="exhibits-heading">
-            <RevealHeading id="exhibits-heading" text={t('exhibits')} index={index()} />
+            <RevealHeading id="exhibits-heading" text={t('exhibits')} cut="fish" />
             <CaseExhibits exhibits={caseFile.exhibits} />
           </section>
         )}
 
         {caseFile && caseFile.dispatches.length > 0 && (
           <section className="section" aria-labelledby="dispatches-heading">
-            <RevealHeading id="dispatches-heading" text={t('dispatches')} index={index()} />
+            <RevealHeading id="dispatches-heading" text={t('dispatches')} cut="typewriter" />
             <CaseDispatches dispatches={caseFile.dispatches} />
           </section>
         )}
 
         {caseFile?.excerpts && (
           <section className="section" aria-labelledby="excerpts-heading">
-            <RevealHeading id="excerpts-heading" text={t('excerpts')} index={index()} />
+            <RevealHeading id="excerpts-heading" text={t('excerpts')} cut="scissors" />
             <CaseExcerpts excerpts={caseFile.excerpts} />
           </section>
         )}
 
         <section className="section" aria-labelledby="timeline-heading">
-          <RevealHeading id="timeline-heading" text={t('timeline')} index={index()} />
+          <RevealHeading id="timeline-heading" text={t('timeline')} cut="clock" />
           {project.videos.length === 0 && <p className="footnote">{t('noVideos')}</p>}
           <DevTimeline entries={timeline} />
         </section>
