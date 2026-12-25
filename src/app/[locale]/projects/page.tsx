@@ -41,7 +41,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
 
   return (
     <div className="page page-projects">
-      <section className="page-hero has-readymade">
+      <section className="page-hero has-readymade" data-shape="circle">
         <p className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
           <Scramble text={t('eyebrow')} />

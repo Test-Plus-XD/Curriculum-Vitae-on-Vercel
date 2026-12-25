@@ -10,8 +10,6 @@ import { getCourse } from '@/lib/education';
 import { formatDate, pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import DadaTypography from '@/components/fx/DadaTypography';
-import HeroWedge from '@/components/fx/HeroWedge';
-import ReadingRule from '@/components/fx/ReadingRule';
 import Scatter from '@/components/fx/Scatter';
 import Magnetic from '@/components/fx/Magnetic';
 import Scramble from '@/components/fx/Scramble';
@@ -73,14 +71,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="page page-detail">
-      <ReadingRule />
       <TransitionLink href="/projects" label={tn('projects')} className="back-link">
         <ArrowLeft size={16} aria-hidden="true" />
         {tc('back')}
       </TransitionLink>
 
-      <section className={`detail-hero ${id === 'pourrice' ? 'detail-hero-pour-rice' : ''}`}>
-        <HeroWedge />
+      <section className={`detail-hero ${id === 'pourrice' ? 'detail-hero-pour-rice' : ''}`} data-shape="bar">
         <div className={`detail-hero-layout ${lead || Poster ? 'has-photo' : ''}`}>
           <div className="detail-hero-copy">
             <p className="eyebrow">
@@ -126,7 +122,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
           {id === 'pourrice' && (
-            <figure className="project-app-icon">
+            <figure className="project-app-icon" data-shape-anchor="">
               <Image
                 src="/images/pour-rice-app-light.png"
                 alt={locale === 'zh-hk' ? 'Pour Rice 倒米應用程式圖示' : 'Pour Rice app icon'}
@@ -158,7 +154,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           {Poster && (
             <Scatter as="div" className="detail-photo-wrap" variant="collage">
               <figure className="detail-photo">
-                <div className="detail-photo-plate">
+                <div className="detail-photo-plate" data-shape-anchor="">
                   <Poster locale={locale} />
                 </div>
                 <figcaption>
@@ -172,7 +168,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
       {facts && facts.length > 0 && <FactSheet facts={facts} />}
 
-      <div className="detail-grid">
+      <div className="detail-grid" data-shape="thread">
+        {/* The margin that the red reading thread is drawn down. */}
+        <span className="thread-rail" data-shape-anchor="" aria-hidden="true" />
         <div className="detail-main">
           <section className="section" aria-labelledby="overview-heading">
             <RevealHeading id="overview-heading" text={t('overview')} index={index()} />

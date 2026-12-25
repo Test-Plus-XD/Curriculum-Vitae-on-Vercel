@@ -7,7 +7,7 @@ export default async function NotFound() {
   const t = await getTranslations('notFound');
   const tn = await getTranslations('transition');
   return (
-    <div className="page page-404 has-readymade">
+    <div className="page page-404 has-readymade" data-shape="hole">
       <p className="code-404 font-title" aria-hidden="true">
         404
       </p>

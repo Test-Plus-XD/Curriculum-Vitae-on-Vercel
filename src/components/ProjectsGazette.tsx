@@ -810,7 +810,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
   };
 
   return (
-    <section ref={rootRef} className="gazette" aria-label={editionName} data-fx-hide="">
+    <section ref={rootRef} className="gazette" aria-label={editionName} data-shape="sun" data-fx-hide="">
       <div className="gazette-sections" role="group" aria-label={t('filterLabel')}>
         {sections.map((s) => (
           <button

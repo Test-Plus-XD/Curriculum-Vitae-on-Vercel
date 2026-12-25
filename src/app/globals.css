@@ -54,25 +54,19 @@
   --kraft: #c39a63;
   --tape: rgba(238, 226, 190, 0.72);
 
-  --grid-line: rgba(143, 0, 0, 0.05);
-  --diag-line: rgba(219, 91, 0, 0.05);
-  --sun-core: #b8361c;
-  --sun-edge: #8f0000;
-  --band: rgba(219, 91, 0, 0.17);
-  --band-stripe: rgba(143, 0, 0, 0.1);
-  --ray: rgba(143, 0, 0, 0.13);
-  --ray-strong: rgba(143, 0, 0, 0.22);
-  --orbit: rgba(31, 27, 23, 0.26);
-  --word-stroke: rgba(143, 0, 0, 0.22);
-  --field-opacity: 0.62;
-  --canvas-opacity: 0.9;
+  /* The one solid shape behind each page, its slipped halftone plate, and the folds of the sheet it is printed on. */
+  --shape: var(--vermilion);
+  --shape-plate: rgba(23, 18, 15, 0.78);
+  --crease-opacity: 0.55;
+  --fold-dark: rgba(70, 40, 15, 0.09);
+  --fold-light: rgba(255, 255, 255, 0.34);
+
 
   /* Press-sheet dressing: the halftone screen and the printer's marks in the margin. */
   --screen-ink: rgba(31, 27, 23, 0.66);
   --screen-red: rgba(200, 35, 26, 0.74);
   --screen-opacity: 0.08;
   --reg-ink: rgba(31, 27, 23, 0.46);
-  --slug-ink: rgba(31, 27, 23, 0.46);
   --lamp-core: rgba(255, 238, 208, 0.82);
   --lamp-opacity: 0.6;
 
@@ -103,23 +97,15 @@
   --gold-bright: #ffa500;
   --accent-text: #ff8a5c;
 
-  --grid-line: rgba(198, 42, 31, 0.08);
-  --diag-line: rgba(255, 122, 26, 0.045);
-  --sun-core: #e3482b;
-  --sun-edge: #5e0000;
-  --band: rgba(219, 91, 0, 0.12);
-  --band-stripe: rgba(255, 165, 0, 0.07);
-  --ray: rgba(255, 122, 26, 0.08);
-  --ray-strong: rgba(255, 165, 0, 0.14);
-  --orbit: rgba(255, 181, 46, 0.3);
-  --word-stroke: rgba(255, 138, 92, 0.42);
-  --field-opacity: 0.85;
-  --canvas-opacity: 1;
+  --shape-plate: rgba(241, 236, 228, 0.5);
+  --crease-opacity: 0.1;
+  --fold-dark: rgba(0, 0, 0, 0.5);
+  --fold-light: rgba(255, 255, 255, 0.07);
+
   --screen-ink: rgba(241, 236, 228, 0.74);
   --screen-red: rgba(240, 84, 60, 0.82);
   --screen-opacity: 0.1;
   --reg-ink: rgba(241, 236, 228, 0.56);
-  --slug-ink: rgba(241, 236, 228, 0.64);
   --lamp-core: rgba(255, 112, 32, 0.22);
   --lamp-opacity: 0.7;
 
@@ -338,42 +324,93 @@
     pointer-events: none;
   }
 
-  .bg-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
-      repeating-linear-gradient(45deg, transparent 0 79px, var(--diag-line) 79px 80px);
-    background-size:
-      40px 40px,
-      40px 40px,
-      auto;
-  }
-
+  /* The stars: at night behind the shape, and by day only through the hole torn in the 404 page. */
   .cosmos-canvas {
     position: absolute;
     inset: 0;
-    opacity: var(--canvas-opacity);
+    display: none;
   }
 
-  .constructivist-field {
+  .dark .cosmos-canvas {
+    display: block;
+  }
+
+  .bg-stage[data-pose="hole"] .cosmos-canvas {
+    z-index: 1;
+    display: block;
+    clip-path: var(--hole);
+  }
+
+  .dark .bg-stage[data-pose="hole"] .cosmos-canvas {
+    z-index: auto;
+    clip-path: none;
+  }
+
+  /* The margin the reading thread is drawn down: a narrow strip outside the text on every width. */
+  .thread-rail {
     position: absolute;
-    left: -3%;
-    top: -3%;
-    width: 106%;
-    height: 106%;
-    opacity: var(--field-opacity);
-    transition: opacity 1.2s var(--ease-out);
+    top: 0;
+    left: -14px;
+    width: 26px;
+    height: 1px;
+    pointer-events: none;
   }
 
-  /* The CV sheet sits on a quieter field in light mode. */
-  :root:not(.dark) .bg-stage[data-variant="cv"] .constructivist-field {
-    opacity: 0.3;
+  @media (min-width: 1360px) {
+    .thread-rail {
+      left: -68px;
+      width: 62px;
+    }
   }
 
-  :root:not(.dark) .bg-stage[data-variant="cv"] .cosmos-canvas {
-    opacity: 0.5;
+  /* The page's one shape: solid ink over a halftone plate that has slipped out of register. */
+  .page-shape {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .page-shape-ink {
+    fill: var(--shape);
+    transition: fill 0.5s;
+  }
+
+  .page-shape pattern circle {
+    fill: var(--shape-plate);
+  }
+
+  .page-shape-plate {
+    transform: translate(clamp(9px, 1.1vw, 18px), clamp(10px, 1.3vw, 20px));
+  }
+
+  /* A thread is too thin to slip, and a hole has nothing printed on it: by day it shows the night, by night the day. */
+  .bg-stage[data-pose="thread"] .page-shape-plate {
+    opacity: 0;
+  }
+
+  .bg-stage[data-pose="hole"] .page-shape-ink {
+    fill: #0d0b0a;
+    stroke: var(--scrap);
+    stroke-width: 9px;
+    stroke-linejoin: round;
+  }
+
+  .dark .bg-stage[data-pose="hole"] .page-shape-ink {
+    fill: var(--scrap);
+    stroke: #35302b;
+  }
+
+  /* The sheet has been crumpled, smoothed out and folded in four. */
+  .bg-crease {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, transparent calc(50% - 34px), var(--fold-dark) calc(50% - 1px), var(--fold-light) 50%, transparent calc(50% + 26px)),
+      linear-gradient(transparent calc(50% - 34px), var(--fold-dark) calc(50% - 1px), var(--fold-light) 50%, transparent calc(50% + 26px)),
+      url("/images/opening/paper-crease.webp") 0 0 / 1300px 1300px;
+    opacity: var(--crease-opacity);
   }
 
   .bg-grain {
@@ -399,22 +436,10 @@
     100% { transform: translate(0, 0); }
   }
 
-  .bg-scanlines {
-    position: absolute;
-    inset: 0;
-    display: none;
-    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px);
-    opacity: 0.35;
-  }
-
-  .dark .bg-scanlines {
-    display: block;
-  }
-
   .bg-vignette {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(90, 45, 15, 0.16) 100%);
+    background: radial-gradient(ellipse at 50% 45%, transparent 62%, rgba(90, 45, 15, 0.12) 100%);
   }
 
   .dark .bg-vignette {
@@ -472,13 +497,7 @@
     will-change: transform;
   }
 
-  /* Registration marks, a colour bar and marginalia: the printer's furniture left in the sheet margin. */
-  .bg-dressing {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
+  /* Registration marks: the printer's own crosses, left in the corners of the sheet. */
   .bg-reg {
     position: absolute;
     display: none;
@@ -494,212 +513,8 @@
   .bg-reg-bl { bottom: 18px; left: 18px; }
   .bg-reg-br { bottom: 18px; right: 18px; }
 
-  .bg-bar {
-    position: absolute;
-    display: none;
-    left: 17px;
-    top: 50%;
-    translate: 0 -50%;
-    gap: 4px;
-  }
-
-  .bg-bar i {
-    display: block;
-    width: 8px;
-    height: 15px;
-    background: var(--red);
-    opacity: 0.55;
-  }
-
-  .bg-bar i:nth-child(2) { background: var(--vermilion); }
-  .bg-bar i:nth-child(3) { background: var(--orange); }
-  .bg-bar i:nth-child(4) { background: var(--ink); opacity: 0.35; }
-
-  .bg-slug {
-    position: absolute;
-    display: none;
-    top: 50%;
-    font-family: var(--font-type);
-    font-size: 10px;
-    letter-spacing: 0.34em;
-    text-transform: uppercase;
-    color: var(--slug-ink);
-    writing-mode: vertical-rl;
-    white-space: nowrap;
-  }
-
-  .bg-slug-left { left: 14px; transform: translateY(-50%) rotate(180deg); }
-  .bg-slug-right { right: 14px; transform: translateY(-50%); }
-
   @media (min-width: 1280px) {
     .bg-reg { display: block; }
-  }
-
-  @media (min-width: 1440px) {
-    .bg-bar { display: grid; }
-    .bg-slug { display: block; }
-  }
-
-  /* ----------------------------------------------------------------- scroll wall */
-  /* Ghosted prints and printer's furniture that pass behind the content as the page scrolls. */
-  .scroll-wall {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .wall-item {
-    position: absolute;
-    will-change: transform;
-  }
-
-  /* The prints are ink on the same paper: multiply drops their paper margins and leaves the halftone
-     screen, exactly as a second impression would. (Blend modes are only used on these small prints, never
-     on a full-screen layer.) */
-  .wall-print img {
-    display: block;
-    width: 100%;
-    height: auto;
-    opacity: calc(var(--wall-opacity, 0.34) * 1.6);
-    mix-blend-mode: multiply;
-  }
-
-  /* On the night sheet the cut-outs are paper-coloured, so they stay plain and dimmed. */
-  .dark .wall-print img {
-    mix-blend-mode: normal;
-    opacity: calc(var(--wall-opacity, 0.34) * 0.78);
-  }
-
-  .wall-word {
-    font-family: var(--font-title);
-    font-style: italic;
-    font-weight: 300;
-    line-height: 0.8;
-    white-space: nowrap;
-    color: transparent;
-    -webkit-text-stroke: 1.2px var(--line-strong);
-    opacity: 0.75;
-  }
-
-  .wall-word-display {
-    font-family: var(--font-display);
-    font-style: normal;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    -webkit-text-stroke: 1px var(--line-strong);
-    opacity: 0.62;
-  }
-
-  .wall-strip {
-    padding: 5px 9px;
-    background: var(--scrap);
-    color: var(--ink-black);
-    font-family: var(--font-type);
-    font-size: 11px;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    box-shadow: 0 12px 20px -16px rgba(23, 18, 15, 0.65);
-    rotate: -1.4deg;
-    opacity: 0.88;
-  }
-
-  .wall-disc {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 42% 38%, rgba(184, 54, 28, 0.16), rgba(143, 0, 0, 0.05) 58%, transparent 72%);
-  }
-
-  .wall-disc::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background-image: radial-gradient(circle, var(--screen-ink) 0 0.9px, transparent 1.15px);
-    background-size: 6px 6px;
-    opacity: 0.2;
-  }
-
-  /* At night the disc is lit red and its screen printed in light ink, strong enough to read on the dark sheet. */
-  .dark .wall-disc {
-    background: radial-gradient(circle at 42% 38%, rgba(227, 72, 43, 0.3), rgba(198, 42, 31, 0.1) 58%, transparent 72%);
-  }
-
-  .dark .wall-disc::after {
-    background-image: radial-gradient(circle, var(--screen-ink) 0 1.1px, transparent 1.35px);
-    opacity: 0.5;
-  }
-
-  .wall-arc {
-    aspect-ratio: 1;
-    border-radius: 50%;
-    border: 1px dashed var(--line-strong);
-    opacity: 0.65;
-  }
-
-  /* On the night sheet the outlined words and arcs are printed in light ink (and the display words in the
-     red-orange of the field) heavily enough to be read, not just sensed. */
-  .dark .wall-word {
-    -webkit-text-stroke-color: rgba(241, 236, 228, 0.52);
-    opacity: 0.9;
-  }
-
-  .dark .wall-word-display {
-    -webkit-text-stroke-color: rgba(255, 138, 92, 0.62);
-  }
-
-  .dark .wall-arc {
-    border-color: rgba(241, 236, 228, 0.42);
-  }
-
-  .wall-reg svg {
-    display: block;
-    width: 100%;
-    height: auto;
-    fill: none;
-    stroke: var(--reg-ink);
-    stroke-width: 1;
-    opacity: 0.75;
-  }
-
-  @media (max-width: 900px) {
-    .scroll-wall {
-      display: none;
-    }
-  }
-
-  /* constructivist field strokes and fills */
-  .cf-ray { stroke: var(--ray); stroke-width: 1; }
-  .cf-ray-strong { stroke: var(--ray-strong); stroke-width: 2.5; }
-  .cf-band { fill: var(--band); }
-  .cf-band-stripes { opacity: 0.9; }
-  .cf-band-thin { fill: var(--red); opacity: 0.3; }
-  .cf-ring { fill: none; stroke: var(--gold-bright); stroke-width: 1.5; opacity: 0.55; }
-  .cf-ring-dash { fill: none; stroke: var(--red); stroke-width: 7; stroke-dasharray: 2 14; opacity: 0.5; }
-  .cf-orbit { fill: none; stroke: var(--orbit); stroke-width: 1; stroke-dasharray: 4 9; }
-  .cf-orbit-main { stroke-dasharray: none; stroke-width: 1.4; }
-  .cf-satellite { fill: var(--gold-bright); }
-  .cf-satellite-small { fill: var(--red-bright); }
-  .cf-satellite-wing { stroke: var(--gold-bright); stroke-width: 2; }
-  .cf-star { fill: none; stroke: var(--red); stroke-width: 2.5; }
-  .cf-star-ring { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 1 7; }
-  .cf-screen-dot { fill: var(--screen-ink); }
-  .cf-screen-dots { opacity: 0.5; }
-
-  .dark .cf-screen-dots {
-    opacity: 0.62;
-  }
-  .cf-word {
-    font-family: var(--font-title);
-    font-style: italic;
-    font-weight: 300;
-    font-size: 150px;
-    letter-spacing: 0.06em;
-    fill: none;
-    stroke: var(--word-stroke);
-    stroke-width: 1.2;
   }
 
   /* ------------------------------------------------------------- header */
@@ -3525,39 +3340,6 @@
     padding: 32px 0 28px;
   }
 
-  /* The gazette's wedge, driven into the hero from the right edge behind the copy. */
-  .hero-wedge {
-    position: absolute;
-    top: 12%;
-    right: -6vw;
-    z-index: -1;
-    width: min(78vw, 980px);
-    height: auto;
-    overflow: visible;
-    pointer-events: none;
-    opacity: 0.9;
-  }
-
-  .dark .hero-wedge {
-    opacity: 0.62;
-  }
-
-  .hero-wedge-shadow circle {
-    fill: var(--vermilion);
-  }
-
-  .hero-wedge-screen circle {
-    fill: var(--ink-black);
-  }
-
-  @media (max-width: 719px) {
-    .hero-wedge {
-      top: 4%;
-      width: 120vw;
-      opacity: 0.55;
-    }
-  }
-
   .detail-hero-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -3862,58 +3644,6 @@
     }
   }
 
-  /* The reading rule along the top edge (over the header, which slides away while reading): red ink printed
-     across as the story is read, the black plate trailing behind. */
-  .reading-rule {
-    position: fixed;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 61;
-    height: 18px;
-    pointer-events: none;
-  }
-
-  .reading-rule-red,
-  .reading-rule-ink {
-    position: absolute;
-    right: 0;
-    left: 0;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-
-  .reading-rule-red {
-    top: 0;
-    height: 3px;
-    background: var(--red-bright);
-  }
-
-  .reading-rule-ink {
-    top: 2px;
-    height: 2px;
-    background: var(--ink);
-    opacity: 0.5;
-  }
-
-  .reading-rule-mark {
-    position: absolute;
-    top: 4px;
-    left: 0;
-    translate: -50% 0;
-    color: var(--accent-text);
-    font-family: var(--font-type);
-    font-size: 12px;
-    line-height: 1;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .reading-rule-ink,
-    .reading-rule-mark {
-      display: none;
-    }
-  }
-
   .detail-hero .card-cats {
     margin-bottom: 8px;
   }
@@ -4054,6 +3784,7 @@
   }
 
   .detail-grid {
+    position: relative;
     display: grid;
     gap: 40px;
   }

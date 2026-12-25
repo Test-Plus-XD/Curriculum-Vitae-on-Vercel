@@ -66,7 +66,7 @@ export default function ReadymadeFigure({ work, number, className = '' }: Props)
 
   return (
     <figure className={`readymade readymade-${work} no-print ${className}`} data-state={state}>
-      <div ref={stageRef} className="readymade-stage" data-cursor="">
+      <div ref={stageRef} className="readymade-stage" data-shape-anchor="" data-cursor="">
         {(state === 'loading' || state === 'ready') && <ReadymadeCanvas work={work} onReady={onReady} onFail={onFail} />}
         {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
         <img className="readymade-print" src={`/images/press/${work}.webp`} alt="" draggable={false} />

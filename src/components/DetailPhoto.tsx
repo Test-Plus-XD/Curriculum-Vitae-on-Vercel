@@ -32,7 +32,7 @@ export default function DetailPhoto({ video, caption, credit }: { video: Video; 
 
   return (
     <figure ref={ref} className="detail-photo">
-      <div className="detail-photo-plate">
+      <div className="detail-photo-plate" data-shape-anchor="">
         <InlineVideo video={video} variant="press" />
       </div>
       <figcaption>

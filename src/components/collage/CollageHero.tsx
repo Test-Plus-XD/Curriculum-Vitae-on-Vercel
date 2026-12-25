@@ -161,7 +161,7 @@ export default function CollageHero(props: CollageHeroProps) {
   };
 
   return (
-    <section ref={rootRef} className="collage-hero no-print" aria-label={label} data-fx-hide="">
+    <section ref={rootRef} className="collage-hero no-print" data-shape="wedge" aria-label={label} data-fx-hide="">
       <div className="hero-merz" aria-hidden="true">
         {showScene && <MerzbauScene content={merz} progressRef={progressRef} onFail={onFail} />}
       </div>

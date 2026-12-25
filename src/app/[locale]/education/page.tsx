@@ -34,7 +34,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
 
   return (
     <div className="page page-education">
-      <section className="page-hero has-readymade">
+      <section className="page-hero has-readymade" data-shape="square">
         <p className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
           <Scramble text={t('eyebrow')} />

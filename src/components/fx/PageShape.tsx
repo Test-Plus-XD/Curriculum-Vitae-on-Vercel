@@ -1,0 +1,217 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname } from '@/i18n/navigation';
+import { gsap, prefersReducedMotion, ScrollTrigger } from '@/lib/gsap';
+import { onPageReveal } from '@/lib/reveal';
+import {
+  POSES,
+  bestTurn,
+  entranceOutline,
+  mixOutlines,
+  outlinePoints,
+  scaleOutline,
+  turnOutline,
+  type Box,
+  type Outline,
+  type PoseName,
+} from '@/lib/shapes';
+
+/// How the shape finds its place. A page says which shape it owns with `data-shape="square"` on a section, and may mark
+/// the object the shape stands behind with `data-shape-anchor`. The sections are the shape's cues, in reading order: it
+/// holds the first one's pose and moves to the next as that section scrolls in. On navigation the page changes under the
+/// cover, and once the cover lifts the last page's shape melts into the new one's.
+
+// A section that owns the shape for a while, measured in page coordinates.
+interface Cue {
+  pose: PoseName;
+  top: number;
+  height: number;
+  box: Box;
+  // Where the scroll stands when the pose is at rest.
+  rest: number;
+  // Which point of the outline is paired with the first point of the shape before it.
+  turn: number;
+}
+
+// How quickly the shape catches up with the scroll; higher is stiffer.
+const FOLLOW = 7;
+
+// A gentle start and stop for changes driven by the scroll.
+const smooth = (amount: number) => amount * amount * (3 - 2 * amount);
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+
+// Measures the cues of the page on screen. A pinned scene is measured from its pin, so the scroll it happens to be at when
+// the page is resized does not matter.
+function readCues(height: number): Cue[] {
+  const scroll = window.scrollY;
+  return [...document.querySelectorAll<HTMLElement>('main [data-shape]')].map((element, index) => {
+    const bounds = element.getBoundingClientRect();
+    const anchor = element.querySelector<HTMLElement>('[data-shape-anchor]');
+    const pin = element.querySelector<HTMLElement>('[data-shape-pin]');
+    const place = (anchor ?? element).getBoundingClientRect();
+    const top = bounds.top + scroll;
+    const offset = pin ? place.top - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) : place.top + scroll;
+    const rest = index === 0 ? 0 : top - height * 0.2;
+    return {
+      pose: element.dataset.shape as PoseName,
+      top,
+      height: bounds.height,
+      rest,
+      turn: 0,
+      box: { x: place.left, y: pin ? offset : offset - rest, width: place.width, height: place.height },
+    };
+  });
+}
+
+/**
+ * The page's one solid shape, printed in vermilion behind everything, with a halftone plate slipping out of register behind
+ * it. Drawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is simply
+ * printed on the page and scrolls away with it.
+ */
+export default function PageShape() {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const engine = useRef<{ leave: () => void; arrive: () => void } | null>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    const stage = svg?.parentElement;
+    const ink = svg?.querySelector('[data-ink]');
+    const plate = svg?.querySelector('[data-plate]');
+    if (!svg || !stage || !ink || !plate) return;
+
+    const reduced = prefersReducedMotion();
+    const change = { amount: 1 };
+    let width = 0;
+    let height = 0;
+    let cues: Cue[] = [];
+    let drawn: Outline | null = null;
+    let departed: Outline | null = null;
+    let held = true;
+    let dirty = true;
+    let scroll = window.scrollY;
+    let measuring = 0;
+
+    // The outline of one cue at this moment of the scroll, paired with the shape before it.
+    const outlineOf = (cue: Cue, first: boolean): Outline => {
+      const { drift, outline } = POSES[cue.pose];
+      const travelled = (window.scrollY - cue.rest) * (reduced ? 1 : drift);
+      const progress = reduced ? 0 : clamp01((scroll - (first ? 0 : cue.top)) / Math.max(1, cue.height - height));
+      return turnOutline(outline({ width, height, box: { ...cue.box, y: cue.box.y - travelled } }, progress), cue.turn);
+    };
+
+    // Where the scroll puts the shape: the first pose, then each later one mixed in as its section arrives.
+    const target = (): Outline | null => {
+      if (!cues.length) return null;
+      let outline = outlineOf(cues[0], true);
+      let pose = cues[0].pose;
+      if (!reduced) {
+        for (const cue of cues.slice(1)) {
+          const amount = smooth(clamp01((scroll - (cue.top - height * 0.95)) / (height * 0.75)));
+          if (amount > 0) outline = mixOutlines(outline, outlineOf(cue, false), amount);
+          if (amount > 0.5) pose = cue.pose;
+        }
+      }
+      stage.dataset.pose = pose;
+      return outline;
+    };
+
+    // Prints one frame, if anything has changed since the last.
+    const draw = () => {
+      if (held) return;
+      const live = target();
+      const goal = live ?? (departed ? scaleOutline(departed, 0) : null);
+      if (!goal) return;
+      drawn = departed && change.amount < 1 ? mixOutlines(departed, goal, change.amount) : goal;
+      const points = outlinePoints(drawn);
+      ink.setAttribute('points', points);
+      plate.setAttribute('points', points);
+      // The 404's hole also cuts the window through which the stars are seen.
+      if (stage.dataset.pose === 'hole') stage.style.setProperty('--hole', `polygon(${outlinePoints(drawn, 'px')})`);
+    };
+
+    const tick = (_time: number, elapsed: number) => {
+      const goal = window.scrollY;
+      const settled = Math.abs(goal - scroll) < 0.4;
+      if (settled && scroll === goal && !dirty) return;
+      scroll = settled || reduced ? goal : scroll + (goal - scroll) * (1 - Math.exp((-Math.min(elapsed, 60) / 1000) * FOLLOW));
+      dirty = false;
+      draw();
+    };
+
+    // Measures the window and the page's cues again, and pairs each outline with the one before it.
+    const measure = () => {
+      width = stage.clientWidth;
+      height = stage.clientHeight;
+      cues = readCues(height);
+      let before = change.amount < 1 && departed ? departed : null;
+      cues.forEach((cue, index) => {
+        const { outline } = POSES[cue.pose];
+        const box = { width, height, box: cue.box };
+        cue.turn = before ? bestTurn(before, outline(box, 0)) : 0;
+        before = turnOutline(outline(box, index === 0 ? 1 : 0), cue.turn);
+      });
+      dirty = true;
+    };
+
+    // Layout settles in several steps (fonts, images, pinned tracks); one measurement per frame is enough.
+    const measureSoon = () => {
+      cancelAnimationFrame(measuring);
+      measuring = requestAnimationFrame(() => !held && measure());
+    };
+
+    const melt = gsap.to(change, { amount: 1, duration: 1.25, ease: 'expo.inOut', paused: true, onUpdate: () => void (dirty = true) });
+
+    engine.current = {
+      // The page is about to change: keep the shape as it stands until the cover lifts.
+      leave: () => {
+        held = true;
+      },
+      arrive: () => {
+        held = false;
+        width = stage.clientWidth;
+        height = stage.clientHeight;
+        const cue = readCues(height)[0];
+        departed = drawn ?? (cue ? entranceOutline(cue.pose, { width, height, box: cue.box }) : null);
+        scroll = window.scrollY;
+        change.amount = reduced || !departed ? 1 : 0;
+        measure();
+        if (change.amount < 1) melt.invalidate().restart();
+      },
+    };
+
+    const resized = new ResizeObserver(measureSoon);
+    const main = document.getElementById('main');
+    resized.observe(stage);
+    if (main) resized.observe(main);
+    ScrollTrigger.addEventListener('refresh', measureSoon);
+    gsap.ticker.add(tick);
+
+    return () => {
+      engine.current = null;
+      melt.kill();
+      cancelAnimationFrame(measuring);
+      resized.disconnect();
+      ScrollTrigger.removeEventListener('refresh', measureSoon);
+      gsap.ticker.remove(tick);
+    };
+  }, []);
+
+  useEffect(() => {
+    engine.current?.leave();
+    return onPageReveal(() => engine.current?.arrive());
+  }, [pathname]);
+
+  return (
+    <svg ref={svgRef} className="page-shape" aria-hidden="true">
+      <defs>
+        <pattern id="shape-dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <circle cx="4.5" cy="4.5" r="2.7" />
+        </pattern>
+      </defs>
+      <polygon data-plate="" className="page-shape-plate" fill="url(#shape-dots)" />
+      <polygon data-ink="" className="page-shape-ink" />
+    </svg>
+  );
+}
