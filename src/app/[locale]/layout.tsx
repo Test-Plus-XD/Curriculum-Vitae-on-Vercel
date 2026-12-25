@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { Iansui, LINE_Seed_JP, Noto_Serif_Display, Noto_Serif_HK, Special_Elite, Unbounded } from 'next/font/google';
+import localFont from 'next/font/local';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
@@ -19,11 +20,24 @@ import OpeningSequence from '@/components/opening/OpeningSequence';
 import { OPENING_GATE } from '@/components/opening/gate';
 import '../globals.css';
 
-const title = Noto_Serif_Display({
-  subsets: ['latin', 'cyrillic'],
-  style: ['italic', 'normal'],
-  axes: ['wdth'],
+// Headlines: Noto Serif Display in its black, condensed cut, drawn with the family's own single-storey a. It is served from
+// src/fonts, where the script that makes it is kept with its licence.
+const title = localFont({
+  src: '../../fonts/merz-display.woff2',
+  weight: '700 900',
+  style: 'normal',
+  declarations: [{ prop: 'font-stretch', value: '62.5% 80%' }],
   variable: '--ff-title',
+  display: 'swap',
+  adjustFontFallback: 'Times New Roman',
+});
+
+// The same family's hairline italic, for the CV sheet and the quiet lines under a headline. Its a is single-storey already.
+const titleLight = Noto_Serif_Display({
+  subsets: ['latin'],
+  style: 'italic',
+  axes: ['wdth'],
+  variable: '--ff-title-light',
   display: 'swap',
 });
 
@@ -108,7 +122,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html
       lang={locale === 'zh-hk' ? 'zh-HK' : 'en-GB'}
-      className={`js-fx ${title.variable} ${titleZh.variable} ${en.variable} ${zh.variable} ${display.variable} ${type.variable}`}
+      className={`js-fx ${title.variable} ${titleLight.variable} ${titleZh.variable} ${en.variable} ${zh.variable} ${display.variable} ${type.variable}`}
       data-cover="off"
       suppressHydrationWarning
     >

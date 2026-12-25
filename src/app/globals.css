@@ -4,7 +4,7 @@
 
 @theme {
   --font-title: var(--ff-title), var(--ff-title-zh), var(--ff-zh), "Noto Serif Display", Georgia, serif;
-  --font-title-light: var(--ff-title), var(--ff-zh), "Noto Serif Display", Georgia, serif;
+  --font-title-light: var(--ff-title-light), var(--ff-zh), "Noto Serif Display", Georgia, serif;
   --font-en: var(--ff-en), var(--ff-zh), "LINE Seed JP", system-ui, sans-serif;
   --font-zh: var(--ff-zh), "Iansui", "PingFang HK", "Microsoft JhengHei", sans-serif;
   --font-display: var(--ff-display), var(--ff-zh), "Unbounded", system-ui, sans-serif;
@@ -2116,7 +2116,7 @@
     justify-self: center;
     margin-top: 4px;
     color: var(--ink-2);
-    font-family: var(--font-title);
+    font-family: var(--font-title-light);
     font-size: 16px;
     font-style: italic;
     text-align: center;
@@ -2243,7 +2243,7 @@
 
   .story-deck {
     color: var(--ink-2);
-    font-family: var(--font-title);
+    font-family: var(--font-title-light);
     font-size: 16px;
     font-style: italic;
     line-height: 1.35;
@@ -3781,7 +3781,7 @@
 
   .story-nav-deck {
     color: #5f5446;
-    font-family: var(--font-title);
+    font-family: var(--font-title-light);
     font-size: 15px;
     font-style: italic;
     line-height: 1.35;
