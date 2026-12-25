@@ -19,19 +19,17 @@ import { gsap } from '@/lib/gsap';
 import { eachMaterial, loadModel, measure } from '../assets';
 import type { Work } from './types';
 
-/** World height of the whole readymade, stool foot to rim top. */
+// World height of the whole readymade, stool foot to rim top.
 const HEIGHT = 2.95;
-/** Turned so the wheel reads as an ellipse and the stool in three-quarter view. */
+// Turned so the wheel reads as an ellipse and the stool in three-quarter view.
 const BASE_YAW = 0.62;
 const SPOKES = 32;
-/** The idle speed the wheel settles back to (rad/s). */
+// The idle speed the wheel settles back to (rad/s).
 const IDLE_SPIN = 0.45;
 
-/**
- * After Marcel Duchamp, "Bicycle Wheel" (1913), the first readymade: a front wheel and fork mounted upside
- * down in a kitchen stool. The stool is a scanned, white-painted one; the wheel is built here, with a red rim.
- * It turns slowly on its own, and can be spun by dragging across it, by scrolling, or with the button.
- */
+// After Marcel Duchamp, "Bicycle Wheel" (1913), the first readymade: a front wheel and fork mounted upside
+// down in a kitchen stool. The stool is a scanned, white-painted one; the wheel is built here, with a red rim.
+// It turns slowly on its own, and can be spun by dragging across it, by scrolling, or with the button.
 export const duchamp: Work = async (stage) => {
   const stool = await loadModel('painted_wooden_stool');
   eachMaterial(stool, (m) => {

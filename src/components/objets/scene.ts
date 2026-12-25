@@ -4,19 +4,17 @@ import { eachMaterial, loadModel, measure } from '../readymade/assets';
 import type { Stage } from '../readymade/stage';
 import { FOUND_OBJECTS, type FoundObject } from './objects';
 
-/** Where one object hangs: the string meets the object's top centre at this point, in world units. */
+// Where one object hangs: the string meets the object's top centre at this point, in world units.
 interface Spot {
   x: number;
   y: number;
   z: number;
-  /** Scale multiplier on the object's catalogue size. */
+  // Scale multiplier on the object's catalogue size.
   scale: number;
 }
 
-/**
- * The wide composition: four objects spread along the wire with staggered heights and depths, so the mobile
- * reads as a mobile rather than a row of specimens.
- */
+// The wide composition: four objects spread along the wire with staggered heights and depths, so the mobile
+// reads as a mobile rather than a row of specimens.
 const WIDE: Spot[] = [
   { x: -3.15, y: 1.15, z: 0.35, scale: 0.95 },
   { x: -1.05, y: 0.35, z: -0.6, scale: 1 },
@@ -24,10 +22,8 @@ const WIDE: Spot[] = [
   { x: 3.05, y: 0.3, z: -0.3, scale: 1 },
 ];
 
-/**
- * Phones and zoomed pages: the stage is taller and narrower, so the prints hang deeper — long strings, four
- * different heights — and run a little larger. They fill the mobile stage instead of huddling under the wire.
- */
+// Phones and zoomed pages: the stage is taller and narrower, so the prints hang deeper — long strings, four
+// different heights — and run a little larger. They fill the mobile stage instead of huddling under the wire.
 const NARROW: Spot[] = [
   { x: -1.95, y: 0.75, z: 0.3, scale: 1.02 },
   { x: -0.65, y: -0.35, z: -0.45, scale: 1.08 },
@@ -35,14 +31,14 @@ const NARROW: Spot[] = [
   { x: 2, y: -0.5, z: -0.25, scale: 1 },
 ];
 
-/** Stage widths below this (CSS px) use the phone composition; wider stages use the spread one. */
+// Stage widths below this (CSS px) use the phone composition; wider stages use the spread one.
 const NARROW_STAGE = 640;
 
 function spotsFor(width: number): readonly Spot[] {
   return width < NARROW_STAGE ? NARROW : WIDE;
 }
 
-/** Camera distance and focus height that frame the chosen composition in the current stage box. */
+// Camera distance and focus height that frame the chosen composition in the current stage box.
 interface Framing {
   z: number;
   lookY: number;
@@ -74,27 +70,27 @@ function frameFor(stage: Stage, spots: readonly Spot[]): Framing {
 
 interface Hung {
   spec: FoundObject;
-  /** Index in FOUND_OBJECTS, so each composition picks the right spot even if a model failed to load. */
+  // Index in FOUND_OBJECTS, so each composition picks the right spot even if a model failed to load.
   index: number;
-  /** At the string: pendulum swing. */
+  // At the string: pendulum swing.
   hang: Group;
-  /** Inside the hang: the idle spin. */
+  // Inside the hang: the idle spin.
   spin: Group;
-  /** The print itself, scaled from the object's measured bounds. */
+  // The print itself, scaled from the object's measured bounds.
   body: Group;
-  /** Catalogue size divided by the object's longest measured side (scale before the spot multiplier). */
+  // Catalogue size divided by the object's longest measured side (scale before the spot multiplier).
   unit: number;
-  /** Offset that puts the measured top centre on the hanging point, before scaling. */
+  // Offset that puts the measured top centre on the hanging point, before scaling.
   pivot: { x: number; y: number; z: number };
   spot: Spot;
   phase: number;
-  /** World y of the hanging point, before the entrance offset. */
+  // World y of the hanging point, before the entrance offset.
   baseY: number;
-  /** Damped-spring state for a tap: an angular offset and its velocity. */
+  // Damped-spring state for a tap: an angular offset and its velocity.
   push: { angle: number; vel: number };
-  /** Spin added by the last tap, decaying back to the idle turn. */
+  // Spin added by the last tap, decaying back to the idle turn.
   spinKick: number;
-  /** Entrance offsets, all additive so the idle animation never fights the entrance tween. */
+  // Entrance offsets, all additive so the idle animation never fights the entrance tween.
   fall: { y: number };
   swing: { z: number; x: number };
   twirl: { y: number };
@@ -103,32 +99,30 @@ interface Hung {
 
 export interface ObjetsPiece {
   intro: gsap.core.Timeline;
-  /** Number of objects actually hung (a failed model is left out). */
+  // Number of objects actually hung (a failed model is left out).
   count: number;
-  /** Re-frame the mobile after the stage resizes (browser zoom, rotation); re-hangs on a composition change. */
+  // Re-frame the mobile after the stage resizes (browser zoom, rotation); re-hangs on a composition change.
   layout(): void;
   update(time: number, dt: number): void;
-  /** Pointer position over the stage, -1…1 on both axes (mouse and pen only). */
+  // Pointer position over the stage, -1…1 on both axes (mouse and pen only).
   look(x: number, y: number): void;
-  /** Scroll progress of the figure through the viewport (0…1). */
+  // Scroll progress of the figure through the viewport (0…1).
   scroll(progress: number): void;
-  /** A tap sets the prints swinging and gives their turn a shove. */
+  // A tap sets the prints swinging and gives their turn a shove.
   gust(): void;
-  /** Where object `index` hangs, in CSS px inside the stage. */
+  // Where object `index` hangs, in CSS px inside the stage.
   anchor(index: number, out: { x: number; y: number }): void;
 }
 
 const V = new Vector3();
 
-/**
- * Objets trouvés: four everyday objects hung from a wire, printed through the readymade halftone pass so
- * they arrive as cut-out newspaper photographs rather than as 3D renders. They turn idly, swing on their
- * strings, and settle when the pointer moves across the stage.
- *
- * Two compositions share the same prints: a wide one for the hero's left column, and a deeper phone one for
- * small screens and zoomed pages. The camera frames whichever composition is in use from the measured stage
- * box, and the prints are re-hung when a resize crosses the breakpoint, so browser zoom behaves like a phone.
- */
+// Objets trouvés: four everyday objects hung from a wire, printed through the readymade halftone pass so
+// they arrive as cut-out newspaper photographs rather than as 3D renders. They turn idly, swing on their
+// strings, and settle when the pointer moves across the stage.
+//
+// Two compositions share the same prints: a wide one for the hero's left column, and a deeper phone one for
+// small screens and zoomed pages. The camera frames whichever composition is in use from the measured stage
+// box, and the prints are re-hung when a resize crosses the breakpoint, so browser zoom behaves like a phone.
 export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
   let currentSpots = spotsFor(stage.width);
   const settled = await Promise.allSettled(
@@ -197,7 +191,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
   };
   applyCamera();
 
-  /** Re-hang one print on a spot: position, scale and the offset the string holds it by. */
+  // Re-hang one print on a spot: position, scale and the offset the string holds it by.
   const place = (h: Hung, spot: Spot) => {
     h.spot = spot;
     h.baseY = spot.y;

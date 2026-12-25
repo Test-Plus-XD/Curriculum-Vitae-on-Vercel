@@ -13,11 +13,9 @@ const FACE_HEIGHT = 0.15;
 const REST_PITCH = 0.86;
 const REST_YAW = 0.52;
 
-/**
- * A piece of Hong Kong lead type, mirrored as type is, so that it prints the right way round. It is built from a block, a
- * nick and a face cut from the page's own Ming headline font. It drops onto the page and makes one impression by itself;
- * after that a click turns it face down, presses it and lifts it again.
- */
+// A piece of Hong Kong lead type, mirrored as type is, so that it prints the right way round. It is built from a block, a
+// nick and a face cut from the page's own Ming headline font. It drops onto the page and makes one impression by itself;
+// after that a click turns it face down, presses it and lifts it again.
 export const sort: Work = async (stage) => {
   const family = cssFont('--ff-title-zh', 'serif');
   await Promise.race([

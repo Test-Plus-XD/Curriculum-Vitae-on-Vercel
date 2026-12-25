@@ -15,33 +15,31 @@ import {
   type WebGLRenderer,
 } from 'three';
 
-/**
- * The "photomontage print" pass. The 3D scene is rendered off-screen, then redrawn as if it had been cut out
- * of a two-colour newspaper photograph and pasted on the page:
- *
- * - tones become a 45° black halftone screen; red surfaces print on a second, 15° red screen (slightly
- *   misregistered, as cheap presses do); very dark line work prints solid;
- * - a paper margin follows the silhouette with a wandering, hand-cut edge;
- * - a red halftone "shadow" sits under the cut-out, offset like a misregistered plate.
- *
- * Colours are plain sRGB (the pass writes straight to the canvas) and stay paper-coloured in both themes.
- */
+// The "photomontage print" pass. The 3D scene is rendered off-screen, then redrawn as if it had been cut out
+// of a two-colour newspaper photograph and pasted on the page:
+//
+// - tones become a 45° black halftone screen; red surfaces print on a second, 15° red screen (slightly
+//   misregistered, as cheap presses do); very dark line work prints solid;
+// - a paper margin follows the silhouette with a wandering, hand-cut edge;
+// - a red halftone "shadow" sits under the cut-out, offset like a misregistered plate.
+//
+// Colours are plain sRGB (the pass writes straight to the canvas) and stay paper-coloured in both themes.
 
 export interface PrintOptions {
-  /** Halftone cell, CSS px. */
+  // Halftone cell, CSS px.
   cell: number;
-  /** Width of the paper margin around the cut-out, CSS px. */
+  // Width of the paper margin around the cut-out, CSS px.
   margin: number;
-  /** Offset of the red shadow plate, CSS px (x right, y down). */
+  // Offset of the red shadow plate, CSS px (x right, y down).
   shadow: [number, number];
-  /** Strength of the red shadow plate (0–1). */
+  // Strength of the red shadow plate (0–1).
   shadowStrength: number;
-  /** Tone curve: values below `black` print solid, above `white` print paper. */
+  // Tone curve: values below `black` print solid, above `white` print paper.
   black: number;
   white: number;
-  /** >1 darkens the mid-tones (more ink), <1 lightens them. */
+  // >1 darkens the mid-tones (more ink), <1 lightens them.
   gamma: number;
-  /** Seed for the hand-cut edge. */
+  // Seed for the hand-cut edge.
   seed: number;
 }
 
@@ -56,7 +54,7 @@ const DEFAULTS: PrintOptions = {
   seed: 1.7,
 };
 
-/** Hex colour to raw sRGB components (no colour management: the pass writes display values). */
+// Hex colour to raw sRGB components (no colour management: the pass writes display values).
 function rgb(hex: string) {
   const n = parseInt(hex.replace('#', ''), 16);
   return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);

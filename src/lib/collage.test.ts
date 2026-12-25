@@ -102,7 +102,7 @@ describe('tornSlab', () => {
   });
 });
 
-/** The numbers of an SVG path made only of M/L/Z commands, as [x, y] pairs. */
+// The numbers of an SVG path made only of M/L/Z commands, as [x, y] pairs.
 const pathPoints = (d: string) =>
   d
     .replace(/[MZ]/g, '')

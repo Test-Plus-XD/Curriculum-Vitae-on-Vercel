@@ -1,23 +1,21 @@
-/**
- * The found objects on the mobile: everyday things, scanned and released CC0 on Poly Haven (see
- * ../../public/models/CREDITS.txt). Each one hangs from a string and turns slowly.
- */
+// The found objects on the mobile: everyday things, scanned and released CC0 on Poly Haven (see
+// ../../public/models/CREDITS.txt). Each one hangs from a string and turns slowly.
 export type ObjetKey = 'hammer' | 'spoon' | 'stapler' | 'clock';
 
 export interface FoundObject {
-  /** Message key under `objets.names`. */
+  // Message key under `objets.names`.
   key: ObjetKey;
-  /** Model folder in /public/models. */
+  // Model folder in /public/models.
   model: string;
-  /** Longest side, in world units, before the spot's scale. */
+  // Longest side, in world units, before the spot's scale.
   size: number;
-  /** Idle spin, radians per second (the sign sets the direction). */
+  // Idle spin, radians per second (the sign sets the direction).
   spin: number;
-  /** Turn applied before the object is measured and hung, so it reads well from the camera. */
+  // Turn applied before the object is measured and hung, so it reads well from the camera.
   turn: [number, number, number];
 }
 
-/** Catalogue order, left to right. The layouts in scene.ts are indexed by this array. */
+// Catalogue order, left to right. The layouts in scene.ts are indexed by this array.
 export const FOUND_OBJECTS: FoundObject[] = [
   // The hammer scans upright, head up: it hangs like a plumb bob, cocked a little off the vertical.
   { key: 'hammer', model: 'cross_pein_hammer', size: 2.0, spin: 0.12, turn: [0, 0, 0.14] },

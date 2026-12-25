@@ -25,7 +25,6 @@ function cut(name: string, shapes: ReactNode) {
 // Arrows: a wedge on a bar.
 export const ArrowRight = cut('arrow-right', <path d="M1.5 9.2h10V3L22.5 12l-11 9v-6.2h-10z" />);
 export const ArrowLeft = cut('arrow-left', <path d="M22.5 9.2h-10V3L1.5 12l11 9v-6.2h10z" />);
-export const ArrowDown = cut('arrow-down', <path d="M9.2 1.5v10H3l9 11 9-11h-6.2v-10z" />);
 export const ArrowUpRight = cut('arrow-up-right', <path d="M7.5 2.5h14v14l-4.6-4.6L6.4 22.4 1.6 17.6 12.1 7.100z" />);
 
 // An arrow bent round on itself, for doing something again.
@@ -69,8 +68,7 @@ export const Sun = cut(
 );
 export const Moon = cut('moon', <path d="M14.2 1.200A11 11 0 1 0 22.8 16 9 9 0 0 1 14.2 1.200z" />);
 
-// The contacts: an envelope, a desk telephone and a speech balloon.
-export const Mail = cut('envelope', <path d="M1 3.800h22L12 12.900zM1 7.200l11 9.1 11-9.100v13H1z" />);
+// The contacts: a desk telephone and a speech balloon.
 export const Phone = cut('telephone', <path fillRule="evenodd" d="M1 10.600C1 5 5.6 2.6 12 2.600S23 5 23 10.600h-6.300V7.900H7.300v2.700zM6.6 11.600h10.800L21.4 21.400H2.600zM12 13.600a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.800z" />);
 export const MessageCircle = cut('balloon', <path fillRule="evenodd" d="M1.5 2.500h21v14.200h-10L6 22.500v-5.800H1.500zM8 7.900a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.600zm8 0a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.600z" />);
 

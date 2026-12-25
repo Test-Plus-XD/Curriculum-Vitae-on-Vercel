@@ -1,17 +1,15 @@
-/**
- * Geometry for the opening's ribbon: the torn paper streamer Sputnik trails, which is also a window cut
- * through the opening onto the live page underneath.
- *
- * The streamer follows a centre line sampled from the flight path. At each sample it has a width and a twist;
- * the visible half-width is `width / 2 · cos(twist)`, so the two edges cross where the paper turns over, and
- * the face showing is the vermilion side or the ink side by the sign of the cosine. Each edge carries a small,
- * fixed tear per sample, so the window looks ripped rather than cut.
- *
- * The window is the streamer minus a paper rim along both edges. For the final reveal the whole streamer is
- * scaled about a focus point inside it while that point is carried to the middle of the screen (a camera
- * pushing into the window). Scaling never folds the outline, so an even-odd `clip-path` of "viewport minus
- * window" stays correct all the way until the window covers the screen.
- */
+// Geometry for the opening's ribbon: the torn paper streamer Sputnik trails, which is also a window cut
+// through the opening onto the live page underneath.
+//
+// The streamer follows a centre line sampled from the flight path. At each sample it has a width and a twist;
+// the visible half-width is `width / 2 · cos(twist)`, so the two edges cross where the paper turns over, and
+// the face showing is the vermilion side or the ink side by the sign of the cosine. Each edge carries a small,
+// fixed tear per sample, so the window looks ripped rather than cut.
+//
+// The window is the streamer minus a paper rim along both edges. For the final reveal the whole streamer is
+// scaled about a focus point inside it while that point is carried to the middle of the screen (a camera
+// pushing into the window). Scaling never folds the outline, so an even-odd `clip-path` of "viewport minus
+// window" stays correct all the way until the window covers the screen.
 
 export interface Pt {
   x: number;
@@ -19,35 +17,35 @@ export interface Pt {
 }
 
 export interface RibbonOptions {
-  /** How much of the path has been drawn, 0–1 (the tail stays at the start, the head follows Sputnik). */
+  // How much of the path has been drawn, 0–1 (the tail stays at the start, the head follows Sputnik).
   head: number;
-  /** Full width in px at a point `t` (0 tail – 1 head) along the drawn part. */
+  // Full width in px at a point `t` (0 tail – 1 head) along the drawn part.
   width: (t: number) => number;
-  /** Twist in radians at a point `t` along the drawn part. */
+  // Twist in radians at a point `t` along the drawn part.
   twist: (t: number) => number;
-  /** Width of the paper rim along each edge, px. */
+  // Width of the paper rim along each edge, px.
   rim: number;
-  /** Fixed tear offsets per path sample, px (same length as the centre line). */
+  // Fixed tear offsets per path sample, px (same length as the centre line).
   tear: readonly number[];
-  /** Push-in: scale the streamer by `scale` about `focus`, carrying `focus` to `to` (a camera moving in). */
+  // Push-in: scale the streamer by `scale` about `focus`, carrying `focus` to `to` (a camera moving in).
   focus?: Pt;
   scale?: number;
   to?: Pt;
 }
 
 export interface RibbonFrame {
-  /** The window: a closed polygon path (px), for an even-odd clip-path. Empty when nothing is drawn. */
+  // The window: a closed polygon path (px), for an even-odd clip-path. Empty when nothing is drawn.
   hole: string;
-  /** Rim quads on the vermilion side and on the ink side (many closed sub-paths). */
+  // Rim quads on the vermilion side and on the ink side (many closed sub-paths).
   faceA: string;
   faceB: string;
-  /** Polygon points of the window, for tests and hit checks. */
+  // Polygon points of the window, for tests and hit checks.
   outline: Pt[];
 }
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-/** Catmull–Rom spline through `points`, sampled into `count` points (count ≥ 2). */
+// Catmull–Rom spline through `points`, sampled into `count` points (count ≥ 2).
 export function sampleCurve(points: readonly Pt[], count: number): Pt[] {
   if (points.length < 2) return points.map((p) => ({ ...p }));
   const out: Pt[] = [];
@@ -69,7 +67,7 @@ export function sampleCurve(points: readonly Pt[], count: number): Pt[] {
   return out;
 }
 
-/** Point and direction (radians) at `head` (0–1) along a sampled centre line. */
+// Point and direction (radians) at `head` (0–1) along a sampled centre line.
 export function pointAt(centre: readonly Pt[], head: number): { x: number; y: number; angle: number } {
   const last = centre.length - 1;
   const u = Math.min(1, Math.max(0, head)) * last;
@@ -80,7 +78,7 @@ export function pointAt(centre: readonly Pt[], head: number): { x: number; y: nu
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, angle: Math.atan2(b.y - a.y, b.x - a.x) };
 }
 
-/** Seeded tear offsets for each sample of a centre line. */
+// Seeded tear offsets for each sample of a centre line.
 export function tearOffsets(count: number, seed: number, depth: number): number[] {
   let s = seed % 2147483647 || 1;
   const next = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -152,7 +150,7 @@ export function ribbonGeometry(centre: readonly Pt[], o: RibbonOptions): RibbonF
   return { hole: outline.length > 2 ? poly(outline) : '', faceA, faceB, outline };
 }
 
-/** Even-odd point-in-polygon test. */
+// Even-odd point-in-polygon test.
 export function inside(point: Pt, polygon: readonly Pt[]): boolean {
   let hit = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -163,14 +161,14 @@ export function inside(point: Pt, polygon: readonly Pt[]): boolean {
   return hit;
 }
 
-/** Signed area of a polygon (shoelace), px². */
+// Signed area of a polygon (shoelace), px².
 export function area(polygon: readonly Pt[]): number {
   let sum = 0;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) sum += (polygon[j].x + polygon[i].x) * (polygon[j].y - polygon[i].y);
   return sum / 2;
 }
 
-/** The overlay's clip-path: the whole viewport minus the window (even-odd). */
+// The overlay's clip-path: the whole viewport minus the window (even-odd).
 export function clipPathFor(width: number, height: number, hole: string): string {
   return `path(evenodd, "M0 0H${r1(width)}V${r1(height)}H0Z${hole}")`;
 }

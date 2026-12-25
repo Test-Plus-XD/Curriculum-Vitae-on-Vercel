@@ -17,7 +17,7 @@ import { createPrintPass, type PrintOptions } from './print';
 export interface StageOptions {
   fov?: number;
   print?: Partial<PrintOptions>;
-  /** Highest device pixel ratio to render at (default 2, or 1.5 on touch devices). */
+  // Highest device pixel ratio to render at (default 2, or 1.5 on touch devices).
   maxPixelRatio?: number;
 }
 
@@ -25,21 +25,19 @@ export interface Stage {
   renderer: WebGLRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
-  /** Everything the work adds goes in here (so the stage can dispose it). */
+  // Everything the work adds goes in here (so the stage can dispose it).
   root: Group;
   width: number;
   height: number;
-  /** Render one frame through the print pass. */
+  // Render one frame through the print pass.
   render(): void;
-  /** Measure the host again; returns true if the size changed. */
+  // Measure the host again; returns true if the size changed.
   resize(): boolean;
   dispose(): void;
 }
 
-/**
- * A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
- * (so metal reads as metal), and the photomontage print pass. Throws if WebGL is unavailable.
- */
+// A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
+// (so metal reads as metal), and the photomontage print pass. Throws if WebGL is unavailable.
 export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, options: StageOptions = {}): Stage {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   // Shader compiler chatter (e.g. Direct3D precision notes) only matters while developing.

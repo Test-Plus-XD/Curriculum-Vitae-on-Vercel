@@ -4,11 +4,9 @@ import { useRef, type ReactNode } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 
-/**
- * The CV sheet feeds out like paper from a printer as it is reached: it unrolls top to bottom, registration marks pop in,
- * the header settles and the approval stamp lands last with a small jolt. Purely presentational — print and
- * reduced motion see the finished sheet.
- */
+// The CV sheet feeds out like paper from a printer as it is reached: it unrolls top to bottom, registration marks pop in,
+// the header settles and the approval stamp lands last with a small jolt. Purely presentational — print and
+// reduced motion see the finished sheet.
 export default function SheetIntro({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 

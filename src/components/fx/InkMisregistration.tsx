@@ -4,13 +4,11 @@ import { useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { gsap, useGSAP, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
 
-/**
- * The two halftone screens laid over the page: a black one and a red plate a hair out of register with it.
- * The pointer nudges the red plate (as if the sheet were shifted under the press), scrolling slides a second
- * copy of the red screen under the first so the dots creep, and every navigation knocks the black screen
- * sideways before it settles back into register. Mouse and pen only for the pointer; under reduced motion
- * nothing moves.
- */
+// The two halftone screens laid over the page: a black one and a red plate a hair out of register with it.
+// The pointer nudges the red plate (as if the sheet were shifted under the press), scrolling slides a second
+// copy of the red screen under the first so the dots creep, and every navigation knocks the black screen
+// sideways before it settles back into register. Mouse and pen only for the pointer; under reduced motion
+// nothing moves.
 export default function InkMisregistration() {
   const inkRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);

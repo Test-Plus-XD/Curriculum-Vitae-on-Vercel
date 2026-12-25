@@ -25,11 +25,9 @@ const DEPTH = [0.25, 0.6, 1.2];
 const POINTER_PX = [4, 10, 22];
 const SCROLL_FACTOR = [0.03, 0.08, 0.16];
 
-/**
- * The night sky: stars in three depth layers that drift with the pointer and the scroll and twinkle, with a shooting star
- * now and then. It is only drawn when it can be seen, which is at night or, by day, through the hole in the 404 page
- * (`data-pose="hole"` on the stage). Drawn on the GSAP ticker; reduced motion gets a single still frame.
- */
+// The night sky: stars in three depth layers that drift with the pointer and the scroll and twinkle, with a shooting star
+// now and then. It is only drawn when it can be seen, which is at night or, by day, through the hole in the 404 page
+// (`data-pose="hole"` on the stage). Drawn on the GSAP ticker; reduced motion gets a single still frame.
 export default function CosmosCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
 

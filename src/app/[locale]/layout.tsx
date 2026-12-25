@@ -110,17 +110,18 @@ export const viewport: Viewport = {
   ],
 };
 
-// `js-fx` lets CSS pre-hide elements that GSAP will animate in, so nothing flashes before hydration. It is
-// rendered on <html> directly; without JavaScript the <noscript> style shows everything. The one inline script
-// is the opening's gate: it decides before the first paint whether this visit opens with the title sequence.
 // Cloudflare, which stands in front of the site, replaces every e-mail address in a page with "[email protected]" and a script that
 // puts it back. People never notice, but search engines and assistants are left without a way to reach the owner. These comments
 // are its documented switch for a stretch of a page; React cannot print a comment, so each travels in an element of its own.
 const EMAIL_PLAIN = '<!--email_off-->';
 const EMAIL_PLAIN_END = '<!--/email_off-->';
 
+// Shows everything where there is no JavaScript to bring it in.
 const NO_SCRIPT_CSS = '[data-fx-hide]{opacity:1!important;animation:none!important}';
 
+// The document around every page. `js-fx` lets CSS pre-hide elements that GSAP will animate in, so nothing flashes before hydration.
+// The one inline script is the gate: before the first paint it decides whether the visitor is a machine, which gets the finished page
+// without motion, and whether this visit opens with the title sequence.
 export default async function LocaleLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();

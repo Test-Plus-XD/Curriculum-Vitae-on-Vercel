@@ -13,13 +13,13 @@ import { gsap } from '@/lib/gsap';
 import { cssFont, eachMaterial, fontsReady, loadModel, measure, paint } from '../assets';
 import type { Work } from './types';
 
-/** World height of the bust. */
+// World height of the bust.
 const HEIGHT = 2.5;
 const BASE_YAW = 0.12;
 
 interface Part {
   group: Group;
-  /** Where it is thrown in from (bust units, relative to its place) and how much it spins on the way. */
+  // Where it is thrown in from (bust units, relative to its place) and how much it spins on the way.
   from: { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number };
 }
 
@@ -32,7 +32,7 @@ function part(child: Object3D, x: number, y: number, z: number, rx = 0, ry = 0, 
   return group;
 }
 
-/** A strip that hugs the head along an arc, for the measuring tape pulled across the forehead. */
+// A strip that hugs the head along an arc, for the measuring tape pulled across the forehead.
 function tapeRibbon(segments: number) {
   const cx = -0.004;
   const cz = 0.008;
@@ -62,12 +62,10 @@ function tapeRibbon(segments: number) {
   return geometry;
 }
 
-/**
- * After Raoul Hausmann, "Der Geist unserer Zeit — Mechanischer Kopf" (1920): a head with no thoughts of its
- * own, only the instruments fixed to it. Here a scanned marble bust is fitted with the tools of a programme
- * of study — a pocket watch, a measuring tape pulled across the brow, spectacles, a collapsible cup and a
- * grade card reading 3.8 (Hausmann's read 22).
- */
+// After Raoul Hausmann, "Der Geist unserer Zeit — Mechanischer Kopf" (1920): a head with no thoughts of its
+// own, only the instruments fixed to it. Here a scanned marble bust is fitted with the tools of a programme
+// of study — a pocket watch, a measuring tape pulled across the brow, spectacles, a collapsible cup and a
+// grade card reading 3.8 (Hausmann's read 22).
 export const hausmann: Work = async (stage) => {
   const display = cssFont('--ff-display', 'sans-serif');
   const [bust, watch, tape, specs] = await Promise.all([

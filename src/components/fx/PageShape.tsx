@@ -86,8 +86,8 @@ function readCues(height: number): Cue[] {
 
 // The page's one shape, torn from red paper: the ink, the white core of the paper showing along the rip, and a halftone
 // plate slipping out of register behind them. On the CV a wall of old papers opens in its wake, so the red passes and calm
-// paper stays. It is drawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is simply printed on the page and scrolls
-// away with it, and the wall stays shut.
+// paper stays. It is drawn only when something has moved: a page at rest costs nothing. Under reduced motion the first pose is
+// simply printed on the page and scrolls away with it, and the wall stays shut.
 export default function PageShape() {
   const svgRef = useRef<SVGSVGElement>(null);
   const wallRef = useRef<HTMLDivElement>(null);

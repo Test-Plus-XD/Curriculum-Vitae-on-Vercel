@@ -41,7 +41,7 @@ describe('stillness for machines', () => {
 
   it('recognises automated browsers, crawlers and assistants', () => {
     expect(isStill({ webdriver: true })).toBe(true);
-    for (const name of ['Googlebot/2.1', 'bingbot/2.0', 'ClaudeBot/1.0', 'Claude-User/1.0', 'ChatGPT-User/1.0', 'PerplexityBot/1.0', 'Google-InspectionTool/1.0', 'HeadlessChrome/149.0.0.0', 'Applebot/0.1']) {
+    for (const name of ['Googlebot/2.1', 'bingbot/2.0', 'ClaudeBot/1.0', 'Claude-User/1.0', 'Claude-SearchBot/1.0', 'ChatGPT-User/1.0', 'PerplexityBot/1.0', 'Perplexity-User/1.0', 'Google-InspectionTool/1.0', 'HeadlessChrome/149.0.0.0', 'Applebot/0.1']) {
       expect(isStill({ userAgent: `Mozilla/5.0 (compatible; ${name})` }), name).toBe(true);
     }
   });
@@ -54,6 +54,8 @@ describe('stillness for machines', () => {
   it('leaves people alone, whatever they browse with', () => {
     expect(isStill({})).toBe(false);
     expect(isStill({ userAgent: 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/149.0.0.0 Mobile Safari/537.36' })).toBe(false);
+    // A window inside an assistant's app, with a person in front of it.
+    expect(isStill({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/1.5.0 Chrome/148.0.0.0 Electron/42.0.0 Safari/537.36' })).toBe(false);
     expect(isStill({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Version/19.0 Mobile/15E148 Safari/604.1' })).toBe(false);
   });
 });

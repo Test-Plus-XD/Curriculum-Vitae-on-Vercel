@@ -8,20 +8,16 @@ interface Props {
   children: ReactNode;
   as?: ElementType;
   className?: string;
-  /**
-   * scatter — displaced along a shared +32px diagonal (Dada collage) and springs into place.
-   * collage — the same with a wider +48px displacement.
-   * rise    — a calmer upward reveal, for document-like sections.
-   */
+  // Scatter: displaced along a shared +32px diagonal (Dada collage) and springs into place.
+  // Collage: the same with a wider +48px displacement.
+  // Rise: a calmer upward reveal, for document-like sections.
   variant?: 'scatter' | 'collage' | 'rise';
   stagger?: number;
   id?: string;
 }
 
-/**
- * Animates its direct children into place, staggered, as they scroll into view. Visitors who prefer
- * reduced motion get a plain fade.
- */
+// Animates its direct children into place, staggered, as they scroll into view. Visitors who prefer
+// reduced motion get a plain fade.
 export default function Scatter({ children, as: Tag = 'div', className, variant = 'scatter', stagger = 0.07, id }: Props) {
   const ref = useRef<HTMLElement>(null);
 

@@ -1,12 +1,10 @@
-/**
- * The opening's low-poly solids: a handful of flat-shaded bodies cut from the poster's papers and scattered in
- * depth around the printed poster. The count and arrangement are thrown fresh for each visit — three to five
- * bodies instead of the old fixed seven — so the title sequence reads as a collage being assembled in front of
- * you rather than the same diagram every time.
- *
- * Pure and seeded, like the collage generators, so the arrangement can be tested; poly.ts builds the three.js
- * geometry from these specs.
- */
+// The opening's low-poly solids: a handful of flat-shaded bodies cut from the poster's papers and scattered in
+// depth around the printed poster. The count and arrangement are thrown fresh for each visit — three to five
+// bodies instead of the old fixed seven — so the title sequence reads as a collage being assembled in front of
+// you rather than the same diagram every time.
+//
+// Pure and seeded, like the collage generators, so the arrangement can be tested; poly.ts builds the three.js
+// geometry from these specs.
 import { rng, shuffled } from '@/lib/collage';
 
 export type SolidShape = 'icosahedron' | 'tetrahedron' | 'octahedron' | 'box' | 'dodecahedron' | 'wedge';
@@ -14,23 +12,23 @@ export type SolidPaper = 'red' | 'ink' | 'kraft' | 'paper';
 
 export interface SolidSpec {
   shape: SolidShape;
-  /** Key in the poster paper palette (poly.ts maps it to the printed colours). */
+  // Key in the poster paper palette (poly.ts maps it to the printed colours).
   paper: SolidPaper;
-  /** Centre in world units, before poly.ts applies the tall/narrow spread. */
+  // Centre in world units, before poly.ts applies the tall/narrow spread.
   at: [number, number, number];
-  /** Body radius (half the longest side for the wedge and the box), in world units. */
+  // Body radius (half the longest side for the wedge and the box), in world units.
   radius: number;
-  /** Tumble rates, radians per second. */
+  // Tumble rates, radians per second.
   spin: [number, number, number];
-  /** Phase offset for the idle bob, radians. */
+  // Phase offset for the idle bob, radians.
   phase: number;
 }
 
-/** Fewer bodies than the original seven: enough to frame the poster, few enough to read as one gesture. */
+// Fewer bodies than the original seven: enough to frame the poster, few enough to read as one gesture.
 export const SOLID_MIN = 3;
 export const SOLID_MAX = 5;
 
-/** Where a body may sit: around the edges of the poster, never over the centre column where the name lands. */
+// Where a body may sit: around the edges of the poster, never over the centre column where the name lands.
 const SLOTS: readonly [number, number, number][] = [
   [-3.4, 1.7, 1.6],
   [3.5, -1.6, 2.3],
@@ -47,11 +45,9 @@ const PAPERS: readonly SolidPaper[] = ['red', 'kraft', 'paper'];
 const MIN_RADIUS = 0.36;
 const MAX_RADIUS = 0.78;
 
-/**
- * Pick three to five bodies for one visit. Which slots are used, the jitter on each slot, the bodies' shape,
- * paper, size and tumble are all thrown from the seed; the slots keep the composition balanced and clear of
- * the poster's centre.
- */
+// Pick three to five bodies for one visit. Which slots are used, the jitter on each slot, the bodies' shape,
+// paper, size and tumble are all thrown from the seed; the slots keep the composition balanced and clear of
+// the poster's centre.
 export function makeSolids(seed: number): SolidSpec[] {
   const rand = rng(seed);
   const count = SOLID_MIN + Math.floor(rand() * (SOLID_MAX - SOLID_MIN + 1));

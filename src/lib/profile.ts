@@ -1,10 +1,10 @@
 import { bi } from './i18n-text';
 
-/** Birth month only — used to calculate the age. The birth date itself is never displayed. */
+// Birth month only — used to calculate the age. The birth date itself is never displayed.
 const BIRTH_YEAR = 2005;
 const BIRTH_MONTH = 5;
 
-/** Age in whole years, evaluated in Hong Kong time (UTC+8). */
+// Age in whole years, evaluated in Hong Kong time (UTC+8).
 export function getAge(now: Date = new Date()): number {
   const hk = new Date(now.getTime() + 8 * 60 * 60 * 1000);
   const year = hk.getUTCFullYear();
@@ -43,7 +43,7 @@ export interface ContactLink {
   label: string;
   // The label on the Chinese pages, where it is a description and not an address or a name.
   labelZh?: string;
-  /** Short form printed on paper, where links cannot be clicked. */
+  // Short form printed on paper, where links cannot be clicked.
   print: string;
   href: string;
 }

@@ -12,7 +12,7 @@ export type WorkName = ReadymadeName | 'sort';
 export interface WorkEntry {
   build: Work;
   stage?: StageOptions;
-  /** Horizontal drags act on the piece (a click still triggers its action). */
+  // Horizontal drags act on the piece (a click still triggers its action).
   drag?: boolean;
 }
 

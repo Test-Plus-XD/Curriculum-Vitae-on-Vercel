@@ -19,7 +19,7 @@ import { SKILL_GROUPS, EXPERIENCE, ACHIEVEMENTS } from './cv';
 import { parseYouTube } from './youtube';
 import type { Bilingual } from './i18n-text';
 
-/** Walk any value and collect every { en, zh } pair inside it. */
+// Walk any value and collect every { en, zh } pair inside it.
 function bilinguals(value: unknown, out: Bilingual[] = []): Bilingual[] {
   if (value && typeof value === 'object') {
     const o = value as Record<string, unknown>;

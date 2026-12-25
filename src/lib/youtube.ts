@@ -1,10 +1,10 @@
 export interface YouTubeRef {
   id: string;
-  /** YouTube Shorts are vertical (9:16). */
+  // YouTube Shorts are vertical (9:16).
   isShort: boolean;
 }
 
-/** Parse youtu.be/{id}, youtube.com/shorts/{id} and youtube.com/watch?v={id} URLs. */
+// Parse youtu.be/{id}, youtube.com/shorts/{id} and youtube.com/watch?v={id} URLs.
 export function parseYouTube(url: string): YouTubeRef | null {
   try {
     const u = new URL(url);

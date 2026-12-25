@@ -1,5 +1,6 @@
-// Browsers driven by a program, and crawlers by name. "Cubot" is a make of telephone, not a robot.
-const MACHINES = '(^|[^u])bot|youbot|crawl|spider|slurp|headless|lighthouse|google-inspection|googleother|chatgpt|claude|perplexity';
+// Browsers driven by a program, and crawlers and assistants by the names they fetch pages under. "Cubot" is a make of telephone, not a
+// robot, and an assistant's own app may show the site to a person, so the bare names of the assistants are not enough.
+const MACHINES = '(^|[^u])bot|youbot|crawl|spider|slurp|headless|lighthouse|google-inspection|googleother|chatgpt-user|claude-|perplexity-user';
 
 /// The pre-paint gate. It runs as an inline script in <head>, before the first paint, and settles two things.
 ///

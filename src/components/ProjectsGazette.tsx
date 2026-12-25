@@ -39,32 +39,32 @@ const WEEKDAYS = {
   zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
 };
 
-/** The day of the week of an ISO date, worked out by hand so server and browser print the same dateline. */
+// The day of the week of an ISO date, worked out by hand so server and browser print the same dateline.
 function weekday(iso: string, locale: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return WEEKDAYS[locale === 'zh-hk' ? 'zh' : 'en'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 type View = { section: Section; page: number };
 type Role = 'lead' | 'side' | 'wide' | 'brief';
-/** A page turn waiting for React to render the page it reveals. */
+// A page turn waiting for React to render the page it reveals.
 type Turn =
-  /** `clickY`: where on screen the dog-ear was clicked (the hand holds the page there); null from the pager. */
+  // The place on screen where the dog-ear was clicked (`clickY`: the hand holds the page there); null from the pager.
   | { kind: 'forward'; leaf: HTMLElement; height: number; clickY: number | null }
   | { kind: 'back'; leaf: HTMLElement; under: HTMLElement; height: number }
-  /** The leaf follows a drag on the dog-eared corner; the drag itself finishes or cancels the turn. */
+  // The leaf follows a drag on the dog-eared corner; the drag itself finishes or cancels the turn.
   | { kind: 'manual'; leaf: HTMLElement; height: number }
-  /** A drag let go too early: the leaf has fallen back, and the page under it is printed again. */
+  // A drag let go too early: the leaf has fallen back, and the page under it is printed again.
   | { kind: 'cancel'; leaf: HTMLElement }
   | { kind: 'fade' };
 
 const SPINE = { transformOrigin: '0% 50%', transformPerspective: TURN_PERSPECTIVE };
-/** The hand's angle reaching up from below to the dog-eared corner, and reaching in from the side (deg). */
+// The hand's angle reaching up from below to the dog-eared corner, and reaching in from the side (deg).
 const FROM_BELOW = -4;
 const FROM_SIDE = -62;
 
-/** Lissitzky's wedge through the nameplate (800 × 190 box): the two corners of its base and its tip. */
+// Lissitzky's wedge through the nameplate (800 × 190 box): the two corners of its base and its tip.
 const WEDGE_PATH = 'M750 112 L50 50 L750 178 Z';
-/** The middle of the wedge's base, which it is driven from. */
+// The middle of the wedge's base, which it is driven from.
 const WEDGE_BASE = '750 145';
 
 // The nameplate's letters, left to right (painter's order puts them in the document out of order).
@@ -74,18 +74,16 @@ function mastLetters(mast: Element): SVGPathElement[] {
   );
 }
 
-/** The wedge strikes home: the name shudders and every letter is knocked along its line and springs back. */
+// The wedge strikes home: the name shudders and every letter is knocked along its line and springs back.
 function jolt(tl: gsap.core.Timeline, name: Element | null, letters: Element[], wedge: Element | null, at: gsap.Position) {
   tl.fromTo(wedge, { scale: 1.06 }, { scale: 1, svgOrigin: WEDGE_BASE, duration: 0.55, ease: 'elastic.out(1, 0.4)', immediateRender: false }, at)
     .fromTo(name, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.25)', immediateRender: false, clearProps: 'transform' }, at)
     .fromTo(letters, { x: -15 }, { x: 0, duration: 0.9, ease: 'elastic.out(1, 0.3)', stagger: { each: 0.04, from: 'end' }, immediateRender: false }, at);
 }
 
-/**
- * The masthead is set like hot metal: the letters drop into the forme askew and are knocked square, the red
- * plate goes down after the black one and out of register, the wedge is driven through the name from its base
- * (the letters jolt on impact), the ears are stamped on, the dateline opens from the centre and the motto is typed.
- */
+// The masthead is set like hot metal: the letters drop into the forme askew and are knocked square, the red
+// plate goes down after the black one and out of register, the wedge is driven through the name from its base
+// (the letters jolt on impact), the ears are stamped on, the dateline opens from the centre and the motto is typed.
 function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline {
   const q = gsap.utils.selector(mast);
   const letters = mastLetters(mast);
@@ -124,14 +122,12 @@ function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline 
   return tl;
 }
 
-/** How many of the measured facts each big story prints, and how many tools a small one has room for. */
+// How many of the measured facts each big story prints, and how many tools a small one has room for.
 const FIGURES: Partial<Record<Role, number>> = { lead: 4, wide: 3 };
 const SHORT_STACK = 6;
 
-/**
- * One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. The big
- * stories also print their strongest measured facts, so the space beside a long story carries news of its own.
- */
+// One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. The big
+// stories also print their strongest measured facts, so the space beside a long story carries news of its own.
 function Story({ project, role, facts }: { project: Project; role: Role; facts?: Highlight[] }) {
   const locale = useLocale();
   const t = useTranslations('projects');
@@ -252,7 +248,7 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
   );
 }
 
-/** A turning leaf: a front face (a copy of the page being turned, if any) and a newsprint back. */
+// A turning leaf: a front face (a copy of the page being turned, if any) and a newsprint back.
 function makeLeaf(page: HTMLElement | null): HTMLElement {
   const leaf = document.createElement('div');
   leaf.className = 'gazette-leaf';
@@ -276,10 +272,8 @@ function makeLeaf(page: HTMLElement | null): HTMLElement {
   return leaf;
 }
 
-/**
- * Pose a hand-turned leaf at `theta` radians over the spine (0 lying on the page, π turned over): it lifts
- * and bows most when upright, its shade deepens as it rises and the shadow it casts fades as it leaves.
- */
+// Pose a hand-turned leaf at `theta` radians over the spine (0 lying on the page, π turned over): it lifts
+// and bows most when upright, its shade deepens as it rises and the shadow it casts fades as it leaves.
 function poseLeaf(leaf: HTMLElement, theta: number, cast: HTMLElement | null) {
   const turned = theta / Math.PI;
   const lift = Math.sin(theta);
@@ -296,11 +290,9 @@ function poseLeaf(leaf: HTMLElement, theta: number, cast: HTMLElement | null) {
 
 let copies = 0;
 
-/**
- * A static, inert copy of a rendered page (nothing focusable, hidden from assistive tech). Ids are dropped,
- * except the masthead's screens and gradient, which are renamed with their fills so the copy still prints
- * them once the original page is gone.
- */
+// A static, inert copy of a rendered page (nothing focusable, hidden from assistive tech). Ids are dropped,
+// except the masthead's screens and gradient, which are renamed with their fills so the copy still prints
+// them once the original page is gone.
 function copyPage(page: HTMLElement): HTMLElement {
   const copy = page.cloneNode(true) as HTMLElement;
   const suffix = `-copy${++copies}`;
@@ -316,14 +308,12 @@ function copyPage(page: HTMLElement): HTMLElement {
   return copy;
 }
 
-/**
- * The projects as a broadsheet: a masthead and section index over pages of stories — the front page leads
- * with one story and a sidebar of two, every later page runs a wide story over three briefs. Choosing a
- * section prints that section's edition; moving between pages turns the page in 3D (the old page is copied
- * into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
- * the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
- * The paper itself stays paper-coloured in both themes (light grey at night).
- */
+// The projects as a broadsheet: a masthead and section index over pages of stories — the front page leads
+// with one story and a sidebar of two, every later page runs a wide story over three briefs. Choosing a
+// section prints that section's edition; moving between pages turns the page in 3D (the old page is copied
+// into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
+// the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
+// The paper itself stays paper-coloured in both themes (light grey at night).
 export default function ProjectsGazette({ projects, facts, issueDate }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
   const locale = useLocale();
   const t = useTranslations('projects');
@@ -336,13 +326,13 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
   const cornerRef = useRef<HTMLButtonElement>(null);
   const handRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
-  /** The hand that turns the pages; null until it has first been on the paper. */
+  // The hand that turns the pages; null until it has first been on the paper.
   const rig = useRef<HandRig | null>(null);
-  /** Ends the hand's peek at the corner (its boil and its tween) when a turn takes the hand over. */
+  // Ends the hand's peek at the corner (its boil and its tween) when a turn takes the hand over.
   const stopPeek = useRef<() => void>(() => {});
   const turnRef = useRef<Turn | null>(null);
   const playing = useRef<gsap.core.Animation | null>(null);
-  /** When a corner drag last ended, so the click that follows it does not turn a second page. */
+  // When a corner drag last ended, so the click that follows it does not turn a second page.
   const draggedAt = useRef(0);
 
   const sections: Section[] = ['all', ...CATEGORIES];
@@ -369,7 +359,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
     live.current = { view, page, last };
   });
 
-  /** Put the hand on the paper to hold `page` (the element that turns) from `side`; none under reduced motion. */
+  // Put the hand on the paper to hold `page` (the element that turns) from `side`; none under reduced motion.
   const holdPage = (page: HTMLElement, side: 1 | -1, hold: Hold): HandRig | null => {
     const hand = handRef.current;
     const plate = plateRef.current;
@@ -382,7 +372,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
     return rig.current;
   };
 
-  /** Clear a finished (or abandoned) turn: copies, held height, transforms, shadow; then re-measure scrolling. */
+  // Clear a finished (or abandoned) turn: copies, held height, transforms, shadow; then re-measure scrolling.
   const finishTurn = (leaf: HTMLElement, under?: HTMLElement) => {
     const stage = stageRef.current;
     leaf.remove();
@@ -606,7 +596,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
         type Hand = { leaf: HTMLElement; from: View; left: number; width: number; start: number; theta: number; leftward: boolean };
         let hand: Hand | null = null;
         let lastX = 0;
-        /** Pose the page-turning hand under the pointer (or where it let go) on the dragged leaf. */
+        // Pose the page-turning hand under the pointer (or where it let go) on the dragged leaf.
         const holdAt = (theta: number, x?: number, y?: number) => {
           const held = rig.current;
           if (!held) return;

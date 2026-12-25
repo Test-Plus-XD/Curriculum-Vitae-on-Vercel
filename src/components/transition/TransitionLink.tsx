@@ -6,11 +6,11 @@ import { usePageTransition } from './TransitionProvider';
 
 type Props = Omit<ComponentProps<typeof Link>, 'href'> & {
   href: string;
-  /** Destination name shown on the transition cover. */
+  // Destination name shown on the transition cover.
   label?: string;
 };
 
-/** A locale-aware link that plays the page transition. Modified clicks and same-page links behave normally. */
+// A locale-aware link that plays the page transition. Modified clicks and same-page links behave normally.
 export default function TransitionLink({ href, label, onClick, locale, ...rest }: Props) {
   const { navigate } = usePageTransition();
   const pathname = usePathname();

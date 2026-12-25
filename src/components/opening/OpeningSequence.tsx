@@ -10,36 +10,34 @@ import type { PolyPiece } from './poly';
 import type { HandPiece } from './scene';
 import { buildOpening, LABELS } from './timeline';
 
-/** If the timeline stalls (throttled frames), finish anyway this long after the end label. */
+// If the timeline stalls (throttled frames), finish anyway this long after the end label.
 const FAILSAFE_MS = (LABELS.end + 1.9) * 1000;
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
-/** Counts runs of the opening, so a revert can tell a Strict Mode remount from a real stop. */
+// Counts runs of the opening, so a revert can tell a Strict Mode remount from a real stop.
 let runs = 0;
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
 };
 
-/** Run `fn` when the browser is next idle (or after `timeout` ms at the latest). */
+// Run `fn` when the browser is next idle (or after `timeout` ms at the latest).
 function whenIdle(fn: () => void, timeout: number) {
   const w = window as IdleWindow;
   if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout });
   else window.setTimeout(fn, 60);
 }
 
-/**
- * The title sequence on a fresh visit. The markup is server-rendered (so the first paint is already the black
- * sheet) but only shown when the pre-paint gate set `html[data-opening="on"]`; otherwise this renders nothing.
- *
- * While it plays, `data-cover="on"` holds every entrance animation back. Just after Sputnik leaves the hand
- * (the `reveal` beat) the cover is lifted and `fx:reveal` is dispatched from a fresh task, so the page does its
- * entrance set-up while the ribbon is still a thin streak and is mid-entrance when the window widens. Heavy
- * page work (WebGL scenes) waits for `fx:opening-end`, sent once the overlay has been taken down. Any key,
- * click, tap, wheel or touch scroll skips to the page.
- *
- * Everything lives in one GSAP context: the master timeline, and the 3D hand's tweens (added to the master once
- * three.js and the model have loaded — or, if they are late, the baked print rises instead).
- */
+// The title sequence on a fresh visit. The markup is server-rendered (so the first paint is already the black
+// sheet) but only shown when the pre-paint gate set `html[data-opening="on"]`; otherwise this renders nothing.
+//
+// While it plays, `data-cover="on"` holds every entrance animation back. Just after Sputnik leaves the hand
+// (the `reveal` beat) the cover is lifted and `fx:reveal` is dispatched from a fresh task, so the page does its
+// entrance set-up while the ribbon is still a thin streak and is mid-entrance when the window widens. Heavy
+// page work (WebGL scenes) waits for `fx:opening-end`, sent once the overlay has been taken down. Any key,
+// click, tap, wheel or touch scroll skips to the page.
+//
+// Everything lives in one GSAP context: the master timeline, and the 3D hand's tweens (added to the master once
+// three.js and the model have loaded — or, if they are late, the baked print rises instead).
 export default function OpeningSequence() {
   const t = useTranslations('opening');
   const zh = useLocale() === 'zh-hk';

@@ -13,17 +13,15 @@ type State = 'waiting' | 'loading' | 'ready' | 'failed';
 
 interface Props {
   work: ReadymadeName;
-  /** Catalogue number on the label. */
+  // Catalogue number on the label.
   number: number;
   className?: string;
 }
 
-/**
- * A "readymade": a 3D object printed as a halftone photomontage cut-out. Its museum label is one line that opens to tell
- * the story on request, with the piece's own action beside it. The WebGL code
- * (and three.js) is only fetched once the page is idle and the figure is near the viewport; until then a
- * baked print of the same piece stands in, and stays for good if WebGL is unavailable. Screen only.
- */
+// A "readymade": a 3D object printed as a halftone photomontage cut-out. Its museum label is one line that opens to tell
+// the story on request, with the piece's own action beside it. The WebGL code
+// (and three.js) is only fetched once the page is idle and the figure is near the viewport; until then a
+// baked print of the same piece stands in, and stays for good if WebGL is unavailable. Screen only.
 export default function ReadymadeFigure({ work, number, className = '' }: Props) {
   const t = useTranslations('readymade');
   const stageRef = useRef<HTMLDivElement>(null);

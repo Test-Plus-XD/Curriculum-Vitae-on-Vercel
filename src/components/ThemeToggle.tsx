@@ -11,10 +11,8 @@ type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { ready: Promise<void> };
 };
 
-/**
- * Light/dark switch. Where the View Transitions API exists, the new theme spreads out from the button as an
- * expanding circle; elsewhere (or with reduced motion) it switches instantly.
- */
+// Light/dark switch. Where the View Transitions API exists, the new theme spreads out from the button as an
+// expanding circle; elsewhere (or with reduced motion) it switches instantly.
 export default function ThemeToggle() {
   const t = useTranslations('controls');
   const { resolvedTheme, setTheme } = useTheme();

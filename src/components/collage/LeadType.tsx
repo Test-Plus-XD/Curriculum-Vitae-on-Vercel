@@ -7,11 +7,9 @@ import { isOpening, onPageSettled } from '@/lib/reveal';
 const loadCanvas = () => import('../readymade/ReadymadeCanvas');
 const ReadymadeCanvas = dynamic(loadCanvas, { ssr: false });
 
-/**
- * The piece of lead type on the landing page, printed through the same halftone pass as the readymades. A baked print
- * stands in until the page has settled and the live one is drawn, so the 3D code never competes with the first paint or
- * the opening's last frames; while the opening plays, only the code is fetched.
- */
+// The piece of lead type on the landing page, printed through the same halftone pass as the readymades. A baked print
+// stands in until the page has settled and the live one is drawn, so the 3D code never competes with the first paint or
+// the opening's last frames; while the opening plays, only the code is fetched.
 export default function LeadType() {
   const [state, setState] = useState<'waiting' | 'loading' | 'ready' | 'failed'>('waiting');
 

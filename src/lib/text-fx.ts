@@ -1,4 +1,4 @@
-/** Pure helpers for the character-level text effects (kept free of DOM and GSAP so they can be unit tested). */
+// Pure helpers for the character-level text effects (kept free of DOM and GSAP so they can be unit tested).
 
 export type Segment =
   | { type: 'word'; chars: string[] }
@@ -30,17 +30,17 @@ export function segmentText(text: string): Segment[] {
   return segments;
 }
 
-/** Reassemble segments; used by tests to prove segmentation is lossless. */
+// Reassemble segments; used by tests to prove segmentation is lossless.
 export function joinSegments(segments: Segment[]): string {
   return segments.map((s) => (s.type === 'word' ? s.chars.join('') : s.type === 'space' ? ' ' : s.char)).join('');
 }
 
-/** Number of animated glyphs (spaces excluded). */
+// Number of animated glyphs (spaces excluded).
 export function glyphCount(segments: Segment[]): number {
   return segments.reduce((n, s) => n + (s.type === 'word' ? s.chars.length : s.type === 'char' ? 1 : 0), 0);
 }
 
-/** Park–Miller style generator: seed = (seed × 16807 + 11) mod 2147483647, mapped to [-1, 1]. */
+// Park–Miller style generator: seed = (seed × 16807 + 11) mod 2147483647, mapped to [-1, 1].
 export function createRandom(seed: number): () => number {
   let s = Math.abs(Math.floor(seed)) % 2147483647 || 1;
   return () => {
@@ -74,7 +74,7 @@ export function makeDisplacements(count: number, intensity: number, seed: number
 
 const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 
-/** First-paint displacement: scaled down so the text stays readable, with x/y clamped to ±2px. */
+// First-paint displacement: scaled down so the text stays readable, with x/y clamped to ±2px.
 export function initialDisplacement(d: Displacement, intensity: number): Displacement {
   const f = 0.125 * intensity;
   return {
@@ -93,32 +93,28 @@ export const GLITCH_CHARS =
 
 export const BAUHAUS_GLYPHS = '■▲●■▲●│─';
 
-/** Pick one replacement glyph. Traditional Chinese uses only geometric forms; English mixes ~⅓ geometric. */
+// Pick one replacement glyph. Traditional Chinese uses only geometric forms; English mixes ~⅓ geometric.
 export function glitchGlyph(isChinese: boolean, random: () => number = Math.random): string {
   const pool = isChinese || random() < 0.34 ? BAUHAUS_GLYPHS : GLITCH_CHARS;
   const chars = Array.from(pool);
   return chars[Math.floor(random() * chars.length)];
 }
 
-/** One frame of the glitch reveal: characters before `progress` are resolved, spaces are preserved. */
+// One frame of the glitch reveal: characters before `progress` are resolved, spaces are preserved.
 export function glitchFrame(text: string, progress: number, isChinese: boolean, random: () => number = Math.random): string {
   return Array.from(text)
     .map((ch, i) => (ch === ' ' || i < progress ? ch : glitchGlyph(isChinese, random)))
     .join('');
 }
 
-/**
- * How long each noise glyph stays on screen before it is swapped for another, in milliseconds. Every glyph
- * gets its own hold of 70–130 % of this, so they never flip in unison. Raise it to slow the flicker further;
- * lower it for a faster, more frantic scramble. (How quickly the real text resolves is a separate setting:
- * the `speed` prop of GlitchText / Scramble, in milliseconds per character.)
- */
+// How long each noise glyph stays on screen before it is swapped for another, in milliseconds. Every glyph
+// gets its own hold of 70–130 % of this, so they never flip in unison. Raise it to slow the flicker further;
+// lower it for a faster, more frantic scramble. (How quickly the real text resolves is a separate setting:
+// the `speed` prop of GlitchText / Scramble, in milliseconds per character.)
 export const GLITCH_GLYPH_HOLD_MS = 110;
 
-/**
- * Stateful version of `glitchFrame` for animation loops: each unresolved character keeps its noise glyph
- * until its own hold time has passed, instead of changing on every frame.
- */
+// Stateful version of `glitchFrame` for animation loops: each unresolved character keeps its noise glyph
+// until its own hold time has passed, instead of changing on every frame.
 export function createGlitchCycler(
   isChinese: boolean,
   holdMs: number = GLITCH_GLYPH_HOLD_MS,

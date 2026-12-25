@@ -1,72 +1,68 @@
-/**
- * The hand that turns the gazette's pages: the opening's halftone print of the WebXR hand (a cut-out with a
- * paper margin and a red shadow plate, public/images/opening/hand.webp) pasted over the paper. It is posed by
- * hand, frame by frame, from the turning page, and placed by the view: the broadsheet is taller than the window
- * and its far corner swings out of sight in perspective, so the hand holds the page's free edge at a fixed
- * height on screen (where the dog-ear was clicked, or a little below the middle for the pager) and rides the
- * edge across, growing as the page lifts towards the reader. Dragging the corner, the hand is under the pointer.
- *
- * Dada, not Disney: the cut-out "boils" like stop-motion collage (pasted down again, slightly askew, on every
- * step), and a second red halftone plate of its silhouette slips behind it, out of register, as it moves.
- */
+// The hand that turns the gazette's pages: the opening's halftone print of the WebXR hand (a cut-out with a
+// paper margin and a red shadow plate, public/images/opening/hand.webp) pasted over the paper. It is posed by
+// hand, frame by frame, from the turning page, and placed by the view: the broadsheet is taller than the window
+// and its far corner swings out of sight in perspective, so the hand holds the page's free edge at a fixed
+// height on screen (where the dog-ear was clicked, or a little below the middle for the pager) and rides the
+// edge across, growing as the page lifts towards the reader. Dragging the corner, the hand is under the pointer.
+//
+// Dada, not Disney: the cut-out "boils" like stop-motion collage (pasted down again, slightly askew, on every
+// step), and a second red halftone plate of its silhouette slips behind it, out of register, as it moves.
 
-/** The page turn's perspective (px), shared with the leaf's transform. */
+// The page turn's perspective (px), shared with the leaf's transform.
 export const TURN_PERSPECTIVE = 2600;
 
-/** The print's fingertip (the middle finger's tip) as a fraction of the image: the point that holds the page. */
+// The print's fingertip (the middle finger's tip) as a fraction of the image: the point that holds the page.
 const GRIP = { x: 0.37, y: 0.41 };
-/** The print's aspect ratio (907 × 1350). */
+// The print's aspect ratio (907 × 1350).
 const ASPECT = 1350 / 907;
-/** From the fingertip down the arm to the wrist, in the unrotated print (a unit vector). */
+// From the fingertip down the arm to the wrist, in the unrotated print (a unit vector).
 const ARM = { x: 0.22, y: 0.976 };
-/** Stop-motion: how long each pasting of the cut-out holds (ms). */
+// Stop-motion: how long each pasting of the cut-out holds (ms).
 const STEP_MS = 90;
-/** How far the red plate sits off the black print (px, before perspective). */
+// How far the red plate sits off the black print (px, before perspective).
 const PLATE_OFFSET = { x: 7, y: 6 };
-/** A forward turn lifts the leaf by up to 10 px and skews it by up to 1.6° (see poseLeaf and the turn timeline). */
+// A forward turn lifts the leaf by up to 10 px and skews it by up to 1.6° (see poseLeaf and the turn timeline).
 const LEAF_LIFT = 10;
 const LEAF_SKEW = (1.6 * Math.PI) / 180;
 
-/** How the hand holds the page. */
+// How the hand holds the page.
 export interface Hold {
-  /** The hand's angle (deg): about -4 reaching up from below, about -62 reaching in from the side. */
+  // The hand's angle (deg): about -4 reaching up from below, about -62 reaching in from the side.
   angle: number;
-  /** The height on screen (viewport px) at which the hand holds the page's free edge as it turns. */
+  // The height on screen (viewport px) at which the hand holds the page's free edge as it turns.
   screenY: number;
 }
 
 export interface HandRig extends Hold {
   hand: HTMLElement;
   plate: HTMLElement;
-  /** The box the page turns in (the gazette's stage); the hand is positioned inside it. */
+  // The box the page turns in (the gazette's stage); the hand is positioned inside it.
   stage: HTMLElement;
-  /** The turning page's size (px), read once per turn. */
+  // The turning page's size (px), read once per turn.
   width: number;
   height: number;
-  /** The print's width on screen (px). */
+  // The print's width on screen (px).
   size: number;
-  /** 1: a right hand turning forward; -1: a left hand turning back (the print mirrored). */
+  // 1: a right hand turning forward; -1: a left hand turning back (the print mirrored).
   side: 1 | -1;
-  /** While the corner is dragged: the pointer (viewport px), which the hand follows instead of the edge. */
+  // While the corner is dragged: the pointer (viewport px), which the hand follows instead of the edge.
   pointer: { x: number; y: number } | null;
-  /** 0: holding the page; 1: withdrawn back up its arm, out of the way. */
+  // 0: holding the page; 1: withdrawn back up its arm, out of the way.
   reach: number;
-  /** 0–1. */
+  // 0–1.
   alpha: number;
-  /** The red plate's lagging pose; null until the hand is first drawn. */
+  // The red plate's lagging pose; null until the hand is first drawn.
   lag: { x: number; y: number; r: number; s: number } | null;
 }
 
-/** A fixed pseudo-random number in [0, 1) for each stop-motion step. */
+// A fixed pseudo-random number in [0, 1) for each stop-motion step.
 function rand(n: number): number {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
 
-/**
- * Ready the hand to hold `page` (the element that turns, inside `stage`) from `side`. A hand already on the
- * paper (peeking at the corner) keeps its place, so a click or a drag carries on from the peek.
- */
+// Ready the hand to hold `page` (the element that turns, inside `stage`) from `side`. A hand already on the
+// paper (peeking at the corner) keeps its place, so a click or a drag carries on from the peek.
 export function takeHand(
   hand: HTMLElement,
   plate: HTMLElement,
@@ -103,7 +99,7 @@ function place(el: HTMLElement, rig: HandRig, x: number, y: number, rotation: nu
   el.style.transform = `translate(${x - GRIP.x * w}px, ${y - GRIP.y * h}px) rotate(${rotation}deg) scale(${scale * rig.side}, ${scale})`;
 }
 
-/** Draw the hand holding a page turned `theta` radians over the spine (0 lying flat, π turned over). */
+// Draw the hand holding a page turned `theta` radians over the spine (0 lying flat, π turned over).
 export function poseHand(rig: HandRig, theta: number, now = performance.now()) {
   const { width: W, height: H, side, size } = rig;
   const box = rig.stage.getBoundingClientRect();
@@ -151,7 +147,7 @@ export function poseHand(rig: HandRig, theta: number, now = performance.now()) {
   rig.plate.style.opacity = String(rig.alpha * 0.9);
 }
 
-/** Take the hand off the paper at once. */
+// Take the hand off the paper at once.
 export function dropHand(rig: HandRig | null) {
   if (!rig) return;
   rig.alpha = 0;

@@ -30,18 +30,16 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { gsap } from '@/lib/gsap';
 import { makeSolids, type SolidShape } from './solids';
 
-/**
- * The opening's low-poly layer: one full-screen, transparent Three.js canvas over the printed poster. It holds
- * three to five flat-shaded solids — Platonic bodies and a five-sided wedge, cut from the poster's own papers and
- * outlined in ink — that tumble at different depths while the virtual camera moves, so the flat poster gains
- * parallax; and the low-poly Sputnik that flies the ribbon once it leaves the hand. Which bodies turn up, where
- * they hang and how large they are is thrown fresh for every visit (see solids.ts).
- *
- * No halftone pass here (it would cost too much full-screen): lightly reflective poster colours and brushed-metal
- * linework echo the printed SVG art. Built from primitives, so there is nothing to load.
- */
+// The opening's low-poly layer: one full-screen, transparent Three.js canvas over the printed poster. It holds
+// three to five flat-shaded solids — Platonic bodies and a five-sided wedge, cut from the poster's own papers and
+// outlined in ink — that tumble at different depths while the virtual camera moves, so the flat poster gains
+// parallax; and the low-poly Sputnik that flies the ribbon once it leaves the hand. Which bodies turn up, where
+// they hang and how large they are is thrown fresh for every visit (see solids.ts).
+//
+// No halftone pass here (it would cost too much full-screen): lightly reflective poster colours and brushed-metal
+// linework echo the printed SVG art. Built from primitives, so there is nothing to load.
 
-/** Poster colours in sRGB; ink stays reserved for fine linework and Sputnik's antennae. */
+// Poster colours in sRGB; ink stays reserved for fine linework and Sputnik's antennae.
 const PAPER = {
   red: '#c8231a',
   ink: '#2a221d',
@@ -57,7 +55,7 @@ interface Solid {
   phase: number;
 }
 
-/** The virtual camera shared with the poster: pan in px, roll in degrees, zoom as a scale. */
+// The virtual camera shared with the poster: pan in px, roll in degrees, zoom as a scale.
 export interface Camera2D {
   x: number;
   y: number;
@@ -66,11 +64,11 @@ export interface Camera2D {
 }
 
 export interface PolyPiece {
-  /** How many solids this visit's arrangement threw (three to five). */
+  // How many solids this visit's arrangement threw (three to five).
   count: number;
-  /** Advance the solids and follow the virtual camera. */
+  // Advance the solids and follow the virtual camera.
   update(time: number, dt: number): void;
-  /** Place the flying Sputnik at a screen point (px) heading along `angle` (radians, screen space). */
+  // Place the flying Sputnik at a screen point (px) heading along `angle` (radians, screen space).
   fly(x: number, y: number, angle: number): void;
   render(): void;
   resize(): void;
@@ -85,7 +83,7 @@ function outlined(geometry: BufferGeometry, color: string, edges: LineBasicMater
   return group;
 }
 
-/** The body for one spec: the same primitives as before, sized from the spec's radius. */
+// The body for one spec: the same primitives as before, sized from the spec's radius.
 function solidGeometry(shape: SolidShape, radius: number): BufferGeometry {
   switch (shape) {
     case 'icosahedron':
@@ -104,7 +102,7 @@ function solidGeometry(shape: SolidShape, radius: number): BufferGeometry {
   }
 }
 
-/** Creates the layer; returns a factory that adds its tweens to the master timeline. Throws without WebGL. */
+// Creates the layer; returns a factory that adds its tweens to the master timeline. Throws without WebGL.
 export function buildPoly(
   canvas: HTMLCanvasElement,
   host: HTMLElement,

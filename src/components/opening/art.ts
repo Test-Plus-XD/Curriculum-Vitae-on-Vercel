@@ -1,24 +1,22 @@
 import { tornCirclePath, tornPolygonPath, tornSlab } from '@/lib/collage';
 
-/**
- * Coordinates for the opening's two printed compositions. Scene A (the constructivist poster) is drawn in a
- * 1600 × 900 view box around the nucleus `N`; scene B (the collage the hand rises into) in its own 1600 × 900
- * box. Every scrap is torn by a fixed seed, so server and client draw the same paper.
- */
+// Coordinates for the opening's two printed compositions. Scene A (the constructivist poster) is drawn in a
+// 1600 × 900 view box around the nucleus `N`; scene B (the collage the hand rises into) in its own 1600 × 900
+// box. Every scrap is torn by a fixed seed, so server and client draw the same paper.
 
 export const VIEW_W = 1600;
 export const VIEW_H = 900;
 export const WIDE_VIEWBOX = `0 0 ${VIEW_W} ${VIEW_H}`;
-/** Portrait screens see a narrower, taller window onto scene A, so the whole poster fits the width. */
+// Portrait screens see a narrower, taller window onto scene A, so the whole poster fits the width.
 export const TALL_VIEWBOX = '370 -430 860 1720';
 
-/** The nucleus: every scene-A shape is placed relative to this point. */
+// The nucleus: every scene-A shape is placed relative to this point.
 export const N = { x: 800, y: 430 };
 
 type P = [number, number];
 const poly = (points: P[], seed: number, depth = 3.5, step = 18) => tornPolygonPath(points, seed, depth, step);
 
-/** Rotate a list of points about the origin by `deg`. */
+// Rotate a list of points about the origin by `deg`.
 function turn(points: P[], deg: number): P[] {
   const a = (deg * Math.PI) / 180;
   const c = Math.cos(a);
@@ -30,7 +28,7 @@ function shift(points: P[], dx: number, dy: number): P[] {
   return points.map(([x, y]) => [x + dx, y + dy]);
 }
 
-/** An annular arc (a thick C) of mid-radius r and thickness w, from a0 to a1 degrees. */
+// An annular arc (a thick C) of mid-radius r and thickness w, from a0 to a1 degrees.
 function arcBand(r: number, w: number, a0: number, a1: number, steps = 40): P[] {
   const outer: P[] = [];
   const inner: P[] = [];
@@ -42,17 +40,17 @@ function arcBand(r: number, w: number, a0: number, a1: number, steps = 40): P[] 
   return [...outer, ...inner.reverse()];
 }
 
-/** A full ellipse as an SVG path (one stroke, so DrawSVG can draw it in). */
+// A full ellipse as an SVG path (one stroke, so DrawSVG can draw it in).
 export function ellipse(rx: number, ry: number) {
   return `M ${-rx},0 a ${rx},${ry} 0 1,0 ${rx * 2},0 a ${rx},${ry} 0 1,0 ${-rx * 2},0`;
 }
 
 // ------------------------------------------------------------------ scene A: the morph (hard cuts)
 export const MORPH = {
-  /** The two discs that part as the lamp comes up. */
+  // The two discs that part as the lamp comes up.
   inkDisc: tornCirclePath(30, 101, 2.5),
   redDot: tornCirclePath(13, 102, 1.5),
-  /** A red lightning bolt (zig-zag) beside the disc. */
+  // A red lightning bolt (zig-zag) beside the disc.
   bolt: poly(shift([[-18, -70], [26, -10], [4, -6], [30, 64], [-22, -2], [0, -6]], 40, 4), 103, 2.5, 12),
   sliver: poly([[-6, -60], [12, -4], [-2, 0], [10, 58], [-12, 2], [0, -2]], 104, 2, 12),
   triangle: poly([[-70, 0], [46, -64], [46, 64]], 105, 3.5),
@@ -66,40 +64,40 @@ export const MORPH = {
 export const POSTER = {
   nucleusR: 62,
   nucleus: tornCirclePath(62, 201, 3),
-  /** The thick ink C-ring around the nucleus, open on the right. */
+  // The thick ink C-ring around the nucleus, open on the right.
   ring: poly(arcBand(176, 40, 24, 334), 202, 2.5, 22),
   orbits: [
     { rx: 120, ry: 206, rotate: -28, draw: '0% 82%' },
     { rx: 214, ry: 74, rotate: 18, draw: '0% 100%' },
     { rx: 196, ry: 86, rotate: -52, draw: '0% 100%' },
   ],
-  /** Lissitzky's wedge: from far off the top-left corner to a point at the nucleus. */
+  // Lissitzky's wedge: from far off the top-left corner to a point at the nucleus.
   wedge: poly([[-10, -12], [-520, -520], [-370, -610]], 203, 4, 26),
-  /** The kraft strip inside the wedge, printed with dots. */
+  // The kraft strip inside the wedge, printed with dots.
   wedgeStrip: poly([[-28, -34], [-200, -196], [-150, -250]], 204, 2.5, 18),
   stripes: [0, 1, 2].map((i) => ({ x1: -470 + i * 16, y1: -470 + i * 12, x2: -270 + i * 16, y2: -330 + i * 12 })),
   triangle: poly([[-420, -250], [-300, -196], [-386, -168]], 205, 2.5, 14),
   goldDisc: tornCirclePath(30, 206, 2),
   goldDiscAt: { x: 392, y: -118 },
   goldSquare: poly(turn([[-26, -26], [26, -26], [26, 26], [-26, 26]], 22), 207, 2, 12),
-  /** The long ink bar with its stepped block, and the short vermilion bar that crosses it. */
+  // The long ink bar with its stepped block, and the short vermilion bar that crosses it.
   bar: poly(turn([[-440, 84], [580, 84], [580, 104], [-440, 104]], -1.6), 208, 1.8, 30),
   barStep: poly(turn([[-170, 68], [-100, 68], [-100, 86], [-170, 86]], -1.6), 209, 1.5, 12),
   redBar: poly(turn([[330, 104], [520, 104], [520, 124], [330, 124]], -12), 210, 1.8, 16),
   redSquare: poly(turn([[-22, -22], [22, -22], [22, 22], [-22, 22]], 12), 211, 1.6, 10),
   redSquareAt: { x: 448, y: 150 },
-  /** 3 × 3 dial grid, top right; one dial missing, three with hands. */
+  // 3 × 3 dial grid, top right; one dial missing, three with hands.
   dials: Array.from({ length: 9 }, (_, i) => ({ col: i % 3, row: Math.floor(i / 3) }))
     .filter((d) => !(d.col === 0 && d.row === 2))
     .map((d, i) => ({ x: 470 + d.col * 62, y: -320 + d.row * 62, hand: [2, 5, 7].includes(i) ? (i * 47) % 360 : null })),
   slugAt: { x: 540, y: 62 },
-  /** Where the caption starts (left, baseline), in view-box units, and its size. */
+  // Where the caption starts (left, baseline), in view-box units, and its size.
   captionAt: { x: -410, y: 172 },
   captionSize: 40,
-  /** The rising ink wedge with its label strip, from below. */
+  // The rising ink wedge with its label strip, from below.
   riser: poly([[6, 12], [-250, 560], [-110, 600]], 212, 3.5, 24),
   riserStrip: poly([[-178, 470], [-148, 474], [-196, 560], [-226, 556]], 213, 1.5, 12),
-  /** Slabs that fan in round the nucleus as the poster tilts (red, ink, kraft). */
+  // Slabs that fan in round the nucleus as the poster tilts (red, ink, kraft).
   slabs: [
     { d: poly([[0, -20], [1300, -360], [1300, -80]], 214, 5, 40), cls: 'op-red' },
     { d: poly([[0, 10], [1300, 40], [1300, 360]], 215, 5, 40), cls: 'op-ink' },
@@ -107,7 +105,7 @@ export const POSTER = {
   ],
 };
 
-/** The steel pen nib at the wedge's point (drawn pointing along +x, then turned to the wedge). */
+// The steel pen nib at the wedge's point (drawn pointing along +x, then turned to the wedge).
 export const NIB = {
   body: 'M0 0 L-46 -15 C-60 -16 -72 -9 -76 0 C-72 9 -60 16 -46 15 Z',
   slit: 'M0 0 L-38 0',
@@ -116,7 +114,7 @@ export const NIB = {
 };
 
 // ------------------------------------------------------------------ scene B: the collage
-/** Shukhov's hyperboloid radio tower as straight lattice lines (Moscow, 1922). */
+// Shukhov's hyperboloid radio tower as straight lattice lines (Moscow, 1922).
 export function shukhovLines(cx: number, top: number, bottom: number, rTop: number, rBottom: number, count = 18) {
   const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
   for (let k = 0; k < count; k++) {
@@ -139,7 +137,7 @@ export function shukhovLines(cx: number, top: number, bottom: number, rTop: numb
   return lines.map((l) => ({ x1: Math.round(l.x1 * 10) / 10, y1: l.y1, x2: Math.round(l.x2 * 10) / 10, y2: l.y2 }));
 }
 
-/** A cog wheel outline with `teeth` teeth. */
+// A cog wheel outline with `teeth` teeth.
 export function cogPath(r: number, teeth: number, depth: number) {
   const pts: string[] = [];
   const steps = teeth * 4;
@@ -169,7 +167,7 @@ export const COLLAGE = {
   cloud:
     'M478 622 C470 576 520 560 548 578 C556 532 618 524 640 562 C664 530 724 540 726 590 C760 588 774 630 746 652 L746 700 L478 700 Z',
   swoosh: 'M548 412 C590 380 640 384 668 418 C640 404 600 404 548 412 Z',
-  /** Hong Kong skyline in the cloud: Bank of China Tower facets, IFC, and the rest. */
+  // Hong Kong skyline in the cloud: Bank of China Tower facets, IFC, and the rest.
   skyline: [
     'M492 700 V660 H508 V700 Z',
     'M512 700 V640 H526 V700 Z',
@@ -187,5 +185,5 @@ export const COLLAGE = {
   cog: { x: 236, y: 640, r: 190 },
 };
 
-/** A wedge of paper in the whip band, torn along its long edges. */
+// A wedge of paper in the whip band, torn along its long edges.
 export const WHIP_SLAB = tornSlab(1922, [0, 8], [96, 100], 10);

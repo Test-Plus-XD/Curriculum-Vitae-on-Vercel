@@ -14,11 +14,11 @@ import { gsap } from '@/lib/gsap';
 import type { Work } from './types';
 
 const TACKS = 14;
-/** Seen from slightly below, three-quarters on, so the tacks read as spikes rather than dots. */
+// Seen from slightly below, three-quarters on, so the tacks read as spikes rather than dots.
 const BASE_PITCH = -0.52;
 const BASE_YAW = 0.55;
 
-/** Outline of a flat-iron soleplate (pointed nose at +x), `k` scales it. */
+// Outline of a flat-iron soleplate (pointed nose at +x), `k` scales it.
 function soleplate(k: number) {
   const s = new Shape();
   s.moveTo(-0.75 * k, -0.42 * k);
@@ -32,11 +32,9 @@ function soleplate(k: number) {
   return s;
 }
 
-/**
- * After Man Ray, "Cadeau" (Gift, 1921): a flat-iron with a row of tacks glued to its sole — a useful object
- * made useless, which suits a page that does not exist. Built from primitives; the tacks are hammered in one
- * by one when it arrives.
- */
+// After Man Ray, "Cadeau" (Gift, 1921): a flat-iron with a row of tacks glued to its sole — a useful object
+// made useless, which suits a page that does not exist. Built from primitives; the tacks are hammered in one
+// by one when it arrives.
 export const manRay: Work = async (stage) => {
   // Cast iron a little lighter than life, so its form prints as halftone instead of a solid black shape.
   const iron = new MeshStandardMaterial({ color: '#6b625b', metalness: 0.45, roughness: 0.5 });

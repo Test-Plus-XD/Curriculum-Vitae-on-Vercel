@@ -10,16 +10,14 @@ import type { Piece } from './works/types';
 
 interface Props {
   work: WorkName;
-  /** Receives the piece's action once it is running (null again on unmount). */
+  // Receives the piece's action once it is running (null again on unmount).
   onReady: (act: (() => void) | null) => void;
   onFail: () => void;
 }
 
-/**
- * The WebGL side of a readymade: creates the stage, builds the piece, plays its entrance once the page is
- * revealed and the figure is in view, and drives it every frame while visible. All GSAP work lives in one
- * context, reverted on unmount; the stage disposes every geometry, material and texture.
- */
+// The WebGL side of a readymade: creates the stage, builds the piece, plays its entrance once the page is
+// revealed and the figure is in view, and drives it every frame while visible. All GSAP work lives in one
+// context, reverted on unmount; the stage disposes every geometry, material and texture.
 export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const locale = useLocale();

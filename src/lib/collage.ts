@@ -1,24 +1,22 @@
-/**
- * Seeded generators for the Dada collage. Everything here is deterministic for a given seed, so the server
- * and the client render identical markup (no hydration mismatches) and the collage looks the same on every
- * visit — like a pasted-up poster rather than random noise.
- */
+// Seeded generators for the Dada collage. Everything here is deterministic for a given seed, so the server
+// and the client render identical markup (no hydration mismatches) and the collage looks the same on every
+// visit — like a pasted-up poster rather than random noise.
 import { createRandom } from './text-fx';
 
-/** Uniform generator in [0, 1). */
+// Uniform generator in [0, 1).
 export function rng(seed: number): () => number {
   const r = createRandom(seed);
   return () => (r() + 1) / 2;
 }
 
-/** FNV-1a string hash, for turning ids and text into seeds. */
+// FNV-1a string hash, for turning ids and text into seeds.
 export function hashSeed(text: string): number {
   let h = 2166136261;
   for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return Math.abs(h) || 1;
 }
 
-/** Fisher–Yates shuffle with a seeded generator; returns a new array. */
+// Fisher–Yates shuffle with a seeded generator; returns a new array.
 export function shuffled<T>(items: readonly T[], seed: number): T[] {
   const rand = rng(seed);
   const out = [...items];
@@ -33,18 +31,16 @@ export type Side = 'top' | 'right' | 'bottom' | 'left';
 
 interface TornOptions {
   sides?: Side[];
-  /** Maximum tear depth in px (the edge is eaten inwards, never outwards). */
+  // Maximum tear depth in px (the edge is eaten inwards, never outwards).
   depth?: number;
-  /** Points per torn side. */
+  // Points per torn side.
   teeth?: number;
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
 
-/**
- * A CSS `clip-path: polygon(...)` whose chosen sides look hand-torn. Points along a torn side alternate
- * between shallow fibres and deeper bites, measured in px inwards so the scrap never overflows its box.
- */
+// A CSS `clip-path: polygon(...)` whose chosen sides look hand-torn. Points along a torn side alternate
+// between shallow fibres and deeper bites, measured in px inwards so the scrap never overflows its box.
 export function tornClipPath(seed: number, { sides = ['top', 'bottom'], depth = 6, teeth = 22 }: TornOptions = {}): string {
   const rand = rng(seed);
   const torn = new Set(sides);
@@ -82,10 +78,8 @@ const PAPERS: RansomPaper[] = ['paper', 'red', 'ink', 'paper', 'news', 'red', 'k
 // The typewriter face is too distressed at display sizes, so cut-out letters use the other three.
 const FONTS: RansomFont[] = ['display', 'title', 'display', 'body', 'title'];
 
-/**
- * Ransom-note styling for each character: every letter looks cut from a different printed source (paper,
- * typeface, size, angle). Adjacent letters never share a paper, so the word always reads as a collage.
- */
+// Ransom-note styling for each character: every letter looks cut from a different printed source (paper,
+// typeface, size, angle). Adjacent letters never share a paper, so the word always reads as a collage.
 export function ransomGlyphs(text: string, seed: number): RansomGlyph[] {
   const rand = rng(seed);
   let previous: RansomPaper | null = null;
@@ -155,11 +149,9 @@ type Point2 = [number, number];
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10);
 
-/**
- * An SVG path (`d`) for a polygon cut out of paper by hand: every edge is split into short runs and each
- * point is nudged across the edge by up to `depth` user units (shallow fibres with an occasional deeper bite),
- * so a clean geometric shape reads as torn. Deterministic for a seed, so server and client draw the same scrap.
- */
+// An SVG path (`d`) for a polygon cut out of paper by hand: every edge is split into short runs and each
+// point is nudged across the edge by up to `depth` user units (shallow fibres with an occasional deeper bite),
+// so a clean geometric shape reads as torn. Deterministic for a seed, so server and client draw the same scrap.
 export function tornPolygonPath(points: readonly Point2[], seed: number, depth = 4, step = 16): string {
   const rand = rng(seed);
   const out: Point2[] = [];
@@ -179,7 +171,7 @@ export function tornPolygonPath(points: readonly Point2[], seed: number, depth =
   return `M${out.map(([x, y]) => `${fmt(x)} ${fmt(y)}`).join('L')}Z`;
 }
 
-/** A torn paper disc of radius `r` centred on the origin, as an SVG path; the tear only ever eats inwards. */
+// A torn paper disc of radius `r` centred on the origin, as an SVG path; the tear only ever eats inwards.
 export function tornCirclePath(r: number, seed: number, depth = 3, teeth = 56): string {
   const rand = rng(seed);
   const pts: string[] = [];
@@ -191,11 +183,9 @@ export function tornCirclePath(r: number, seed: number, depth = 3, teeth = 56): 
   return `M${pts.join('L')}Z`;
 }
 
-/**
- * A slanted slab with hand-torn long edges, for the page-transition cover. The left edge runs from
- * `left[0]`% at the top to `left[1]`% at the bottom (likewise the right edge); every point is nudged up to
- * `depth` px sideways so the edge looks ripped rather than cut.
- */
+// A slanted slab with hand-torn long edges, for the page-transition cover. The left edge runs from
+// `left[0]`% at the top to `left[1]`% at the bottom (likewise the right edge); every point is nudged up to
+// `depth` px sideways so the edge looks ripped rather than cut.
 export function tornSlab(seed: number, left: [number, number], right: [number, number], depth = 14, teeth = 28): string {
   const rand = rng(seed);
   const pts: string[] = [];

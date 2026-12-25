@@ -7,20 +7,18 @@ const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, [data-
 // The negative stays held only while the pointer remains within this radius of its press point.
 const INVERT_HOLD_MOVE_THRESHOLD = 10;
 
-/**
- * A targeting reticle that trails the pointer and locks onto interactive elements (rotating 45° and
- * widening). While it is actually on screen it becomes the pointer: html.cursor-fx hides the system cursor
- * (see the cursor block in globals.css). It never hides the system cursor where that would cost
- * accessibility — a coarse pointer, reduced motion, forced colours, or a page whose scripts never ran all
- * keep the system cursor — and the class comes back off the moment the reticle stops. Fine pointers, full
- * motion only.
- *
- * The dot is the hotspot, so it is written straight from the pointer event (no tween, no wait for the next
- * tick); only the ring trails. A left press also prints the page in negative around the pointer: a disc that
- * fades from full strength at the centre to nothing at its rim, opens with a ripple, holds while the button is
- * down and ripples away on release (`.cursor-invert`, backdrop filters just beneath the reticle, so the
- * reticle itself is never inverted).
- */
+// A targeting reticle that trails the pointer and locks onto interactive elements (rotating 45° and
+// widening). While it is actually on screen it becomes the pointer: html.cursor-fx hides the system cursor
+// (see the cursor block in globals.css). It never hides the system cursor where that would cost
+// accessibility — a coarse pointer, reduced motion, forced colours, or a page whose scripts never ran all
+// keep the system cursor — and the class comes back off the moment the reticle stops. Fine pointers, full
+// motion only.
+//
+// The dot is the hotspot, so it is written straight from the pointer event (no tween, no wait for the next
+// tick); only the ring trails. A left press also prints the page in negative around the pointer: a disc that
+// fades from full strength at the centre to nothing at its rim, opens with a ripple, holds while the button is
+// down and ripples away on release (`.cursor-invert`, backdrop filters just beneath the reticle, so the
+// reticle itself is never inverted).
 export default function CursorReticle() {
   const ref = useRef<HTMLDivElement>(null);
   const invertRef = useRef<HTMLDivElement>(null);

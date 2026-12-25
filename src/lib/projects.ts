@@ -7,7 +7,7 @@ export type VideoKind = 'presentation' | 'operation' | 'demo';
 
 export interface Video {
   url: string;
-  /** ISO date (YYYY-MM-DD) the video was recorded or published. */
+  // ISO date (YYYY-MM-DD) the video was recorded or published.
   date: string;
   kind: VideoKind;
   title: Bilingual;
@@ -16,7 +16,7 @@ export interface Video {
 export interface Milestone {
   date: string;
   title: Bilingual;
-  /** The source marks this date as a placeholder; show it as approximate. */
+  // The source marks this date as a placeholder; show it as approximate.
   approximate?: boolean;
 }
 
@@ -51,7 +51,7 @@ export interface Project {
   coauthored?: CoAuthorship;
   tagline: Bilingual;
   categories: Category[];
-  /** One or two sentences for cards and the CV page. */
+  // One or two sentences for cards and the CV page.
   summary: Bilingual;
   description: Bilingual;
   details?: Bilingual[];
@@ -570,17 +570,17 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/** Route ids for /projects/[id]. */
+// Route ids for /projects/[id].
 export const PROJECT_IDS: string[] = PROJECTS.map((p) => p.id);
 
-/** Projects shown on the CV landing page. */
+// Projects shown on the CV landing page.
 export const FEATURED_IDS = ['pourrice', 'steam-platform', '2d-chess'];
 
 export function getProject(id: string): Project | undefined {
   return PROJECTS.find((p) => p.id === id);
 }
 
-/** Newest videos first. */
+// Newest videos first.
 export function videosNewestFirst(project: Project): Video[] {
   return [...project.videos].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -589,11 +589,9 @@ export type TimelineEntry =
   | { type: 'milestone'; date: string; milestone: Milestone }
   | { type: 'video'; date: string; video: Video };
 
-/**
- * Milestones and videos merged into one list, newest first. On the same day, videos come before a
- * milestone (milestones mark where work started, so they sit below that day's results); otherwise the
- * order in the data is kept.
- */
+// Milestones and videos merged into one list, newest first. On the same day, videos come before a
+// milestone (milestones mark where work started, so they sit below that day's results); otherwise the
+// order in the data is kept.
 export function buildTimeline(project: Project): TimelineEntry[] {
   const entries: TimelineEntry[] = [
     ...project.milestones.map((m) => ({ type: 'milestone' as const, date: m.date, milestone: m })),
@@ -603,17 +601,15 @@ export function buildTimeline(project: Project): TimelineEntry[] {
   return entries.sort((a, b) => b.date.localeCompare(a.date) || rank(a) - rank(b));
 }
 
-/**
- * Lay a list out as newspaper pages: the front page carries `front` stories (a lead and its sidebar), every
- * page after it `inner`. Never returns an empty edition: no stories still makes one empty front page.
- */
+// Lay a list out as newspaper pages: the front page carries `front` stories (a lead and its sidebar), every
+// page after it `inner`. Never returns an empty edition: no stories still makes one empty front page.
 export function paginateEdition<T>(items: T[], front = 3, inner = 4): T[][] {
   const pages: T[][] = [items.slice(0, front)];
   for (let i = front; i < items.length; i += inner) pages.push(items.slice(i, i + inner));
   return pages;
 }
 
-/** The latest dated thing in a set of projects (a video or a milestone), as an ISO date. */
+// The latest dated thing in a set of projects (a video or a milestone), as an ISO date.
 export function latestFiling(projects: Project[]): string | undefined {
   const dates = projects.flatMap((p) => [...p.videos.map((v) => v.date), ...p.milestones.map((m) => m.date)]);
   return dates.sort().at(-1);

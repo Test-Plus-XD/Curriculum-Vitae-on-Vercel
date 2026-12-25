@@ -15,26 +15,22 @@ import { gsap } from '@/lib/gsap';
 import { eachMaterial, loadModel } from '../readymade/assets';
 import type { Stage } from '../readymade/stage';
 
-/**
- * The opening's 3D piece: a sculpted right hand rising out of the collage with Sputnik balanced on its
- * fingertips, two orbit rings turning round the ball. It is printed through the readymade halftone pass, so it
- * arrives as a newspaper cut-out like the readymades. At `launch` the fingers open, the rings collapse and the
- * 3D Sputnik is hidden: the 2D Sputnik takes over from the projected `anchor()` and flies the ribbon.
- *
- * The hand is the WebXR "generic hand" (MIT, see public/models/CREDITS.txt). Its 25 joints are siblings under
- * the armature (WebXR reports every joint in hand space), so they are re-parented into finger chains first;
- * then each joint can be bent about its own x axis and the rest of the finger follows.
- */
+// The opening's 3D piece: a sculpted right hand rising out of the collage with Sputnik balanced on its
+// fingertips, two orbit rings turning round the ball. It is printed through the readymade halftone pass, so it
+// arrives as a newspaper cut-out like the readymades. At `launch` the fingers open, the rings collapse and the
+// 3D Sputnik is hidden: the 2D Sputnik takes over from the projected `anchor()` and flies the ribbon.
+//
+// The hand is the WebXR "generic hand" (MIT, see public/models/CREDITS.txt). Its 25 joints are siblings under
+// the armature (WebXR reports every joint in hand space), so they are re-parented into finger chains first;
+// then each joint can be bent about its own x axis and the rest of the finger follows.
 
 const FINGERS = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger'] as const;
 const PHALANGES = ['metacarpal', 'phalanx-proximal', 'phalanx-intermediate', 'phalanx-distal', 'tip'] as const;
 const THUMB = ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip'] as const;
 
-/**
- * The cradling pose: per finger, the bend of each joint (radians about its local x, which curls the finger;
- * proximal → distal) and a spread about the proximal joint's local z, which fans it. Tuned by eye against the
- * print: the index fingertip carries the ball, the others curve away under it.
- */
+// The cradling pose: per finger, the bend of each joint (radians about its local x, which curls the finger;
+// proximal → distal) and a spread about the proximal joint's local z, which fans it. Tuned by eye against the
+// print: the index fingertip carries the ball, the others curve away under it.
 export const POSE: Record<(typeof FINGERS)[number] | 'thumb', { bend: number[]; spread: number }> = {
   'index-finger': { bend: [0, -0.42, -0.5, -0.36], spread: 0.12 },
   'middle-finger': { bend: [0, -0.36, -0.58, -0.42], spread: 0.02 },
@@ -43,18 +39,18 @@ export const POSE: Record<(typeof FINGERS)[number] | 'thumb', { bend: number[]; 
   thumb: { bend: [0.12, -0.3, -0.36], spread: 0.24 },
 };
 
-/** How far the fingers open as Sputnik leaves them (multiplies the bends). */
+// How far the fingers open as Sputnik leaves them (multiplies the bends).
 const RELEASE = 0.45;
-/** Sputnik's ball radius in hand units (metres): a little over half the palm's width across. */
+// Sputnik's ball radius in hand units (metres): a little over half the palm's width across.
 const BALL = 0.024;
 
-/** Model orientation: fingers up, palm turned three-quarters towards the viewer. */
+// Model orientation: fingers up, palm turned three-quarters towards the viewer.
 const BODY_TURN: [number, number, number] = [0.18, -1.95, Math.PI];
 
 export interface HandPiece {
-  /** Idle motion: the rings turn, the ball spins, the hand sways a little. */
+  // Idle motion: the rings turn, the ball spins, the hand sways a little.
   update(time: number, dt: number): void;
-  /** Sputnik's centre in CSS px inside the stage. */
+  // Sputnik's centre in CSS px inside the stage.
   anchor(out: { x: number; y: number }): void;
 }
 
@@ -75,7 +71,7 @@ function chain(bones: Map<string, Bone>, names: readonly string[], root: Object3
   return out;
 }
 
-/** Load and pose the hand, build Sputnik; returns a factory that adds the hand's tweens to the master timeline. */
+// Load and pose the hand, build Sputnik; returns a factory that adds the hand's tweens to the master timeline.
 export async function buildHand(stage: Stage, { narrow }: HandOptions): Promise<(master: gsap.core.Timeline) => HandPiece> {
   const model = await loadModel('generic_hand');
   model.updateMatrixWorld(true);

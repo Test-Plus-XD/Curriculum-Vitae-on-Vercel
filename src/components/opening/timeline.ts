@@ -8,10 +8,10 @@ import { LABELS } from './labels';
 
 export { LABELS };
 
-/** The index fingertip in public/images/opening/hand.webp (fractions of the image), where Sputnik sat. */
+// The index fingertip in public/images/opening/hand.webp (fractions of the image), where Sputnik sat.
 const PRINT_TIP = { x: 0.454, y: 0.364 };
 
-/** How long each shape of the morph holds before the next cut. */
+// How long each shape of the morph holds before the next cut.
 const HOLD = 0.1;
 
 export interface OpeningEnv {
@@ -19,31 +19,29 @@ export interface OpeningEnv {
   tall: boolean;
   zh: boolean;
   slug: [string, string];
-  /** Called once, shortly before the window opens: the page beneath may start its entrances. */
+  // Called once, shortly before the window opens: the page beneath may start its entrances.
   onReveal: () => void;
-  /** Called when the window has covered the screen. */
+  // Called when the window has covered the screen.
   onEnd: () => void;
 }
 
 export interface Opening {
   master: gsap.core.Timeline;
-  /** The virtual camera: pan (px), roll (deg), zoom. Read by the low-poly layer every frame. */
+  // The virtual camera: pan (px), roll (deg), zoom. Read by the low-poly layer every frame.
   cam: Camera2D;
-  /** Attach the 3D hand if it loaded before `hand`; returns null if it is too late. */
+  // Attach the 3D hand if it loaded before `hand`; returns null if it is too late.
   attachHand(factory: (master: gsap.core.Timeline) => HandPiece, host: HTMLElement): HandPiece | null;
-  /** Attach the low-poly layer; its solids join if it is in time for them, Sputnik if it is before `launch`. */
+  // Attach the low-poly layer; its solids join if it is in time for them, Sputnik if it is before `launch`.
   attachPoly(factory: (master: gsap.core.Timeline, cam: Camera2D, labels: typeof LABELS) => PolyPiece): PolyPiece | null;
-  /** The 2D anchor for Sputnik when there is no 3D hand: a point in the fallback print's box. */
+  // The 2D anchor for Sputnik when there is no 3D hand: a point in the fallback print's box.
   fallbackAnchor(out: Pt): void;
 }
 
-/**
- * The opening's master timeline: one paused, six-second timeline with labels, built against the
- * server-rendered stage. The beats follow the reference (lights up → shape morph → the poster snaps together
- * → it turns in depth → whip pan → the hand rises → Sputnik's ribbon opens a window onto the site), stretched to
- * six seconds so each beat can breathe. A virtual camera (`cam`) drifts, dollies and rolls through scene A the
- * whole time; the poster and the low-poly layer both follow it, so the flat print gains depth.
- */
+// The opening's master timeline: one paused, six-second timeline with labels, built against the
+// server-rendered stage. The beats follow the reference (lights up → shape morph → the poster snaps together
+// → it turns in depth → whip pan → the hand rises → Sputnik's ribbon opens a window onto the site), stretched to
+// six seconds so each beat can breathe. A virtual camera (`cam`) drifts, dollies and rolls through scene A the
+// whole time; the poster and the low-poly layer both follow it, so the flat print gains depth.
 export function buildOpening(env: OpeningEnv): Opening {
   const { root, tall, zh } = env;
   const L = LABELS;
