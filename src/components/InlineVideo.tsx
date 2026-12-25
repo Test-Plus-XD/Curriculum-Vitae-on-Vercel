@@ -151,7 +151,6 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
             <span className={`badge badge-kind-${video.kind}`}>
               {tp(video.kind)}
             </span>
-            <span className="video-thumb-date">{formatDate(video.date, locale)}</span>
           </span>
         )}
       </button>
