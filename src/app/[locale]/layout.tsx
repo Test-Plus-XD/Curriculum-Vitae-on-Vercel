@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { Iansui, LINE_Seed_JP, Noto_Serif_Display, Special_Elite, Unbounded } from 'next/font/google';
+import { Iansui, LINE_Seed_JP, Noto_Serif_Display, Noto_Serif_HK, Special_Elite, Unbounded } from 'next/font/google';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
@@ -26,6 +26,16 @@ const title = Noto_Serif_Display({
   axes: ['wdth'],
   variable: '--ff-title',
   display: 'swap',
+});
+
+// Chinese headlines: the black Ming of a Hong Kong front page, the partner of the Latin fat face above. Body text stays in Iansui.
+const titleZh = Noto_Serif_HK({
+  subsets: ['latin'],
+  weight: '900',
+  variable: '--ff-title-zh',
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: false,
 });
 
 // Next has no metric overrides for these two families, so no size-adjusted fallback is generated.
@@ -99,7 +109,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html
       lang={locale === 'zh-hk' ? 'zh-HK' : 'en-GB'}
-      className={`js-fx ${title.variable} ${en.variable} ${zh.variable} ${display.variable} ${type.variable}`}
+      className={`js-fx ${title.variable} ${titleZh.variable} ${en.variable} ${zh.variable} ${display.variable} ${type.variable}`}
       data-cover="off"
       suppressHydrationWarning
     >

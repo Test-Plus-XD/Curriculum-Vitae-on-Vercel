@@ -6,7 +6,6 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import { pick } from '@/lib/i18n-text';
 import type { Semester } from '@/lib/education';
-import Scramble from './fx/Scramble';
 import { Tape } from './collage/Paper';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -153,14 +152,14 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
                     {pick(s.label, locale)}
                   </h3>
                   <p className="panel-count">
-                    <Scramble text={t('courseCount', { count: s.courses.length })} />
+                    {t('courseCount', { count: s.courses.length })}
                   </p>
                 </div>
               </div>
               <ul className="course-grid">
                 {s.courses.map((c) => (
                   <li key={c.code} className="course-card" data-course="">
-                    <Scramble className="course-code" text={c.code} delay={350} />
+                    <span className="course-code">{c.code}</span>
                     <span className="course-name">{pick(c.name, locale)}</span>
                     <span className="course-alt" lang={locale === 'zh-hk' ? 'en-GB' : 'zh-HK'}>
                       {pick(c.name, locale === 'zh-hk' ? 'en' : 'zh-hk')}

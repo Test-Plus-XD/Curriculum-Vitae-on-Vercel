@@ -29,7 +29,6 @@ import InlineVideo from './InlineVideo';
 import TransitionLink from './transition/TransitionLink';
 import PosterArt from './PosterArt';
 import { REPO_POSTERS } from './posters';
-import Scramble from './fx/Scramble';
 import KeepCompounds from './KeepCompounds';
 import { TURN_PERSPECTIVE, dropHand, poseHand, takeHand, type HandRig, type Hold } from './gazetteHand';
 
@@ -821,7 +820,7 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
             aria-pressed={view.section === s}
             onClick={() => go({ section: s, page: 0 })}
           >
-            <Scramble text={t(s)} delay={150} />
+            {t(s)}
             <span className="gazette-section-count">{inSection(s).length}</span>
           </button>
         ))}

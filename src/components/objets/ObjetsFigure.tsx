@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import Scramble from '../fx/Scramble';
 import { Tape } from '../collage/Paper';
 import { onPageSettled } from '@/lib/reveal';
 import Stamp from '../collage/Stamp';
@@ -100,7 +99,7 @@ export default function ObjetsFigure({ className = '' }: Props) {
       <figcaption className="objets-label">
         <Tape className="tape-tl" />
         <span className="objets-kicker">
-          <Scramble text={t('series')} delay={220} />
+          {t('series')}
         </span>
         <span className="objets-after">{t('after')}</span>
         <span className="objets-note">{t('note')}</span>

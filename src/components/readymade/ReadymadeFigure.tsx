@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import Scramble from '../fx/Scramble';
 import { Tape } from '../collage/Paper';
 import { onPageSettled } from '@/lib/reveal';
 import type { WorkName } from './works';
@@ -75,7 +74,7 @@ export default function ReadymadeFigure({ work, number, className = '' }: Props)
       <figcaption className="readymade-label">
         <Tape className="tape-tl" />
         <span className="readymade-kicker">
-          <Scramble text={t('series', { number })} delay={200} />
+          {t('series', { number })}
         </span>
         <span className="readymade-artist">{t(`${work}.artist`)}</span>
         <span className="readymade-title font-title">{t(`${work}.title`)}</span>

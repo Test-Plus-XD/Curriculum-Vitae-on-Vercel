@@ -8,7 +8,6 @@ import { markReady, playOnReveal } from '@/lib/reveal';
 import { formatDate, formatMonth, pick } from '@/lib/i18n-text';
 import type { TimelineEntry } from '@/lib/projects';
 import InlineVideo from './InlineVideo';
-import Scramble from './fx/Scramble';
 import { Tape } from './collage/Paper';
 
 /**
@@ -68,22 +67,22 @@ export default function DevTimeline({ entries }: { entries: TimelineEntry[] }) {
                 <p className="timeline-date">
                   <Flag size={14} aria-hidden="true" />
                   {e.milestone.approximate && <span className="timeline-approx">{t('approx')} </span>}
-                  <Scramble text={e.milestone.approximate ? formatMonth(e.date, locale) : formatDate(e.date, locale)} delay={250} />
+                  {e.milestone.approximate ? formatMonth(e.date, locale) : formatDate(e.date, locale)}
                 </p>
                 <p className="timeline-title font-title">
-                  <Scramble text={pick(e.milestone.title, locale)} delay={350} />
+                  {pick(e.milestone.title, locale)}
                 </p>
                 <span className="badge">
-                  <Scramble text={t('milestone')} delay={450} />
+                  {t('milestone')}
                 </span>
               </div>
             ) : (
               <div className="timeline-video">
                 <p className="timeline-date">
-                  <Scramble text={formatDate(e.date, locale)} delay={250} />
+                  {formatDate(e.date, locale)}
                 </p>
                 <p className="timeline-title font-title">
-                  <Scramble text={pick(e.video.title, locale)} delay={350} />
+                  {pick(e.video.title, locale)}
                 </p>
                 <InlineVideo video={e.video} />
               </div>

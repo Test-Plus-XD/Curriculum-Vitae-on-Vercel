@@ -14,7 +14,6 @@ import TransitionLink from '@/components/transition/TransitionLink';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
 import SheetIntro from '@/components/SheetIntro';
-import Scramble from '@/components/fx/Scramble';
 import CollageHero from '@/components/collage/CollageHero';
 import CutUpPoem from '@/components/collage/CutUpPoem';
 import Stamp from '@/components/collage/Stamp';
@@ -93,7 +92,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
         <div className="cv-toolbar no-print">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
-            <Scramble text={`${t('document')} · ${currentYear}`} />
+            {`${t('document')} · ${currentYear}`}
           </p>
           <PrintButton />
         </div>
@@ -113,7 +112,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
             <header className="cv-head" data-sheet-part="">
               <div className="cv-identity">
                 <p className="cv-doc-label">
-                  <Scramble text={t('document')} delay={150} />
+                  {t('document')}
                 </p>
                 <DadaTypography as="h1" text={PROFILE.name.en} className="cv-name font-title" colorShift intensity={0.8} />
                 <p className="cv-name-zh" lang="zh-HK">
@@ -129,10 +128,10 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     <div key={c.kind} className="cv-contact-row">
                       <dt>
                         <span className="screen-only">
-                          <Scramble text={t(`labels.${screenContact.kind as 'email' | 'phone' | 'github' | 'linkedin' | 'discord'}`)} delay={200} />
+                          {t(`labels.${screenContact.kind as 'email' | 'phone' | 'github' | 'linkedin' | 'discord'}`)}
                         </span>
                         <span className="print-only">
-                          <Scramble text={t(`labels.${c.kind as 'email' | 'phone' | 'github' | 'linkedin'}`)} delay={200} />
+                          {t(`labels.${c.kind as 'email' | 'phone' | 'github' | 'linkedin'}`)}
                         </span>
                       </dt>
                       <dd>
@@ -152,13 +151,13 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                 })}
                 <div className="cv-contact-row">
                   <dt>
-                    <Scramble text={t('labels.location')} delay={260} />
+                    {t('labels.location')}
                   </dt>
                   <dd>{L(PROFILE.location)}</dd>
                 </div>
                 <div className="cv-contact-row">
                   <dt>
-                    <Scramble text={t('labels.age')} delay={300} />
+                    {t('labels.age')}
                   </dt>
                   <dd>{t('age', { age: getAge() })}</dd>
                 </div>
@@ -179,28 +178,28 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                   <div className="cv-entry">
                     <div className="cv-entry-head">
                       <h3 className="cv-entry-title">
-                        <Scramble text={L(PROGRAMME.title)} />
+                        {L(PROGRAMME.title)}
                       </h3>
-                      <Scramble className="cv-entry-period" text={L(PROGRAMME.period)} />
+                      <span className="cv-entry-period">{L(PROGRAMME.period)}</span>
                     </div>
                     <p className="cv-entry-org">
-                      <Scramble text={`${L(PROGRAMME.institution)} · QF ${PROGRAMME.qfLevel} · ${PROGRAMME.code}`} delay={120} />
+                      {`${L(PROGRAMME.institution)} · QF ${PROGRAMME.qfLevel} · ${PROGRAMME.code}`}
                     </p>
                     <ul className="cv-figures">
                       <li>
                         <span className="cv-figure font-title">{PROGRAMME.cgpa.toFixed(1)}</span>
-                        <Scramble className="cv-figure-label" text={t('cgpa')} />
+                        <span className="cv-figure-label">{t('cgpa')}</span>
                       </li>
                       <li>
                         <span className="cv-figure font-title">{PROGRAMME.finalTermGpa.toFixed(1)}</span>
-                        <Scramble className="cv-figure-label" text={t('termGpa')} delay={80} />
+                        <span className="cv-figure-label">{t('termGpa')}</span>
                       </li>
                       <li>
                         <span className="cv-figure-text">{L(PROGRAMME.graduated)}</span>
                       </li>
                     </ul>
                     <p className="cv-final-label">
-                      <Scramble text={t('finalSemester')} />
+                      {t('finalSemester')}
                     </p>
                     <ul className="cv-grades">
                       {finalSemester.courses.map((c) => (
@@ -211,7 +210,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                       ))}
                     </ul>
                     <TransitionLink href="/education" label={tn('education')} className="cv-more no-print">
-                      <Scramble text={t('fullRecord')} /> <ArrowUpRight size={14} aria-hidden="true" />
+                      {t('fullRecord')} <ArrowUpRight size={14} aria-hidden="true" />
                     </TransitionLink>
                   </div>
                 </CvSection>
@@ -222,17 +221,17 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                       <div className="cv-entry-head">
                         <h3 className="cv-entry-title">
                           <TransitionLink href={`/projects/${p.id}`} label={L(p.title)}>
-                            <Scramble text={L(p.title)} />
+                            {L(p.title)}
                           </TransitionLink>
                         </h3>
-                        <Scramble className="cv-entry-period" text={L(p.tagline)} />
+                        <span className="cv-entry-period">{L(p.tagline)}</span>
                       </div>
                       <p>{L(p.summary)}</p>
                       {p.tech.length > 0 && <p className="cv-tech">{p.tech.slice(0, 7).join(' · ')}</p>}
                     </div>
                   ))}
                   <TransitionLink href="/projects" label={tn('projects')} className="cv-more no-print">
-                    <Scramble text={t('allProjects')} /> <ArrowUpRight size={14} aria-hidden="true" />
+                    {t('allProjects')} <ArrowUpRight size={14} aria-hidden="true" />
                   </TransitionLink>
                 </CvSection>
 
@@ -241,12 +240,12 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     <div key={e.id} className="cv-entry">
                       <div className="cv-entry-head">
                         <h3 className="cv-entry-title">
-                          <Scramble text={L(e.role)} />
+                          {L(e.role)}
                         </h3>
-                        <Scramble className="cv-entry-period" text={L(e.period)} />
+                        <span className="cv-entry-period">{L(e.period)}</span>
                       </div>
                       <p className="cv-entry-org">
-                        <Scramble text={L(e.organisation)} delay={120} />
+                        {L(e.organisation)}
                       </p>
                       <ul className="cv-bullets">
                         {e.points.map((pt, i) => (
@@ -264,7 +263,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     {SKILL_GROUPS.map((g) => (
                       <div key={g.id} className="cv-skill-group">
                         <h3 className="cv-skill-label">
-                        <Scramble text={L(g.label)} />
+                        {L(g.label)}
                       </h3>
                         <p className="cv-skill-items">{g.items.map((i) => L(i)).join(' · ')}</p>
                       </div>
@@ -276,8 +275,8 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                   <ul className="cv-langs">
                     {LANGUAGES.map((l) => (
                       <li key={l.name.en}>
-                        <Scramble className="cv-lang-name" text={L(l.name)} />
-                        <Scramble className="cv-lang-level" text={L(l.level)} delay={120} />
+                        <span className="cv-lang-name">{L(l.name)}</span>
+                        <span className="cv-lang-level">{L(l.level)}</span>
                       </li>
                     ))}
                   </ul>
@@ -285,7 +284,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
 
                 <CvSection title={t('certification')}>
                   <p className="cv-cert">
-                    <Scramble className="cv-lang-name" text={L(CERTIFICATION.name)} />
+                    <span className="cv-lang-name">{L(CERTIFICATION.name)}</span>
                     <span className="cv-cert-result font-title">{L(CERTIFICATION.result)}</span>
                   </p>
                 </CvSection>
@@ -298,7 +297,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                           {L(a.title)} <span className="cv-ach-year">{a.year}</span>
                         </p>
                         <p className="cv-ach-award">
-                          <Scramble text={L(a.award)} delay={150} />
+                          {L(a.award)}
                         </p>
                         <p className="cv-ach-detail">{L(a.detail)}</p>
                       </li>

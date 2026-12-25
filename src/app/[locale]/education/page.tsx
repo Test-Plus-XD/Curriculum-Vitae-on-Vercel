@@ -45,25 +45,25 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
         <dl className="hero-meta">
           <div>
             <dt>
-              <Scramble text={t('code')} />
+              {t('code')}
             </dt>
             <dd>{PROGRAMME.code}</dd>
           </div>
           <div>
             <dt>
-              <Scramble text={t('qf')} delay={80} />
+              {t('qf')}
             </dt>
             <dd>{t('qfLevel', { level: PROGRAMME.qfLevel })}</dd>
           </div>
           <div>
             <dt>
-              <Scramble text={t('mode')} delay={160} />
+              {t('mode')}
             </dt>
             <dd>{L(PROGRAMME.mode)}</dd>
           </div>
           <div>
             <dt>
-              <Scramble text={t('period')} delay={240} />
+              {t('period')}
             </dt>
             <dd>{L(PROGRAMME.period)}</dd>
           </div>
@@ -72,7 +72,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
           <span className="graduation-star" aria-hidden="true">
             ★
           </span>
-          <Scramble text={L(PROGRAMME.graduated)} delay={300} />
+          {L(PROGRAMME.graduated)}
         </p>
         <ReadymadeFigure work="hausmann" number={1} />
       </section>
@@ -81,13 +81,13 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
         {stats.map((s) => (
           <TiltCard key={s.label} className={`stat-card ${s.accent ? 'stat-card-accent' : ''}`}>
             <Counter value={s.value} decimals={s.decimals} className="stat-value font-title" />
-            <Scramble className="stat-label" text={s.label} delay={200} />
+            <span className="stat-label">{s.label}</span>
           </TiltCard>
         ))}
       </Scatter>
 
       <section className="section" aria-labelledby="timeline-heading">
-        <RevealHeading id="timeline-heading" text={t('timeline')} index="§ 01" />
+        <RevealHeading id="timeline-heading" text={t('timeline')} index="01" />
         <SemesterTrack semesters={SEMESTERS} />
         <p className="footnote">{t('gradesNote')}</p>
       </section>

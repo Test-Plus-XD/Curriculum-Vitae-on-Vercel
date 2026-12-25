@@ -9,7 +9,6 @@ import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import { formatDate, pick } from '@/lib/i18n-text';
 import { embedUrl, parseYouTube, thumbnailUrl } from '@/lib/youtube';
 import type { Video } from '@/lib/projects';
-import Scramble from './fx/Scramble';
 
 /**
  * YouTube thumbnail that opens a player. The player frame grows out of the thumbnail (FLIP: measured from
@@ -151,9 +150,9 @@ export default function InlineVideo({ video, variant = 'card' }: { video: Video;
         {variant === 'card' && (
           <span className="video-thumb-meta" aria-hidden="true">
             <span className={`badge badge-kind-${video.kind}`}>
-              <Scramble text={tp(video.kind)} delay={200} />
+              {tp(video.kind)}
             </span>
-            <Scramble className="video-thumb-date" text={formatDate(video.date, locale)} delay={300} />
+            <span className="video-thumb-date">{formatDate(video.date, locale)}</span>
           </span>
         )}
       </button>

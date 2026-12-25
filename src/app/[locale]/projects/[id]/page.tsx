@@ -19,7 +19,8 @@ import TransitionLink from '@/components/transition/TransitionLink';
 import DevTimeline from '@/components/DevTimeline';
 import DetailPhoto from '@/components/DetailPhoto';
 import FactSheet from '@/components/FactSheet';
-import { CaseDispatches, CaseExcerpts, CaseExhibits, CaseFlow, CaseHeading } from '@/components/CaseSections';
+import { CaseDispatches, CaseExcerpts, CaseExhibits, CaseFlow } from '@/components/CaseSections';
+import RevealHeading from '@/components/fx/RevealHeading';
 import { Tape } from '@/components/collage/Paper';
 import ProjectAbstract from '@/components/abstracts';
 import { REPO_POSTERS } from '@/components/posters';
@@ -60,7 +61,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   // Measured facts from the case file replace the record's older highlights where both exist.
   const facts = caseFile?.facts ?? project.highlights;
   let section = 0;
-  const index = () => `§ ${String(++section).padStart(2, '0')}`;
+  const index = () => String(++section).padStart(2, '0');
   // The latest reel's still is pasted into the hero as a press photograph (Pour Rice shows its app icon).
   const lead = id === 'pourrice' ? undefined : videosNewestFirst(project)[0];
   // With no reel to show, a hand-drawn poster of the repository takes the photograph's place.
@@ -75,7 +76,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       <ReadingRule />
       <TransitionLink href="/projects" label={tn('projects')} className="back-link">
         <ArrowLeft size={16} aria-hidden="true" />
-        <Scramble text={tc('back')} />
+        {tc('back')}
       </TransitionLink>
 
       <section className={`detail-hero ${id === 'pourrice' ? 'detail-hero-pour-rice' : ''}`}>
@@ -91,12 +92,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               <ul className="card-cats">
                 {project.coauthored && (
                   <li className="badge badge-coauthored">
-                    <Scramble text={tp('coauthored')} delay={150} />
+                    {tp('coauthored')}
                   </li>
                 )}
                 {project.categories.map((c) => (
                   <li key={c} className={`badge badge-${c}`}>
-                    <Scramble text={tp(c)} delay={150} />
+                    {tp(c)}
                   </li>
                 ))}
               </ul>
@@ -108,7 +109,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   <Magnetic>
                     <a href={project.live.url} target="_blank" rel="noopener noreferrer" className="action-button action-primary">
                       <Radio size={16} aria-hidden="true" />
-                      <Scramble text={L(project.live.label)} delay={200} />
+                      {L(project.live.label)}
                       <ArrowUpRight size={14} aria-hidden="true" />
                     </a>
                   </Magnetic>
@@ -117,7 +118,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                   <Magnetic key={r.url} strength={0.2}>
                     <a href={r.url} target="_blank" rel="noopener noreferrer" className="action-button">
                       <Github size={16} aria-hidden="true" />
-                      <Scramble text={L(r.label)} delay={200} />
+                      {L(r.label)}
                     </a>
                   </Magnetic>
                 ))}
@@ -174,7 +175,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       <div className="detail-grid">
         <div className="detail-main">
           <section className="section" aria-labelledby="overview-heading">
-            <CaseHeading id="overview-heading" text={t('overview')} index={index()} />
+            <RevealHeading id="overview-heading" text={t('overview')} index={index()} />
             <p className="detail-description">{L(project.description)}</p>
             {project.details && (
               <Scatter as="ul" className="detail-points" variant="rise">
@@ -186,13 +187,13 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           </section>
 
           <section className="section" aria-labelledby="abstract-heading">
-            <CaseHeading id="abstract-heading" text={t('abstract')} index={index()} />
+            <RevealHeading id="abstract-heading" text={t('abstract')} index={index()} />
             <ProjectAbstract id={id} locale={locale} />
           </section>
 
           {caseFile?.contributions && (
             <section className="section" aria-labelledby="contributions-heading">
-              <CaseHeading id="contributions-heading" text={tp('contributions')} index={index()} />
+              <RevealHeading id="contributions-heading" text={tp('contributions')} index={index()} />
               <Scatter as="ul" className="detail-points" variant="rise">
                 {caseFile.contributions.map((c) => (
                   <li key={c.en}>{L(c)}</li>
@@ -203,7 +204,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
           {project.platforms && (
             <section className="section" aria-labelledby="platforms-heading">
-              <CaseHeading id="platforms-heading" text={t('platforms')} index={index()} />
+              <RevealHeading id="platforms-heading" text={t('platforms')} index={index()} />
               <div className="platforms-layout">
                 <OrbitDiagram
                   core="Firebase"
@@ -220,19 +221,19 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                     return (
                       <li key={p.name.en} className="platform-item">
                         <p className="platform-name">
-                          <Scramble text={L(p.name)} />
+                          {L(p.name)}
                           {p.primary && (
                             <span className="badge badge-primary">
-                              <Scramble text={t('primary')} delay={150} />
+                              {t('primary')}
                             </span>
                           )}
                         </p>
                         <p className="platform-stack">
-                          <Scramble text={p.stack} delay={120} />
+                          {p.stack}
                         </p>
                         {course && (
                           <p className="platform-course">
-                            <Scramble text={`${course.code} · ${L(course.name)}`} delay={200} />
+                            {`${course.code} · ${L(course.name)}`}
                           </p>
                         )}
                       </li>
@@ -245,34 +246,34 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
           {caseFile?.flow && (
             <section className="section" aria-labelledby="flow-heading">
-              <CaseHeading id="flow-heading" text={t('howItWorks')} index={index()} />
+              <RevealHeading id="flow-heading" text={t('howItWorks')} index={index()} />
               <CaseFlow steps={caseFile.flow} />
             </section>
           )}
 
           {caseFile?.exhibits && (
             <section className="section" aria-labelledby="exhibits-heading">
-              <CaseHeading id="exhibits-heading" text={t('exhibits')} index={index()} />
+              <RevealHeading id="exhibits-heading" text={t('exhibits')} index={index()} />
               <CaseExhibits exhibits={caseFile.exhibits} />
             </section>
           )}
 
           {caseFile && caseFile.dispatches.length > 0 && (
             <section className="section" aria-labelledby="dispatches-heading">
-              <CaseHeading id="dispatches-heading" text={t('dispatches')} index={index()} />
+              <RevealHeading id="dispatches-heading" text={t('dispatches')} index={index()} />
               <CaseDispatches dispatches={caseFile.dispatches} />
             </section>
           )}
 
           {caseFile?.excerpts && (
             <section className="section" aria-labelledby="excerpts-heading">
-              <CaseHeading id="excerpts-heading" text={t('excerpts')} index={index()} />
+              <RevealHeading id="excerpts-heading" text={t('excerpts')} index={index()} />
               <CaseExcerpts excerpts={caseFile.excerpts} />
             </section>
           )}
 
           <section className="section" aria-labelledby="timeline-heading">
-            <CaseHeading id="timeline-heading" text={t('timeline')} index={index()} />
+            <RevealHeading id="timeline-heading" text={t('timeline')} index={index()} />
             {project.videos.length === 0 && <p className="footnote">{t('noVideos')}</p>}
             <DevTimeline entries={timeline} />
           </section>
@@ -284,7 +285,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {caseFile && (
               <div className="side-block">
                 <h2 className="side-title">
-                  <Scramble text={t('role')} />
+                  {t('role')}
                 </h2>
                 <p className="side-role">{L(caseFile.role)}</p>
               </div>
@@ -292,12 +293,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {project.tech.length > 0 && (
               <div className="side-block">
                 <h2 className="side-title">
-                  <Scramble text={t('tech')} />
+                  {t('tech')}
                 </h2>
                 <ul className="card-tech">
                   {project.tech.map((tech) => (
                     <li key={tech} className="tech-chip">
-                      <Scramble text={tech} delay={100} />
+                      {tech}
                     </li>
                   ))}
                 </ul>
@@ -306,15 +307,15 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             {project.courses.length > 0 && (
               <div className="side-block">
                 <h2 className="side-title">
-                  <Scramble text={t('courses')} />
+                  {t('courses')}
                 </h2>
                 <ul className="side-courses">
                   {project.courses.map((code) => {
                     const course = getCourse(code);
                     return (
                       <li key={code}>
-                        <Scramble className="course-code" text={code} />
-                        <Scramble text={course ? L(course.name) : code} delay={120} />
+                        <span className="course-code">{code}</span>
+                        {course ? L(course.name) : code}
                       </li>
                     );
                   })}
@@ -323,7 +324,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             )}
             <div className="side-block">
               <h2 className="side-title">
-                <Scramble text={t('repos')} />
+                {t('repos')}
               </h2>
               {project.coauthored && <p className="side-muted">{tp('owner', { owner: project.coauthored.owner })}</p>}
               {project.coauthored?.visibility === 'private' ? (
@@ -334,7 +335,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                     <li key={r.url}>
                       <a href={r.url} target="_blank" rel="noopener noreferrer" className="soviet-link">
                         <Github size={14} aria-hidden="true" />
-                        <Scramble text={L(r.label)} delay={200} />
+                        {L(r.label)}
                       </a>
                     </li>
                   ))}

@@ -3,7 +3,6 @@
 import { Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Magnetic from './fx/Magnetic';
-import Scramble from './fx/Scramble';
 
 export default function PrintButton() {
   const t = useTranslations('controls');
@@ -11,7 +10,7 @@ export default function PrintButton() {
     <Magnetic className="no-print">
       <button type="button" className="action-button" onClick={() => window.print()}>
         <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
-        <Scramble text={t('print')} delay={300} />
+        {t('print')}
       </button>
     </Magnetic>
   );

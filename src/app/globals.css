@@ -3,7 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-title: var(--ff-title), var(--ff-zh), "Noto Serif Display", Georgia, serif;
+  --font-title: var(--ff-title), var(--ff-title-zh), var(--ff-zh), "Noto Serif Display", Georgia, serif;
+  --font-title-light: var(--ff-title), var(--ff-zh), "Noto Serif Display", Georgia, serif;
   --font-en: var(--ff-en), var(--ff-zh), "LINE Seed JP", system-ui, sans-serif;
   --font-zh: var(--ff-zh), "Iansui", "PingFang HK", "Microsoft JhengHei", sans-serif;
   --font-display: var(--ff-display), var(--ff-zh), "Unbounded", system-ui, sans-serif;
@@ -185,11 +186,23 @@
 
 @layer components {
   /* ------------------------------------------------------------------ type */
+  /* Headlines are set in wood type: the black, condensed cut of the title face, as in the newspaper. */
   .font-title {
     font-family: var(--font-title) !important;
+    font-style: normal;
+    font-weight: 900;
+    font-stretch: 66%;
+    font-synthesis: none;
+    font-variant-numeric: lining-nums;
+  }
+
+  /* The CV sheet is a formal document and keeps the hairline italic, on screen and in print. */
+  .cv-sheet .font-title {
+    font-family: var(--font-title-light) !important;
     font-style: italic;
     font-weight: 300;
-    font-synthesis-style: none;
+    font-stretch: 100%;
+    font-variant-numeric: normal;
   }
 
   .eyebrow {
@@ -1301,31 +1314,47 @@
       1.5px 0 rgba(255, 165, 0, 0.75);
   }
 
-  .reveal-heading {
-    margin-bottom: 28px;
+  /* A section opens under a heavy bar, with its number in a red square: Tschichold's grid, Schwitters' ink. */
+  .section-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(12px, 1.6vw, 22px);
+    align-items: center;
+    margin-bottom: clamp(22px, 3vw, 38px);
   }
 
-  .section-title {
-    font-size: clamp(34px, 5vw, 64px);
-    line-height: 1.05;
+  .section-bar {
+    grid-column: 1 / -1;
+    height: clamp(7px, 0.8vw, 11px);
+    margin-bottom: clamp(12px, 1.4vw, 20px);
+    background: var(--ink);
   }
 
   .section-index {
-    display: block;
-    margin-bottom: 6px;
-    font-family: var(--font-en);
-    font-style: normal;
-    font-weight: 700;
-    font-size: 12px;
-    letter-spacing: 0.24em;
-    color: var(--red);
+    display: grid;
+    place-items: center;
+    width: clamp(40px, 4.4vw, 62px);
+    aspect-ratio: 1;
+    background: var(--vermilion);
+    color: var(--scrap);
+    font-family: var(--font-display);
+    font-size: clamp(14px, 1.5vw, 21px);
+    font-weight: 800;
+    font-variant-numeric: lining-nums tabular-nums;
+    rotate: -4deg;
   }
 
-  .section-rule {
-    display: block;
-    height: 3px;
-    margin-top: 16px;
-    background: linear-gradient(90deg, var(--red) 0 120px, var(--orange) 120px 160px, var(--line-strong) 160px);
+  .section-title {
+    font-size: clamp(42px, 6.6vw, 96px);
+    line-height: 0.9;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .locale-zh .section-title {
+    font-size: clamp(36px, 5.2vw, 74px);
+    line-height: 1.08;
+    letter-spacing: 0.02em;
   }
 
   /* ------------------------------------------------------------- cards */
@@ -1473,10 +1502,16 @@
 
   .hero-title {
     display: block;
-    margin: 18px 0 14px;
-    font-size: clamp(60px, 13vw, 176px);
-    line-height: 0.9;
-    letter-spacing: -0.02em;
+    margin: 14px 0 18px;
+    font-size: clamp(84px, 17.5vw, 268px);
+    line-height: 0.8;
+    letter-spacing: -0.025em;
+  }
+
+  .locale-zh .hero-title {
+    font-size: clamp(92px, 17vw, 250px);
+    line-height: 1;
+    letter-spacing: 0;
   }
 
   .hero-subtitle {
@@ -2970,27 +3005,6 @@
     --line: rgba(23, 18, 15, 0.16);
     color: var(--ink-black);
     box-shadow: 0 22px 34px -22px rgba(23, 18, 15, 0.55);
-  }
-
-  /* Section headings are cut out as ransom notes, with the section number typed beside them. */
-  .case-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 4px 14px;
-    margin-bottom: 26px;
-  }
-
-  .case-heading h2 {
-    min-width: 0;
-    font-size: clamp(23px, 3.4vw, 38px);
-  }
-
-  .case-heading-index {
-    font-family: var(--font-type);
-    font-size: 14px;
-    color: var(--accent-text);
-    rotate: -5deg;
   }
 
   /* How it works: scraps of three papers pasted in a zigzag, joined by strips of label tape. */

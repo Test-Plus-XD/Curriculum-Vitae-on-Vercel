@@ -2,28 +2,13 @@ import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { Dispatch, Excerpt, Exhibit, FlowStep } from '@/lib/casefile';
-import { hashSeed } from '@/lib/collage';
 import { pick } from '@/lib/i18n-text';
 import { LabelTape, Tape, Torn } from './collage/Paper';
-import RansomText from './collage/RansomText';
 import Stamp from './collage/Stamp';
 import Scatter from './fx/Scatter';
 
 /// The evidence sections of a case study. All four are server components with plain text in the DOM, so the
 /// facts stay readable without JavaScript and under reduced motion; only their entrance uses `Scatter`.
-
-// A case-study section heading cut out as a ransom note, like the landing page's name. The letters are seeded
-// from the section id, so server and browser cut them the same; the real text stays for assistive technology.
-export function CaseHeading({ id, text, index }: { id: string; text: string; index: string }) {
-  return (
-    <header className="case-heading">
-      <span className="case-heading-index">{index}</span>
-      <h2 id={id}>
-        <RansomText text={text} seed={hashSeed(id)} paste={false} />
-      </h2>
-    </header>
-  );
-}
 
 // How it works: numbered scraps of different papers, pasted in a zigzag down the page. It reads top to bottom
 // at every width, and each hand-over between stages is a strip of label tape laid across the join.

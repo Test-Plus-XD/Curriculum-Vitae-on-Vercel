@@ -3,7 +3,6 @@ import { pick } from '@/lib/i18n-text';
 import type { Highlight } from '@/lib/projects';
 import Counter from './fx/Counter';
 import Scatter from './fx/Scatter';
-import Scramble from './fx/Scramble';
 
 // A project's measured facts, set as a press sheet rather than a grid of cards: the first fact is the lead,
 // struck large in a red Lissitzky slab, and the rest run as a newspaper box score with dot leaders. The order
@@ -18,13 +17,13 @@ export default async function FactSheet({ facts }: { facts: Highlight[] }) {
         <div className="fact-lead">
           <p className="fact-kicker">{t('byNumbers')}</p>
           <Counter value={lead.value} decimals={lead.decimals} suffix={lead.suffix} className="fact-lead-value font-title" />
-          <Scramble className="fact-lead-label" text={pick(lead.label, locale)} delay={300} />
+          <span className="fact-lead-label">{pick(lead.label, locale)}</span>
         </div>
         {rest.length > 0 && (
           <ul className="fact-ledger">
             {rest.map((fact) => (
               <li key={fact.label.en}>
-                <Scramble className="fact-label" text={pick(fact.label, locale)} delay={300} />
+                <span className="fact-label">{pick(fact.label, locale)}</span>
                 <span className="fact-leader" aria-hidden="true" />
                 <Counter value={fact.value} decimals={fact.decimals} suffix={fact.suffix} className="fact-figure font-title" />
               </li>

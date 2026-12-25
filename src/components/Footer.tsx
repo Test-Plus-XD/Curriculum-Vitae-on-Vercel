@@ -3,7 +3,6 @@ import { Github, Linkedin, Mail, MessageCircle, Phone, Youtube } from './icons';
 import { CONTACTS, SITE, type ContactKind } from '@/lib/profile';
 import MorseCodeTicker from './fx/MorseCodeTicker';
 import DadaTypography from './fx/DadaTypography';
-import Scramble from './fx/Scramble';
 
 const ICONS: Record<ContactKind, typeof Mail> = {
   email: Mail,
@@ -30,7 +29,7 @@ export default async function Footer() {
         </div>
         <div className="footer-contact">
           <h2 className="eyebrow">
-            <Scramble text={t('contact')} />
+            {t('contact')}
           </h2>
           <ul>
             {CONTACTS.map((c) => {
@@ -44,7 +43,7 @@ export default async function Footer() {
                     {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
                     <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <Scramble text={c.label} delay={120} />
+                    {c.label}
                   </a>
                 </li>
               );
@@ -53,8 +52,8 @@ export default async function Footer() {
         </div>
       </div>
       <div className="footer-base">
-        <Scramble text={`© ${year} NG Yu Ham Baldwin`} />
-        <Scramble text={t('built')} delay={150} />
+        {`© ${year} NG Yu Ham Baldwin`}
+        {t('built')}
         <a href={SITE.source} target="_blank" rel="noopener noreferrer" className="soviet-link">
           {t('source')}
         </a>
