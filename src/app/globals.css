@@ -7196,6 +7196,7 @@
     --line-strong: #9a9a9a;
     --red: #000;
     --red-bright: #000;
+    --red-ink: #000;
     --orange: #000;
     --gold: #000;
     --accent-text: #000;
@@ -7436,6 +7437,13 @@
   .cv-grades li,
   .cv-bullets li {
     break-inside: avoid;
+  }
+
+  /* The marks before headings and points are drawn as backgrounds, which browsers leave off the paper unless told otherwise. */
+  .cv-h2-mark,
+  .cv-bullets li::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .cv-h2,
