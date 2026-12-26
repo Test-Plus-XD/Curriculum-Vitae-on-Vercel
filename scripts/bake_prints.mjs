@@ -19,11 +19,17 @@ const PIECES = [
   ['mobile-narrow', '/en/projects', '.objets', 390, 844],
 ].filter(([name]) => name.includes(wanted));
 
-// Runs in the page. Keeps what each canvas has drawn, and takes the picture in the moment in which the piece reports that it is ready.
+// Runs in the page. Keeps what the figure's canvas has drawn, and takes the picture in the moment in which the piece reports that it is ready.
+// From the birth of that canvas on, the clock by which GSAP moves everything stands still, or the piece would already be a few frames on.
 function watch(selector) {
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, options) {
-    return getContext.call(this, kind, /webgl/.test(kind) ? { ...options, preserveDrawingBuffer: true } : options);
+    if (!/webgl/.test(kind)) return getContext.call(this, kind, options);
+    if (this.closest(selector)) {
+      const moment = Date.now();
+      Date.now = () => moment;
+    }
+    return getContext.call(this, kind, { ...options, preserveDrawingBuffer: true });
   };
   new MutationObserver(() => {
     const figure = document.querySelector(selector);

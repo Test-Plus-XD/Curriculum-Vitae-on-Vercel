@@ -249,7 +249,7 @@ export default function OpeningStage({ copy, zh }: { copy: OpeningCopy; zh: bool
             <path d={COLLAGE.thinStrip} className="op-concrete-light" />
             <Scrap d={COLLAGE.kraftTop} className="op-gold" />
             <Scrap d={COLLAGE.printPanel} className="op-newsprint" />
-            <image data-href="/images/press/hausmann.webp" x="470" y="70" width="290" height="300" clipPath="url(#op-print-clip)" filter="url(#op-grey)" preserveAspectRatio="xMidYMid slice" />
+            <image data-href="/images/press/hausmann.webp" x="470" y="70" width="290" height="300" clipPath="url(#op-print-clip)" filter="url(#op-grey)" preserveAspectRatio="xMidYMin slice" />
             <Scrap d={COLLAGE.kraftFrame} className="op-gold" />
             <path d={COLLAGE.redPanel} className="op-red" />
             <path d={COLLAGE.redPanel} fill="url(#op-dots-big)" opacity="0.5" />

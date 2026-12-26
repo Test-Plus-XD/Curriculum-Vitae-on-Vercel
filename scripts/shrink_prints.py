@@ -15,6 +15,9 @@ from PIL import Image
 
 TONES = 24
 ROUNDS = 8
+# The three inks of every print, and nothing at all. Each keeps a tone of its own, or the search would mix the flat black with the darkest red
+# and print it brown.
+INKS = np.array([[22, 18, 14, 255], [243, 237, 227, 255], [201, 36, 27, 255], [0, 0, 0, 0]], np.float32)
 
 
 # The same picture in a palette of `tones` tones. Colours are weighed by their opacity, so what is hardly visible has hardly a say.
@@ -30,10 +33,18 @@ def reduce(picture, tones=TONES):
     means = (means / counts[:, None]).astype(np.float32)
 
     start = np.asarray(picture.convert('RGBA').quantize(tones, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert('RGBA')).astype(np.float32)
-    centres = np.unique(np.concatenate([start[..., :3] * (start[..., 3:] / 255), start[..., 3:]], -1).reshape(-1, 4), axis=0)[:tones]
+    found = np.unique(np.concatenate([start[..., :3] * (start[..., 3:] / 255), start[..., 3:]], -1).reshape(-1, 4), axis=0)
+    # Every ink as this picture has it. The tones that lie furthest from the inks are the ones that the inks cannot stand for.
+    inks = INKS.copy()
+    for index, ink in enumerate(INKS):
+        near = np.abs(means - ink).max(1) < 14
+        if near.any():
+            inks[index] = np.average(means[near], axis=0, weights=counts[near])
+    distance = ((found[:, None] - inks[None]) ** 2).sum(-1).min(1)
+    centres = np.concatenate([inks, found[np.argsort(-distance)][:tones - len(inks)]])
     for _ in range(ROUNDS):
         nearest = ((means[:, None] - centres[None]) ** 2).sum(-1).argmin(1)
-        for index in range(len(centres)):
+        for index in range(len(inks), len(centres)):
             members = nearest == index
             if members.any():
                 centres[index] = np.average(means[members], axis=0, weights=counts[members])
