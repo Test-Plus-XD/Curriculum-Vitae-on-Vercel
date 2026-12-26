@@ -126,9 +126,10 @@ function freeRun({ clear }: Stage, x: number, y: number, stepX: number, stepY: n
   return most;
 }
 
-// Moves a shape to the right until it keeps off the words, where they stand beside it, by at most this many pixels.
-function keepOff(outline: Outline, { clear }: Stage, most: number): Outline {
-  if (!clear) return outline;
+// Moves a shape to the right until it keeps off the words that stand to the left of its object, by at most this many pixels. On a phone
+// the words stand above the object and reach across the page, so there is nowhere to go, and it stays.
+function keepOff(outline: Outline, { box, clear }: Stage, most: number): Outline {
+  if (!clear || clear.x + clear.width > box.x) return outline;
   let under = 0;
   for (let index = 0; index < outline.length; index += 2) {
     const beside = outline[index + 1] > clear.y - MARGIN && outline[index + 1] < clear.y + clear.height + MARGIN;
@@ -188,6 +189,16 @@ export function bestTurn(from: Outline, to: Outline): number {
 // The outline part of the way from one shape to another; both must have the same number of points.
 export function mixOutlines(from: Outline, to: Outline, amount: number): Outline {
   return from.map((value, index) => between(value, to[index], amount));
+}
+
+// How far the page's shape has changed into that of a later section, from 0 to 1. The change sets out as the section comes into view and is
+// over once its head stands a fifth of the window from the top. Before anybody has scrolled the first shape is always whole, although
+// the next section can be in view already in a tall window.
+export function arrivalOf(section: number, scroll: number, height: number): number {
+  const end = section - height * 0.2;
+  const start = Math.max(0, end - height * 0.75);
+  const amount = clamp((scroll - start) / Math.max(height * 0.3, end - start), 0, 1);
+  return amount * amount * (3 - 2 * amount);
 }
 
 // How many points a torn edge has for each one of the clean outline.

@@ -18,7 +18,7 @@ export function signText(title: Bilingual, locale: Locale): string {
 }
 
 // What a sign is hung in, in pixels: the height of the window, the blank strip beside the text, the head of the window that the header
-// covers, and how far the page can be scrolled.
+// covers, and how far the page can be scrolled, which is nothing for a sign that has to stand still.
 export interface Hanging {
   height: number;
   margin: number;
@@ -44,9 +44,13 @@ export interface SignPlace {
 
 // The narrowest margin that shows enough of a sign to be worth it.
 const ROOM_ENOUGH = 100;
+// How far a sign keeps from the text, in pixels and at most as a share of the margin. The reading thread hangs in between.
+const GAP = 52;
+const GAP_SHARE = 0.36;
 // The space kept free above and below a sign.
 const SPACE = 28;
-// The fastest that a sign may move, as a share of the page's own speed. A longer title gets smaller type instead, down to a limit.
+// The fastest that a sign may move, as a share of the page's own speed. A longer title gets smaller type instead, down to a limit. A sign that
+// stands still knows no such limit, because all of its words have to be there at once.
 const TOP_SPEED = 0.4;
 const SMALLEST = 0.4;
 // How far the letters reach to either side of the middle of their line, in ems, and which share of that the window's edge may cut off. Latin
@@ -59,10 +63,10 @@ const CHINESE = { heads: 0.5, feet: 0.47, cut: 0.07 } as const;
 export function hangSign({ height, margin, head, scroll }: Hanging, { length, chinese }: Sign): SignPlace | null {
   if (margin < ROOM_ENOUGH) return null;
   const { heads, feet, cut } = chinese ? CHINESE : LATIN;
-  const strip = margin - Math.min(48, margin * 0.3);
+  const strip = margin - Math.min(GAP, margin * GAP_SHARE);
   const room = height - head - SPACE * 2;
   const largest = Math.min(strip / ((heads + feet) * (1 - cut)), height * 0.46);
-  const size = Math.max(largest * SMALLEST, Math.min(largest, (room + scroll * TOP_SPEED) / length));
+  const size = Math.min(largest, Math.max(scroll > 0 ? largest * SMALLEST : 0, (room + scroll * TOP_SPEED) / length));
   const speed = scroll > 0 ? (room - size * length) / scroll : 0;
   return { size, left: strip - (heads + 0.5) * size, top: head + SPACE, speed: Math.min(TOP_SPEED, Math.max(-TOP_SPEED, speed)) };
 }

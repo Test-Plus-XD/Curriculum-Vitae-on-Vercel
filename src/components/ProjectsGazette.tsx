@@ -308,7 +308,7 @@ function copyPage(page: HTMLElement): HTMLElement {
 // section prints that section's edition; moving between pages turns the page in 3D (the old page is copied
 // into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
 // the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
-// The paper itself stays paper-coloured in both themes (light grey at night).
+// The paper itself is newsprint by day and light grey at night.
 export default function ProjectsGazette({ projects, facts, issueDate }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
   const locale = useLocale();
   const t = useTranslations('projects');

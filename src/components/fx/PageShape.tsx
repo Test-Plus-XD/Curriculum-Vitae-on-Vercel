@@ -7,6 +7,7 @@ import { pageShape } from '@/lib/pageShape';
 import { onPageReveal } from '@/lib/reveal';
 import {
   POSES,
+  arrivalOf,
   bestTurn,
   entranceOutline,
   fillsWindow,
@@ -43,8 +44,6 @@ interface Cue {
 // How quickly the shape catches up with the scroll; higher is stiffer.
 const FOLLOW = 7;
 
-// A gentle start and stop for changes driven by the scroll.
-const smooth = (amount: number) => amount * amount * (3 - 2 * amount);
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 // Whether an outline is still a single point, waiting outside the window.
@@ -147,7 +146,7 @@ export default function PageShape() {
       let pose = cues[0].pose;
       if (!reduced) {
         for (const cue of cues.slice(1)) {
-          const amount = smooth(clamp01((scroll - (cue.top - height * 0.95)) / (height * 0.75)));
+          const amount = arrivalOf(cue.top, scroll, height);
           if (amount > 0) outline = mixOutlines(outline, outlineOf(cue, false), amount);
           if (amount > 0.5) pose = cue.pose;
         }

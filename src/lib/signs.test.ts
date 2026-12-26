@@ -35,7 +35,7 @@ describe('the place of a sign', () => {
       fc.property(hanging, sign, (room, words) => {
         const { size, left } = hangSign(room, words)!;
         const heads = left + size * (words.chinese ? 1 : 0.885);
-        expect(heads).toBeLessThanOrEqual(room.margin - Math.min(48, room.margin * 0.3) + 0.001);
+        expect(room.margin - heads).toBeGreaterThanOrEqual(Math.min(52, room.margin * 0.36) - 0.001);
         expect(heads).toBeGreaterThan(0);
       }),
     );
@@ -59,6 +59,16 @@ describe('the place of a sign', () => {
       const { size, top, speed } = hangSign(room, words)!;
       expect(top + speed * room.scroll + size * words.length).toBeCloseTo(room.height - 28, 0);
     }
+  });
+
+  it('shows the whole name at once where the sign has to stand still', async () => {
+    await fc.assert(
+      fc.property(hanging, sign, (room, words) => {
+        const { size, top, speed } = hangSign({ ...room, scroll: 0 }, words)!;
+        expect(speed).toBe(0);
+        expect(top + size * words.length).toBeLessThanOrEqual(room.height - 28 + 0.001);
+      }),
+    );
   });
 
   it('is nowhere in a narrow window', () => {

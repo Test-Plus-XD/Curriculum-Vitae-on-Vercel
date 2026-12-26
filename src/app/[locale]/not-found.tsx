@@ -4,6 +4,9 @@ import RansomText from '@/components/collage/RansomText';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 import TransitionLink from '@/components/transition/TransitionLink';
 import { pageUrl } from '@/lib/seo';
+import { CLEAN_SHEET } from '@/lib/theme-colour';
+
+export const viewport = CLEAN_SHEET;
 
 // Next sends the body of this page to scripts only: a reader without them gets the status 404, this title and this description. So the
 // description holds the message and the way home.

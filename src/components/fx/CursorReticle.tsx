@@ -6,8 +6,8 @@ import { gsap, useGSAP, FULL_MOTION, FINE_POINTER } from '@/lib/gsap';
 const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, [data-cursor]';
 // The negative stays held only while the pointer remains within this radius of its press point.
 const INVERT_HOLD_MOVE_THRESHOLD = 10;
-// How long after a movement or a scroll the reticle looks at what lies under it, in milliseconds, and when it looks once more, because a
-// colour may still be changing there: a line turns black when it is pointed at, and the whole page when the theme changes.
+// How long after a movement, a scroll or a change of the theme or the page the reticle looks at what lies under it, in milliseconds, and
+// when it looks once more, because a colour may still be changing there: a line turns black when it is pointed at.
 const LOOK_AFTER = 50;
 const LOOK_AGAIN_AFTER = 340;
 // The width of the ring round something that can be clicked, in pixels.
@@ -192,6 +192,9 @@ export default function CursorReticle() {
       window.addEventListener('pointermove', move, { passive: true });
       window.addEventListener('pointermove', otherPointer, { passive: true });
       window.addEventListener('scroll', stir, { passive: true });
+      // A click may change the theme or the page under a pointer that keeps still.
+      const changed = new MutationObserver(stir);
+      changed.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-cover'] });
       document.documentElement.addEventListener('pointerleave', out);
       window.addEventListener('pointerdown', down);
       // Every way a press can end lets the negative go: release, a cancelled pointer (native drag, touch
@@ -210,6 +213,7 @@ export default function CursorReticle() {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointermove', otherPointer);
         window.removeEventListener('scroll', stir);
+        changed.disconnect();
         window.clearTimeout(soon);
         window.clearTimeout(later);
         document.documentElement.removeEventListener('pointerleave', out);

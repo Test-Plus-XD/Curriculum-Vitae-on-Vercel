@@ -3,6 +3,7 @@ import * as fc from 'fast-check';
 import {
   POSES,
   SHAPE_POINTS,
+  arrivalOf,
   bestTurn,
   canGrow,
   circleOutline,
@@ -69,6 +70,27 @@ describe('pairing two outlines', () => {
   });
 });
 
+describe('changing into the shape of the next section', () => {
+  const place = fc.record({ section: fc.integer({ min: 200, max: 9000 }), height: fc.integer({ min: 480, max: 2200 }) });
+
+  it('has not begun while the page is at rest, however tall the window is', async () => {
+    await fc.assert(
+      fc.property(place, ({ section, height }) => {
+        expect(arrivalOf(section, 0, height)).toBe(0);
+      }),
+    );
+  });
+
+  it('goes only forwards as one reads on, and is over once the section stands at the top', async () => {
+    await fc.assert(
+      fc.property(place, fc.integer({ min: 0, max: 9000 }), fc.integer({ min: 0, max: 900 }), ({ section, height }, scroll, more) => {
+        expect(arrivalOf(section, scroll + more, height)).toBeGreaterThanOrEqual(arrivalOf(section, scroll, height));
+        expect(arrivalOf(section, Math.max(section, height * 0.3), height)).toBe(1);
+      }),
+    );
+  });
+});
+
 describe.each([
   ['desktop', DESKTOP],
   ['phone', PHONE],
@@ -101,8 +123,9 @@ describe.each([
       const beside = (outline: Outline) => outline.filter((_value, index) => index % 2 === 0 && outline[index + 1] > clear.y && outline[index + 1] < clear.y + clear.height);
       expect(Math.min(...beside(alone))).toBeLessThan(clear.x + clear.width + 20);
       expect(Math.min(...beside(POSES[name].outline({ ...stage, clear }, 0)))).toBeGreaterThanOrEqual(clear.x + clear.width + 19);
-      // Words above it leave it where it is.
+      // Words above it leave it where it is, and so do words that reach across the page.
       expect(POSES[name].outline({ ...stage, clear: { ...clear, y: -2000 } }, 0)).toEqual(alone);
+      expect(POSES[name].outline({ ...stage, clear: { ...clear, x: 16, width: box.x + box.width - 16 } }, 0)).toEqual(alone);
     }
   });
 

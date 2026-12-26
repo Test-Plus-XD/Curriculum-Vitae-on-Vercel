@@ -18,7 +18,7 @@ export default async function FactSheet({ facts }: { facts: Highlight[] }) {
   return (
     <section className={`fact-sheet ${rest.length === 0 ? 'is-single' : ''}`} aria-label={t('byNumbers')}>
       <p className="fact-lead" style={{ '--digits': figure.length } as CSSProperties}>
-        <Counter value={lead.value} decimals={lead.decimals} suffix={lead.suffix} className={`fact-lead-value font-title ${figure.includes(',') ? 'has-comma' : ''}`} />{' '}
+        <Counter value={lead.value} decimals={lead.decimals} suffix={lead.suffix} className={`fact-lead-value font-title ${/[,/]/.test(figure) ? 'has-tail' : ''}`} />{' '}
         <span className="fact-lead-label">{pick(lead.label, locale)}</span>
       </p>
       {rest.length > 0 && (

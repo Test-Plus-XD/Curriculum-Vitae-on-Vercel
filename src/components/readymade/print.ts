@@ -23,7 +23,7 @@ import {
 // - a paper margin follows the silhouette with a wandering, hand-cut edge;
 // - a red halftone "shadow" sits under the cut-out, offset like a misregistered plate.
 //
-// Colours are plain sRGB (the pass writes straight to the canvas) and stay paper-coloured in both themes.
+// Colours are plain sRGB (the pass writes straight to the canvas). The style sheet dims the whole canvas at night.
 
 export interface PrintOptions {
   // Halftone cell, CSS px.

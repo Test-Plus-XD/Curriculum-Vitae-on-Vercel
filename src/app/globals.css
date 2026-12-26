@@ -123,7 +123,7 @@
   --red-ink: #e8503c;
 
   --shape-plate: rgba(241, 236, 228, 0.5);
-  --core: #cbbea6;
+  --core: #cdc9be;
   --crease-opacity: 0.1;
   --fold-dark: rgba(0, 0, 0, 0.5);
   --fold-light: rgba(255, 255, 255, 0.07);
@@ -364,7 +364,7 @@
   /* The sign in the left margin (see MarginSign). By day it is a shop sign that nobody has switched on: letters a little lighter than the
      sheet, with a thin outline. The fill covers the inner half of the stroke, and every line inside a letter where two of its parts
      overlap, so it has to be opaque. `--scale` is the size of the sign: the smaller its letters, the closer their lines, and the less
-     ink these take. */
+     ink these take. The size below is only the one at which its length is measured. */
   .margin-sign {
     --face: #fbfaf8;
     --outline: color-mix(in srgb, var(--ink) calc(17% + 13% * var(--scale, 1)), var(--bg));
@@ -373,6 +373,7 @@
     left: 0;
     color: var(--face);
     font-family: var(--font-title);
+    font-size: 100px;
     font-weight: 900;
     font-stretch: 66%;
     font-synthesis: none;
@@ -490,10 +491,11 @@
     pointer-events: none;
   }
 
-  @media (min-width: 1360px) {
+  /* A wide margin has room for it between the text and the sign (see MarginSign), which ends 52 px from the text. */
+  @media (min-width: 1400px) {
     .thread-rail {
-      left: -68px;
-      width: 62px;
+      left: -52px;
+      width: 48px;
     }
   }
 
@@ -587,6 +589,11 @@
   .dark .bg-grain {
     filter: invert(1);
     opacity: 0.045;
+  }
+
+  /* A machine gets the finished page, without any loop. */
+  html[data-still] :is(.bg-grain, .telemetry-dot) {
+    animation: none;
   }
 
   @keyframes grain {
@@ -1249,7 +1256,7 @@
   }
 
   .cover-core {
-    background: #f9f4ea;
+    background: var(--core);
   }
 
   .cover-sheet {
@@ -1473,7 +1480,7 @@
   }
 
   .rip > .rip-core {
-    background: #f9f4ea;
+    background: var(--core);
   }
 
   .rip > .rip-sheet {
@@ -1561,8 +1568,9 @@
     -webkit-user-drag: none;
   }
 
-  /* The cut-outs, the live prints and the minibus plate carry a white of their own, which is dimmed like the other papers at night. */
-  .dark :is(.cut, .readymade-canvas, .readymade-print, .objets-canvas, .minibus-plate) {
+  /* The cut-outs, the live prints, the hands, the minibus plate and the tram ticket have papers of their own, which are dimmed like the
+     others at night. */
+  .dark :is(.cut, .readymade-canvas, .readymade-print, .objets-canvas, .objets-prints, .story-nav-hand, .minibus-plate, .tram-ticket) {
     filter: brightness(0.8) saturate(0.9);
   }
 
@@ -2123,7 +2131,10 @@
   .semester-panel:nth-child(4n + 2) { --field: var(--field-white); --on-field: var(--on-paper); --numeral: var(--red-ink); }
   .semester-panel:nth-child(4n + 3) { --field: var(--field-grey); --on-field: var(--on-paper); --numeral: var(--ink-black); }
   .semester-panel:nth-child(4n + 4) { --field: var(--field-white); --on-field: var(--on-paper); --numeral: var(--on-paper); }
-  .dark .semester-panel:nth-child(4n + 4) { --numeral: var(--grey); }
+
+  @media (min-width: 1024px) {
+    .dark .semester-panel:nth-child(4n + 4) { --numeral: var(--grey); }
+  }
 
   .semester-panel + .semester-panel {
     margin-top: calc(var(--slant) * -1);
@@ -2514,7 +2525,7 @@
   }
 
   /* ------------------------------------------------ projects: the gazette */
-  /* The projects printed as a broadsheet. The paper stays newsprint in both themes, so the sheet re-scopes
+  /* The projects printed as a broadsheet. The paper is newsprint by day and grey at night, so the sheet re-scopes
      the ink tokens like the other paper elements; the section index and the pager sit on the page itself. */
   .gazette {
     --sheet: #ede4d0;
@@ -3431,7 +3442,7 @@
   }
 
   .dark .gazette-hand {
-    filter: drop-shadow(0 16px 16px rgba(0, 0, 0, 0.55));
+    filter: brightness(0.8) saturate(0.9) drop-shadow(0 16px 16px rgba(0, 0, 0, 0.55));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -3583,7 +3594,7 @@
   }
 
   /* -------------------------------------------------- case studies: the evidence sections */
-  /* Dispatches and exhibits are paper in both themes, so they re-scope the ink tokens. */
+  /* Dispatches and exhibits are paper, cream by day and grey at night, so they re-scope the ink tokens. */
   .dispatch,
   .exhibit,
   .flow-step,
@@ -3598,7 +3609,7 @@
   }
 
   /* At night these papers are grey, like the newspaper, so their inks have to be deeper. */
-  .dark :is(.dispatch, .exhibit, .flow-step, .timeline-note, .course-card, .readymade-label, .abstract-figure, .detail-photo, .repo-poster) {
+  .dark :is(.dispatch, .exhibit, .flow-step, .timeline-note, .course-card, .readymade-label, .abstract-figure, .detail-photo, .repo-poster, .repo-strip, .torn-inner) {
     --ink-2: #2a231c;
     --muted: #3a332b;
     --red: #7a0000;
@@ -3811,6 +3822,16 @@
     height: auto;
   }
 
+  /* Most exhibits are screens with a white ground. At night they are as grey as the paper round them, until one looks closer. */
+  .dark .exhibit img {
+    filter: brightness(0.76);
+    transition: filter 0.4s ease;
+  }
+
+  .dark .exhibit:hover img {
+    filter: none;
+  }
+
   .exhibit figcaption {
     margin-top: 8px;
     font-size: 14px;
@@ -3818,7 +3839,7 @@
     color: var(--ink-2);
   }
 
-  /* Animated abstracts: a taped print of one looping SVG, paper in both themes. */
+  /* Animated abstracts: a taped print of one looping SVG, whose colours are those of the papers. */
   .abstract-figure {
     position: relative;
     padding: 10px 10px 12px;
@@ -4016,17 +4037,13 @@
     transition: rotate 0.6s var(--ease-out);
   }
 
-  .dark .project-app-icon {
-    background: var(--scrap);
-  }
-
   .project-app-icon:hover {
     rotate: 0deg;
   }
 
   .dark .project-app-icon {
     background: #17120f;
-    box-shadow: 14px 16px 0 -2px rgba(246, 239, 226, 0.8);
+    box-shadow: 14px 16px 0 -2px var(--scrap);
   }
 
   .project-app-icon img {
@@ -4354,8 +4371,8 @@
     white-space: nowrap;
   }
 
-  /* The tail of a comma hangs far below the figures, and must not strike through the words under them. */
-  .fact-lead-value.has-comma {
+  /* The tail of a comma or a slash hangs far below the figures, and must not strike through the words under them. */
+  .fact-lead-value.has-tail {
     padding-bottom: 0.15em;
   }
 
@@ -4417,17 +4434,15 @@
       grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
     }
 
+    /* The figure is measured against its own field, whose left margin grows with the window. */
     .fact-lead {
+      container-type: inline-size;
       min-height: 480px;
       padding: 60px calc(var(--slant) + 10px) 46px var(--gutter);
     }
 
     .fact-lead-value {
-      font-size: min(24vw, 430px, calc(40vw / (var(--digits) * 0.5)));
-    }
-
-    .fact-sheet.is-single .fact-lead-value {
-      font-size: min(24vw, 430px);
+      font-size: min(24vw, 430px, calc(104cqi / (var(--digits) * 0.5)));
     }
 
     .fact-ledger {
@@ -5503,7 +5518,7 @@
   }
 
   /* ------------------------------------------------------------ collage */
-  /* Scraps stay paper-coloured in both themes, like pieces pasted onto a wall. */
+  /* Scraps are pieces pasted onto a wall: cream by day, and grey in the light of the night. */
   .collage-defs {
     position: absolute;
     width: 0;
@@ -7481,6 +7496,20 @@
     --orange: #000;
     --gold: #000;
     --accent-text: #000;
+    --scrap: #f6efe2;
+    --newsprint: #e7ddc8;
+    --kraft: #c39a63;
+  }
+
+  /* The clean sheet sets its colours with more weight than the block above. */
+  :root:has(.bg-stage[data-ground="clean"]),
+  :root.dark:has(.bg-stage[data-ground="clean"]) {
+    --bg: #fff;
+  }
+
+  .dark :is(.cut, .readymade-canvas, .readymade-print, .objets-canvas, .objets-prints, .story-nav-hand, .minibus-plate, .tram-ticket),
+  .dark .exhibit img {
+    filter: none;
   }
 
   html,
