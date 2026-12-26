@@ -6,6 +6,46 @@ import { gsap, useGSAP, FULL_MOTION, FINE_POINTER } from '@/lib/gsap';
 const INTERACTIVE = 'a, button, [role="button"], input, select, textarea, [data-cursor]';
 // The negative stays held only while the pointer remains within this radius of its press point.
 const INVERT_HOLD_MOVE_THRESHOLD = 10;
+// How long after a movement or a scroll the reticle looks at what lies under it, in milliseconds, and when it looks once more, because a
+// colour may still be changing there: a line turns black when it is pointed at, and the whole page when the theme changes.
+const LOOK_AFTER = 50;
+const LOOK_AGAIN_AFTER = 340;
+// The width of the ring round something that can be clicked, in pixels.
+const LOCKED_RING = 65;
+
+// The numbers in a computed colour: red, green and blue, and how solid it is where that is not fully.
+const channels = (colour: string) => (colour.match(/[\d.]+/g) ?? []).map(Number);
+
+// What the ring mostly lies on. A link that is smaller than the ring is only its hub: there the ground round the link counts.
+function groundOf(element: Element): Element {
+  const { width, height } = element.getBoundingClientRect();
+  const share = (Math.min(width, LOCKED_RING) * Math.min(height, LOCKED_RING)) / LOCKED_RING ** 2;
+  return share < 0.6 && element.parentElement ? groundOf(element.parentElement) : element;
+}
+
+// Whether the page's shape lies bare at a point, without any paper pasted over it.
+function isOnShape(ground: Element, shape: SVGGeometryElement, x: number, y: number): boolean {
+  if (!shape.isPointInFill(new DOMPoint(x, y))) return false;
+  for (let layer: Element | null = ground; layer && layer.tagName !== 'MAIN'; layer = layer.parentElement) {
+    const { backgroundColor, backgroundImage } = getComputedStyle(layer);
+    if (backgroundImage !== 'none' || (channels(backgroundColor)[3] ?? 1) > 0.5) return false;
+  }
+  return true;
+}
+
+// Whether a pale reticle stands out better at a point than a red one: on dark grounds and on red ones. The colour of the text tells how
+// dark a ground is, whatever paints it, because text always stands out from what is behind it on this site. Only the page's shape has to
+// be asked for itself: it is red, or, on the 404 page, a hole through which one sees the night by day and the day by night.
+function needsPale(element: Element, x: number, y: number): boolean {
+  const ground = groundOf(element);
+  const shape = document.querySelector<SVGGeometryElement>('.page-shape-ink');
+  if (shape && isOnShape(ground, shape, x, y)) {
+    const isHole = shape.closest<HTMLElement>('.bg-stage')?.dataset.pose === 'hole';
+    return !(isHole && document.documentElement.classList.contains('dark'));
+  }
+  const [red, green, blue] = channels(getComputedStyle(ground).color);
+  return red * 0.299 + green * 0.587 + blue * 0.114 > 140;
+}
 
 // A targeting reticle that trails the pointer and locks onto interactive elements (rotating 45° and
 // widening). While it is actually on screen it becomes the pointer: html.cursor-fx hides the system cursor
@@ -13,6 +53,9 @@ const INVERT_HOLD_MOVE_THRESHOLD = 10;
 // accessibility — a coarse pointer, reduced motion, forced colours, or a page whose scripts never ran all
 // keep the system cursor — and the class comes back off the moment the reticle stops. Fine pointers, full
 // motion only.
+//
+// Its colours answer to what lies behind it: a red ring with a red glow on paper, and a pale one that glows like a
+// filament on dark and on red grounds, such as the footer (`data-pale`).
 //
 // The dot is the hotspot, so it is written straight from the pointer event (no tween, no wait for the next
 // tick); only the ring trails. A left press also prints the page in negative around the pointer: a disc that
@@ -38,6 +81,21 @@ export default function CursorReticle() {
       const dy = gsap.quickSetter(dot, 'y', 'px');
       let locked = false;
       let shown = false;
+      let place = { x: 0, y: 0 };
+      let soon = 0;
+      let later = 0;
+      // Fits the reticle's colours to what lies under it.
+      const look = () => {
+        soon = 0;
+        const under = shown && document.elementFromPoint(place.x, place.y);
+        if (under) el.toggleAttribute('data-pale', needsPale(under, place.x, place.y));
+      };
+      // Something else may have come under the pointer, by its own movement or because the page was scrolled.
+      const stir = () => {
+        soon ||= window.setTimeout(look, LOOK_AFTER);
+        window.clearTimeout(later);
+        later = window.setTimeout(look, LOOK_AGAIN_AFTER);
+      };
       // Only decoration until a mouse moves; from then the reticle is the pointer, so the system cursor goes.
       const markCursor = () => document.documentElement.classList.add('cursor-fx');
       const unmarkCursor = () => document.documentElement.classList.remove('cursor-fx');
@@ -48,9 +106,13 @@ export default function CursorReticle() {
         if (!shown) {
           shown = true;
           markCursor();
+          place = { x: e.clientX, y: e.clientY };
+          look();
           // Appear at once: the system cursor is already hidden, so it must not fade in from nothing.
           gsap.set(el, { autoAlpha: 1 });
         }
+        place = { x: e.clientX, y: e.clientY };
+        stir();
         rx(e.clientX);
         ry(e.clientY);
         dx(e.clientX);
@@ -129,6 +191,7 @@ export default function CursorReticle() {
 
       window.addEventListener('pointermove', move, { passive: true });
       window.addEventListener('pointermove', otherPointer, { passive: true });
+      window.addEventListener('scroll', stir, { passive: true });
       document.documentElement.addEventListener('pointerleave', out);
       window.addEventListener('pointerdown', down);
       // Every way a press can end lets the negative go: release, a cancelled pointer (native drag, touch
@@ -146,6 +209,9 @@ export default function CursorReticle() {
         document.documentElement.removeEventListener('pointerleave', release);
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointermove', otherPointer);
+        window.removeEventListener('scroll', stir);
+        window.clearTimeout(soon);
+        window.clearTimeout(later);
         document.documentElement.removeEventListener('pointerleave', out);
         window.removeEventListener('pointerdown', down);
       };
