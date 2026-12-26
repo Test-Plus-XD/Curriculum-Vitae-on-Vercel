@@ -66,7 +66,7 @@ Every route is written ahead of time for both languages. Pages are **server comp
 │   │       ├── not-found.tsx         # Localised 404
 │   │       └── [...rest]/page.tsx    # Sends unknown paths to the localised 404
 │   ├── components/
-│   │   ├── fx/                       # Background, page shape, cursor, text and entrance effects
+│   │   ├── fx/                       # Background, printing press, page shape, cursor, text and entrance effects
 │   │   ├── collage/                  # Landing poster, rocking horse, printers' cuts, papers, ransom letters, poem
 │   │   ├── readymade/                # Three.js objects printed as halftone: figure, canvas, stage, print pass, works/
 │   │   ├── objets/                   # Found-object mobile: figure, canvas, scene, catalogue
@@ -105,7 +105,7 @@ Every route is written ahead of time for both languages. Pages are **server comp
 
 ## Readers without a browser
 
-Search engines, crawlers and AI assistants read the site too, and most of them never run a script or look at a picture. Three things are done for them, and one is never done: **nothing is shown to a program that a visitor cannot see, and nothing on the site tells an assistant what to do or say.** The owner's wish is an ordinary sentence in the footer and on the landing poster (`INVITATION` in `lib/glance.ts`).
+Search engines, crawlers and AI assistants read the site too, and most of them never run a script or look at a picture. Three things are done for them, and one is never done: **nothing is served to a program that a visitor cannot open too, and nothing on the site tells an assistant what to do or say.** Both of the owner's wishes are ordinary sentences in `lib/glance.ts`. The job he is looking for (`WISH`) stands on the landing poster, in the footer and on the CV sheet. The invitation to come and look (`INVITATION`) is only for those who have not opened the site yet: it stands in the plain-text edition, to which every page links, in `/llms.txt`, and in the description that search results and shared links show. The designed pages leave it out.
 
 **Clean HTML.** Whatever is random or decorative is painted instead of written: noise glyphs, ransom letters, hoof beats, monograms and stamps come from `data-glyphs` through a CSS pseudo-element (`::before { content: attr(data-glyphs) }`), the newspaper's nameplate and the mobile's tag numbers are outlines (`lib/outlines.ts`, made by `scripts/outline_letters.py`), the opening's SVG lettering waits in `data-ink` until the sequence plays, and the words inside drawings are `Label`s, which only the browser draws. What a drawing shows is written beside it as one sentence.
 
@@ -135,15 +135,15 @@ Search engines, crawlers and AI assistants read the site too, and most of them n
 | `cv.ts` | Skill groups, experience, languages, IELTS, achievements |
 | `projects.ts` | 15 projects (categories, bilingual copy, courses, tech, repos, live link, highlights, platforms, milestones, videos), `FEATURED_IDS`, `buildTimeline()` (newest first), `videosNewestFirst()`, `paginateEdition()` |
 | `casefile.ts` · `casefiles/` | The measured evidence of a project: role, facts, contributions, flow, dispatches, exhibits, excerpts |
-| `glance.ts` | The invitation, the site's counts and the six strongest facts, computed from the other records |
+| `glance.ts` | The job he is looking for, the invitation, the site's counts and the strongest facts, computed from the other records |
 | `collage.ts` | Seeded generators: `rng`, `hashSeed`, `shuffled`, `tornClipPath()`, `tornSlab()`, `rippedHalves()`, `ransomGlyphs()` (neighbouring letters never share a paper), `cutUp()` |
-| `shapes.ts` · `tower.ts` · `ring.ts` · `titleFit.ts` | Pure geometry: the page's shape, the tower of courses, letters on a ring, how large a title fits |
+| `shapes.ts` · `press.ts` · `tower.ts` · `ring.ts` · `titleFit.ts` | Pure geometry: the page's shape, the printing press in the margins, the tower of courses, letters on a ring, how large a title fits |
 | `cuts.ts` · `emblems.ts` · `outlines.ts` | The printers' cuts and their sizes; the object that stands for each project, with its place and outline; lettering turned into paths |
 | `youtube.ts` | `parseYouTube()` (youtu.be, Shorts, watch, embed), stills in every width a screen may ask for, privacy-enhanced embed URLs |
 | `i18n-text.ts` | `Bilingual` type, `bi()`, `pick()`, `formatDate()`, `formatMonth()`, `forDropCap()` |
 | `text-fx.ts` | Pure text-effect helpers: segmentation, seeded PRNG, displacements, glitch glyph pools |
 
-The CV, the projects page and the Markdown edition export `revalidate = 86400`, so the displayed age and the newspaper's date stay current without a redeploy.
+Every page and the Markdown edition export `revalidate = 86400`, so the displayed age, the newspaper's date and the year in the footer stay current without a redeploy.
 
 ---
 
@@ -170,7 +170,7 @@ The CV, the projects page and the Markdown edition export `revalidate = 86400`, 
 ## Animation architecture
 
 ### One registration point
-`src/lib/gsap.ts` imports GSAP and every plugin, registers them once (`useGSAP`, ScrollTrigger, Flip, DrawSVGPlugin, CustomEase, MotionPathPlugin, Draggable, InertiaPlugin), creates the custom eases `soviet`, `rewind` and `whip`, and exports the media-query constants `FULL_MOTION`, `REDUCED_MOTION`, `FINE_POINTER` and `prefersReducedMotion()`. For a visit marked `data-still` the first constant never matches and the second always does. Components import from here only.
+`src/lib/gsap.ts` imports GSAP and every plugin, registers them once (`useGSAP`, ScrollTrigger, Flip, DrawSVGPlugin, CustomEase, MotionPathPlugin, Draggable, InertiaPlugin), creates the custom eases `soviet`, `rewind` and `whip`, and exports the media-query constants `FULL_MOTION`, `REDUCED_MOTION`, `FINE_POINTER` and `prefersReducedMotion()`. For a visit marked `data-still` the first constant never matches and the second always does. `removeDraggable()` takes a `Draggable` away together with GSAP's record of its velocity, which would otherwise hold on to the element. Components import from here only.
 
 ### Component pattern
 ```tsx
@@ -271,7 +271,7 @@ Dada objects rendered live with Three.js and printed as halftone photomontage cu
 
 **Loading.** `ReadymadeFigure` (server-rendered markup) shows a baked print of the piece at once (`public/images/press/`). It watches the stage with an `IntersectionObserver` (400 px margin) once the page has settled and, when the browser is idle, mounts `ReadymadeCanvas` through `next/dynamic` — so three.js, the GLTF loader and the models are only fetched for a figure that is about to be seen. When the live print is ready it takes the baked one's place; if WebGL is missing or loading fails, the baked print stays for good. The museum label is one line that opens to tell the story, with the piece's own action beside it.
 
-**Stage** (`stage.ts`). Transparent canvas, pixel ratio capped (2, or 1.5 on touch devices), hemisphere + key + rim lights and the faint reflection of a soft room, so metals read as metal. `dispose()` walks the scene and frees every geometry, material and texture, then the print pass and the renderer.
+**Stage** (`stage.ts`). Transparent canvas, pixel ratio capped (2, or 1.5 on touch devices), hemisphere + key + rim lights and the faint reflection of a soft room, so metals read as metal. `dispose()` walks the scene and frees every geometry, material and texture, then the print pass and the renderer. `release.ts` gives the graphics memory back at once, but only when the canvas has left the page: a context that is lost on purpose cannot be used again by an effect that runs twice in development. It asks a moment after the clean-up, because React takes the canvas away only then.
 
 **Print pass** (`print.ts`). The scene renders into a 4× MSAA render target; a full-screen triangle then redraws it:
 
@@ -361,10 +361,17 @@ The cover's tweens are created outside any GSAP context on purpose: GSAP runs a 
 `BackgroundStage` is one folded sheet of paper behind every page. Bottom to top:
 
 1. `CosmosCanvas` — a night sky in three depths with pointer and scroll parallax and an occasional shooting star, drawn only when it can be seen: at night, or by day through the hole in the 404.
-2. `PageShape` — the page's red shape and, on the CV, the wall of old papers it opens (see *The page's shape*).
-3. `.bg-crease` — the folds of the sheet.
-4. `InkMisregistration` — two full-page 45° halftone screens, a black one and a red plate a hair out of register, both very faint. The red plate follows the pointer (mouse and pen only), a scrubbed `ScrollTrigger` slides a second copy ±12 px under the black one, and every navigation knocks the black plate back into register. Only `transform` is animated; under reduced motion the screens hold still.
-5. Four corner registration marks, `PressLamp` (a pool of warm light that follows the pointer), grain and a vignette.
+2. `RotaryPress` — a printing press in the empty margins (see below). The CV goes without it.
+3. `PageShape` — the page's red shape and, on the CV, the wall of old papers it opens (see *The page's shape*).
+4. `.bg-crease` — the folds of the sheet.
+5. `InkMisregistration` — two full-page 45° halftone screens, a black one and a red plate a hair out of register, both very faint. The red plate follows the pointer (mouse and pen only), a scrubbed `ScrollTrigger` slides a second copy ±12 px under the black one, and every navigation knocks the black plate back into register. Only `transform` is animated; under reduced motion the screens hold still.
+6. Four corner registration marks, `PressLamp` (a pool of warm light that follows the pointer), grain and a vignette.
+
+**The press.** The window is a printing press and the page is the paper that runs through it. `lib/press.ts` sets the machine up from the window's size and the margin that `RotaryPress` measures beside `.page`: a gear of 72 teeth and its pinion on the left, a flywheel with three rollers and the web of paper on the right, none of them ever inside the reading column (tested for every window from 1280 px). Teeth meet gap on tooth because the pinion's angle is worked out from the gear's; wheels that touch turn opposite ways; and the rims that face the page move up with it.
+
+The wheels follow the *speed* of the scroll rather than its place. They take it up and lose it as heavy wheels do, and never move further in a frame than a third of the way from one tooth to the next, since past a half the teeth would seem to run backwards. Each wheel is an SVG of its own that is painted once and then only turned; shading, axes and paper are one still SVG above them, because light does not turn with a wheel. At rest it costs nothing.
+
+It is ink at a fifth of its strength (`--line`, `--tone` on `.press`), outlines and hatching only, without a word or a colour. Where the margin is narrower than 56 px (telephones, tablets, windows below 1280 px) three wheels lie behind the words instead, much fainter, and never move, which spares a telephone the graphics memory. They stand still under reduced motion and for machines as well.
 
 **Mobile stability.** The stage is `100lvh` tall rather than `inset: 0`, so mobile toolbars sliding in and out never resize it. `html { overflow-x: clip }` keeps anything an entrance animation slides in from off-screen from widening the phone's layout viewport; without it the browser zooms the whole page out and back while the animation runs.
 
@@ -374,13 +381,13 @@ The cover's tweens are created outside any GSAP context on purpose: GSAP runs a 
 
 | Route | Composition |
 |---|---|
-| `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, minibus plate, the invitation as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
+| `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, minibus plate, the job he is looking for as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
 | `/education` | Poster hero (institution, title at poster size, programme facts, Readymade № 1 on the square), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields of paper with ticket-stub courses. |
 | `/projects` | Poster hero with Readymade № 2 on the circle, `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own, beside the stage for its emblem), the found-object mobile. A project without a video prints its poster in place of a photograph. |
-| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches`, `CaseExcerpts` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
+| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories; the shorter of the two columns keeps pace with the longer), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches`, `CaseExcerpts` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
 | 404 | "4 ○ 4": two painted figures round a hole torn in the paper with Readymade № 3 in it, the message in ransom letters and a way home. |
 
-Every page ends in the same **footer**: the paper is torn away and there is only ink behind it. On it stand the invitation, the e-mail address set large, the other contacts, a link to the plain-text version of the page, and `FooterName`.
+Every page ends in the same **footer**: the paper is torn away and there is only ink behind it. On it stand the job he is looking for, the e-mail address set large, the other contacts, a link to the plain-text version of the page, and `FooterName`.
 
 ---
 
@@ -430,7 +437,7 @@ From `next/font/google` come only the two small collage faces:
 ## Accessibility and reduced motion
 
 - Decorative layers (background, cover, cursor, cuts, scraps, diagrams, glitch overlays) are `aria-hidden`; text effects keep the real text. A drawing has one sentence that says what it shows.
-- `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, the page's shape printed once, and CSS loops stopped.
+- `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, a still press, the page's shape printed once, and CSS loops stopped.
 - Contrast is held to 4.5:1 for small text and 3:1 for large, against what is really behind it, in both themes.
 - Skip link, visible focus rings, `aria-current` in navigation, `aria-pressed` on the newspaper's sections, a live region for the story count, a video dialog with everything behind it inert, and a "Read the CV" plate that takes the focus along.
 
@@ -443,15 +450,17 @@ From `next/font/google` come only the two small collage faces:
 | File | Covers |
 |---|---|
 | `data.test.ts` | 15 projects / 30 unique videos / 19 courses, references between data, ISO dates, newest-first timelines, private collaborations unlinked, bilingual completeness, matching message keys and placeholders, British spelling, every model's files present and credited, an abstract for every project and a poster for every project without a video, exhibits on disk, excerpts pinned to a commit |
-| `plain/plain.test.ts` | The Markdown edition: every page in both languages and nothing else, complete addresses, the invitation word for word, no decoration or leftovers, excerpts exact, privacy, `llms.txt` format, the writer's escaping |
+| `plain/plain.test.ts` | The Markdown edition: every page in both languages and nothing else, complete addresses, the invitation and the job wish word for word, no decoration or leftovers, excerpts exact, privacy, `llms.txt` format, the writer's escaping |
+| `glance.test.ts` | The job wish on the poster, on the CV sheet and in the footer; the invitation on none of the designed pages |
 | `structured-data.test.ts` | Every graph typed and complete, links in full, co-authors credited, no birth date, age, telephone number or private link |
 | `proxy.test.ts` | Which addresses get a language, `.md` and `Accept: text/markdown`, renamed addresses |
 | `shapes.test.ts` · `tower.test.ts` · `titleFit.test.ts` | Outlines, pairing and tearing; every pose finite and behind its object; red a small accent beside the reading; the tower's rows; every title inside the page |
+| `press.test.ts` | The press beside the text and never in it; teeth that mesh however far the paper has run; neighbours turning opposite ways; a speed that never flickers and always dies away |
 | `abstracts/drawings.test.tsx` | Drawings send one sentence and no loose words, and are complete in the browser |
 | `collage.test.ts` · `cuts.test.ts` · `emblems.test.ts` | Seeded generators, torn edges, ransom glyphs, lossless cut-up; every cut's size and credit; an emblem for every project, with a sound outline and parts of one size |
 | `share.test.ts` · `fonts.test.ts` | The pictures for shared links: as large as the metadata says, and light enough for a chat; the Chinese faces hold every character that the site uses |
 | `profile.test.ts` · `youtube.test.ts` · `text-fx.test.ts` · `i18n-text.test.ts` | Age boundaries in Hong Kong time; video links and stills; lossless segmentation, glitch pools and hold times; no word lost to a drop cap |
-| `stillEdition.test.tsx` · `reveal.test.ts` · `readymade/room.test.ts` | Nothing hidden from a visitor that never scrolls; what waits for a page change or the opening, and until when; the baked room is whole |
+| `stillEdition.test.tsx` · `reveal.test.ts` · `readymade/room.test.ts` · `readymade/release.test.tsx` | Nothing hidden from a visitor that never scrolls; what waits for a page change or the opening, and until when; the baked room is whole; a canvas that leaves the page gives its graphics context back, and one that stays keeps it |
 | `opening/*.test.ts` | When the opening plays and who gets the still page; ribbon geometry; the solids thrown for a visit; labels in order, six seconds |
 
 ---

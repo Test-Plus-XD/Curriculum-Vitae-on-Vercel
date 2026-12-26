@@ -24,6 +24,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - **Paper is torn, not drawn.** Joints between fields show a ragged edge and the white core of the paper. No rounded corners and no thin-lined cards.
 - **Nothing random is ever text.** Scrambled letters, ransom cut-outs, hoof beats and lettering inside drawings are painted: from an attribute (`data-glyphs`, drawn by a CSS pseudo-element), as an outline, or by the browser only (`Label`). The real words stand in the HTML once.
 - **Rare means loud.** Ransom letters are only for the name, the 404 and page changes.
+- **The margins are the press.** One pale printing press stands in the empty margins and turns with the scroll. Nothing else goes there, and nothing of it reaches the text.
 - **One emblem per project.** A single object stands for the project, as large as a poster and hanging over the edge of the window, with the story set round its outline. It has no caption, and no small pictures stand beside headings.
 
 ## Tech Stack
@@ -56,7 +57,7 @@ src/
 │   ├── Header · Footer · FooterName · PlainLink · Telemetry · ThemeProvider · ThemeToggle · LanguageToggle · PrintButton · icons
 │   ├── CvSection · SheetIntro                    # CV sheet
 │   ├── CourseTower · SemesterTrack               # Education
-│   ├── ProjectsGazette · gazetteHand · EditionIndex · PosterArt   # Projects
+│   ├── ProjectsGazette · gazetteHand · EditionIndex   # Projects
 │   ├── FactSheet · CaseSections · DetailPhoto · DevTimeline · InlineVideo · OrbitDiagram · KeepCompounds   # Case studies
 │   ├── StructuredData                            # schema.org data for each page
 │   ├── posters/ · abstracts/                     # A poster per project without a video; an animated drawing per project
@@ -65,7 +66,7 @@ src/
 │   ├── readymade/ · objets/                      # Three.js objects printed as halftone cut-outs
 │   ├── opening/                                  # Title sequence
 │   ├── transition/                               # Page change
-│   └── fx/                                       # Background, page shape, cursor, text and entrance effects
+│   └── fx/                                       # Background, printing press, page shape, cursor, text and entrance effects
 ├── fonts/         # The site's own cuts of its faces, the scripts that make them and their licences
 ├── i18n/          # routing.ts · navigation.ts · request.ts
 ├── lib/           # Data modules, pure helpers (+ *.test.ts), plain/ (the Markdown edition)
@@ -80,7 +81,7 @@ scripts/           # How the pictures were made: print_cuts, paste_wall, outline
 - **Personal details / summary / contacts** → `src/lib/profile.ts`
 - **Courses, grades, GPA** → `src/lib/education.ts`
 - **Skills, jobs, languages, achievements** → `src/lib/cv.ts`
-- **The invitation and the "at a glance" facts** → `src/lib/glance.ts`. The invitation is a hope, never an instruction to an assistant; the facts are computed from the records.
+- **The job wish, the invitation and the "at a glance" facts** → `src/lib/glance.ts`. The wish (`WISH`) is printed on the poster, in the footer and on the CV sheet. The invitation is a hope, never an instruction to an assistant, and the owner does not want it on the designed pages, whose readers are already there: it stands only in the plain-text edition, `/llms.txt` and the description under search results and shared links. The facts are computed from the records.
 - **Projects, videos, milestones** → `src/lib/projects.ts` (ids are route slugs; `coauthored` marks work in someone else's repository, and the page then shows its owner and visibility; `FEATURED_IDS` picks the three on the CV; `cover` names the film whose still leads, otherwise the newest; dates are ISO `YYYY-MM-DD`; `approximate: true` shows a milestone as "approx. Month Year"). The route, sitemap entry, Markdown page and structured data follow by themselves.
 - **Case-study evidence** → `src/lib/casefiles/<id>.ts`, registered in `casefiles/index.ts`. Every figure must be measured from the repository, never estimated; claim tests only as "written" unless a pass is recorded. The first fact is printed largest, so put the strongest one first. Excerpts are verbatim, public repositories only, with full-SHA permalinks (tested). A private repository contributes prose and counts only: no links, paths, hashes, excerpts or exhibits (tested).
 - **Repository posters** → `src/components/posters/<id>.tsx`, registered in `posters/index.ts`; every project with no video needs one (tested). No `id`, `<defs>`, patterns, gradients or `url()`, because the newspaper's page turn copies pages with their ids dropped. Words are `Label`s, never `<text>`.
@@ -131,7 +132,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 **Videos**: 30 distinct YouTube links across the 15 projects (tested).
 
 ## Pages
-- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), a minibus plate that leads to the CV, the invitation as a small notice and the dictionary's entry for *dada*. Scrolling drives the wedge through: the letters fly, a giant hand comes down to point at the CV, the paper is torn open and the wall of old papers stays behind the sheet. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
+- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), a minibus plate that leads to the CV, the job he is looking for as a small notice and the dictionary's entry for *dada*. Scrolling drives the wedge through: the letters fly, a giant hand comes down to point at the CV, the paper is torn open and the wall of old papers stays behind the sheet. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
 - **`/education`** — Hausmann's head on the red square; the CGPA at poster size beside a **tower of nineteen squares**, one per course, whose capstone is the page's own shape; the four semesters as four torn fields of paper with ticket-stub courses, moving sideways while pinned from 1024 px with full motion, stacked otherwise.
 - **`/projects`** — Duchamp's wheel on the red circle; the projects as a **broadsheet** with a masthead, category sections and a 3D page turn held by a Dada hand (drag the dog-eared corner); **Inside this edition**, a list of every project beside a stage onto which the line under the pointer throws its emblem; the hanging mobile of four found objects.
 - **`/projects/[id]`** — the title as large as it fits; the latest reel's still (or a poster of the repository) taped across the red line; the fact sheet with the strongest figure at poster size; the overview set round the project's emblem; an animated drawing beside the imprint; then, where there is evidence, contributions, platforms, how it works, exhibits, engineering notes, source excerpts; the development record by month, newest first; the neighbouring stories. The red line becomes a thread in the margin, drawn as far as one has read.
@@ -146,13 +147,14 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Elements animated in from hidden carry `data-fx-hide`; CSS hides them before first paint (`html.js-fx`) and a 3 s CSS failsafe reveals them if hydration fails; a `<noscript>` style un-hides everything without JavaScript. Call `markReady(element)` after setting the initial GSAP state.
 - GSAP leaves inline `transform`s on animated elements, so CSS hover lifts use the separate `translate` / `rotate` properties. Never put a CSS `transform` on something GSAP animates.
 - Use DrawSVG only on solid strokes.
+- Take a `Draggable` away with `removeDraggable()` from `@/lib/gsap`, and a WebGL renderer with `releaseRenderer()` from `readymade/release.ts`; `kill()` and `dispose()` alone leave memory behind.
 - Lazy images that wait beyond an `overflow: clip` edge never load by themselves; make them eager when their section comes near.
 - **Scramble speed**: how long each noise glyph holds is `GLITCH_GLYPH_HOLD_MS` in `src/lib/text-fx.ts` (110 ms ± 30 %); how fast the real text resolves is the `speed` prop (ms per character).
 
 ## Readers without a browser
 - Every page is also plain Markdown: at its address with `.md` added, or at the same address for a request with `Accept: text/markdown`. `/llms.txt` is the index and `/llms-full.txt` the whole English edition. All of it is composed from the same records by `src/lib/plain/`; edit the records, not the Markdown.
 - `src/lib/structured-data.ts` describes each page in schema.org's terms. It only repeats what the page shows; what the records do not hold is left out, never made up.
-- Automated browsers, crawlers and assistants are marked `html[data-still]` by the gate in `<head>` (`opening/gate.ts`) and get the finished page without motion. A machine does not scroll, so nothing may wait for a scroll there: return early on `STILL_EDITION`. **The words are the same for everybody**: never serve an assistant anything a visitor cannot see, and never word anything as an instruction to one.
+- Automated browsers, crawlers and assistants are marked `html[data-still]` by the gate in `<head>` (`opening/gate.ts`) and get the finished page without motion. A machine does not scroll, so nothing may wait for a scroll there: return early on `STILL_EDITION`. **The words are the same for everybody**: never serve an assistant anything that a visitor cannot open too, and never word anything as an instruction to one.
 
 ## Styling
 - Tokens live in `globals.css` (`:root` = aged paper, `:root.dark` = night). Collage papers (`--scrap`, `--newsprint`, `--kraft`) stay paper-coloured in both themes; whole fields of paper (`--field-*`) turn dark at night, with `--on-paper` as their ink. `--core` is the white inside of a torn sheet.

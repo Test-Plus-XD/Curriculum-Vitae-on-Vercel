@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname } from '@/i18n/navigation';
-import { gsap, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, FULL_MOTION } from '@/lib/gsap';
 import { angleOf, nextSpeed, pressFor, type Room } from '@/lib/press';
 import { isCovered, onPageSettled } from '@/lib/reveal';
 
@@ -43,22 +43,26 @@ export default function RotaryPress() {
     const turn = () => parts.forEach((part, index) => (part.style.transform = `rotate(${angleOf(press.wheels[index], travelRef.current).toFixed(4)}rad)`));
     turn();
     root.dataset.ready = '';
-    if (!press.beside || prefersReducedMotion()) return;
+    if (!press.beside) return;
 
-    let scroll = window.scrollY;
-    let speed = 0;
-    const tick = (_time: number, elapsed: number) => {
-      const moved = window.scrollY - scroll;
-      if (moved === 0 && speed === 0) return;
-      scroll += moved;
-      const seconds = Math.min(Math.max(elapsed, 1), 100) / 1000;
-      // Under the cover of a page change the scroll only jumps back to the top, and nobody sees the wheels.
-      speed = isCovered() ? 0 : nextSpeed(speed, moved, seconds, press.topSpeed);
-      travelRef.current += speed * seconds;
-      turn();
-    };
-    gsap.ticker.add(tick);
-    return () => gsap.ticker.remove(tick);
+    const media = gsap.matchMedia();
+    media.add(FULL_MOTION, () => {
+      let scroll = window.scrollY;
+      let speed = 0;
+      const tick = (_time: number, elapsed: number) => {
+        const moved = window.scrollY - scroll;
+        if (moved === 0 && speed === 0) return;
+        scroll += moved;
+        const seconds = Math.min(Math.max(elapsed, 1), 100) / 1000;
+        // Under the cover of a page change the scroll only jumps back to the top, and nobody sees the wheels.
+        speed = isCovered() ? 0 : nextSpeed(speed, moved, seconds, press.topStep);
+        travelRef.current += speed * seconds;
+        turn();
+      };
+      gsap.ticker.add(tick);
+      return () => gsap.ticker.remove(tick);
+    });
+    return () => media.revert();
   }, [press, needed]);
 
   if (!needed) return null;

@@ -92,16 +92,17 @@ describe('the press', () => {
 });
 
 describe('the speed of the wheels', () => {
-  const { topSpeed } = pressFor(DESKTOP);
+  const { topStep, wheels } = pressFor(DESKTOP);
 
-  it('never lets a tooth move so far in one frame that it seems to run backwards', async () => {
-    const pitch = Math.PI * DESKTOP.height * 0.0098;
+  it('never lets a tooth move so far in one frame that it seems to run backwards, on a fast screen or a slow one', async () => {
+    const pitch = (Math.PI * 2 * wheels[0].radius) / TEETH.gear;
+    const frame = fc.record({ moved: fc.integer({ min: -9000, max: 9000 }), seconds: fc.double({ min: 1 / 240, max: 0.1, noNaN: true }) });
     await fc.assert(
-      fc.property(fc.array(fc.integer({ min: -9000, max: 9000 }), { maxLength: 60 }), (steps) => {
+      fc.property(fc.array(frame, { maxLength: 60 }), (frames) => {
         let speed = 0;
-        for (const moved of steps) {
-          speed = nextSpeed(speed, moved, 1 / 60, topSpeed);
-          expect(Math.abs(speed / 60)).toBeLessThan(pitch / 2);
+        for (const { moved, seconds } of frames) {
+          speed = nextSpeed(speed, moved, seconds, topStep);
+          expect(Math.abs(speed * seconds)).toBeLessThan(pitch / 2);
         }
       }),
     );
@@ -109,9 +110,9 @@ describe('the speed of the wheels', () => {
 
   it('takes up the speed of the page, and comes to rest within a second', () => {
     let speed = 0;
-    for (let frame = 0; frame < 60; frame += 1) speed = nextSpeed(speed, 5, 1 / 60, topSpeed);
+    for (let frame = 0; frame < 60; frame += 1) speed = nextSpeed(speed, 5, 1 / 60, topStep);
     expect(speed).toBeCloseTo(300, 0);
-    for (let frame = 0; frame < 60; frame += 1) speed = nextSpeed(speed, 0, 1 / 60, topSpeed);
+    for (let frame = 0; frame < 60; frame += 1) speed = nextSpeed(speed, 0, 1 / 60, topStep);
     expect(speed).toBe(0);
   });
 });

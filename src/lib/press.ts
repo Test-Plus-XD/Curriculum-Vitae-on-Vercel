@@ -32,8 +32,8 @@ export interface Press {
   paper: string;
   // Whether the press stands beside the text. In a narrow window there is no room for that, and it lies behind the words instead.
   beside: boolean;
-  // How fast a rim may move, in pixels a second.
-  topSpeed: number;
+  // How far a rim may move from one frame to the next, in pixels.
+  topStep: number;
 }
 
 const TURN = Math.PI * 2;
@@ -226,8 +226,8 @@ export function pressFor(room: Room): Press {
     axes: wheels.map(({ x, y, radius }) => `M${short(x - radius * 1.1)} ${short(y)}h${short(radius * 2.2)}M${short(x)} ${short(y - radius * 1.1)}v${short(radius * 2.2)}`).join(''),
     paper: beside ? threadPaper(train.wheels, room.height) : '',
     beside,
-    // A third of the way from one tooth to the next in each of sixty frames. Past a half, teeth seem to flicker or to run backwards.
-    topSpeed: (Math.PI * size * 60) / 3,
+    // A third of the way from one tooth to the next. Past a half, teeth seem to flicker or to run backwards.
+    topStep: (Math.PI * size) / 3,
   };
 }
 
@@ -240,9 +240,11 @@ export function angleOf(wheel: Pick<Wheel, 'turn' | 'way' | 'radius'>, travel: n
 const GRIP = 9;
 
 // The speed of the rims a moment later, in pixels a second. They take up the speed of the page and lose it again as heavy wheels do, so a
-// jump to the end of a page is only a nudge to them.
-export function nextSpeed(speed: number, moved: number, seconds: number, topSpeed: number): number {
-  const wanted = Math.min(topSpeed, Math.max(-topSpeed, moved / seconds));
-  const next = speed + (wanted - speed) * (1 - Math.exp(-seconds * GRIP));
+// jump to the end of a page is only a nudge to them. A slow frame lowers the limit, so that no frame carries a rim further than
+// `topStep`; a fast screen does not raise it above that of sixty frames a second.
+export function nextSpeed(speed: number, moved: number, seconds: number, topStep: number): number {
+  const limit = topStep / Math.max(seconds, 1 / 60);
+  const held = (value: number) => Math.min(limit, Math.max(-limit, value));
+  const next = held(speed + (held(moved / seconds) - speed) * (1 - Math.exp(-seconds * GRIP)));
   return moved === 0 && Math.abs(next) < 2 ? 0 : next;
 }
