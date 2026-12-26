@@ -4996,15 +4996,17 @@
     top: -12px;
   }
 
+  /* Struck half on the sheet and half on the wall behind it, like the seals that join two papers in Hong Kong (騎縫章). There it also
+     keeps clear of the contacts. It needs that much wall beside the sheet, so narrower windows go without it. */
   .sheet-stamp {
     position: absolute;
-    top: 64px;
-    right: -38px;
+    top: 34px;
+    right: -58px;
     z-index: 2;
     display: none;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1100px) {
     .sheet-stamp {
       display: block;
     }

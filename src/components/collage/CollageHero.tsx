@@ -43,7 +43,7 @@ export interface CollageHeroProps {
   typed: string;
   cue: string;
   dragHint: string;
-  // The owner's one wish, set like a small notice in a newspaper.
+  // What the owner is looking for, set like a small notice in a newspaper.
   notice: { label: string; text: string };
   entry: DictionaryEntry;
   // The sound of a hoof, printed wherever one lands.

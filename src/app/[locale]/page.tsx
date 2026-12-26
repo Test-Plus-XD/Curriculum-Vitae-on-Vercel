@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
-import { COUNTS, INVITATION } from '@/lib/glance';
+import { COUNTS, WISH } from '@/lib/glance';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
 import { FEATURED_IDS, getProject, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
@@ -51,7 +51,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   ] as const;
 
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
-  // The landing poster: the name in the page's own language, the plain facts, the owner's wish and what the dictionary says.
+  // The landing poster: the name in the page's own language, the plain facts, what he is looking for and what the dictionary says.
   const inChinese = locale === 'zh-hk';
   // `fit` is each strip's width in its own type size (measured), and `seed` picks which papers it is cut from.
   const latinName = [
@@ -69,7 +69,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
     cue: th('cue'),
     dragHint: th('drag'),
-    notice: { label: th('notice'), text: L(INVITATION) },
+    notice: { label: th('notice'), text: L(WISH.sentence) },
     entry: {
       word: th('entry.word'),
       sound: th('entry.sound'),
@@ -121,6 +121,12 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                 <p className="cv-descriptor">{L(PROFILE.descriptor)}</p>
               </div>
               <dl className="cv-contact">
+                <div className="cv-contact-row">
+                  <dt>
+                    {t('labels.seeking')}
+                  </dt>
+                  <dd>{L(WISH.short)}</dd>
+                </div>
                 {sheetContacts.map(({ kind, media }) => {
                   const contact = CONTACTS.find((entry) => entry.kind === kind)!;
                   // On paper a link has to be spelled out, so the printed form puts the site's address before the name.

@@ -49,6 +49,7 @@
     "finalSemester": "Final semester",
     "contact": "Contact",
     "labels": {
+      "seeking": "Seeking",
       "email": "Email",
       "phone": "Phone",
       "discord": "Discord",

@@ -1,5 +1,5 @@
 import { getLocale, getTranslations } from 'next-intl/server';
-import { INVITATION } from '@/lib/glance';
+import { WISH } from '@/lib/glance';
 import { pick } from '@/lib/i18n-text';
 import { CONTACTS, SITE, contactLabel, type ContactKind } from '@/lib/profile';
 import { PAGE_PATHS } from '@/lib/seo';
@@ -25,8 +25,8 @@ const PAGES = [
   { href: '/projects', label: 'projects' },
 ] as const;
 
-// The end of every page: the paper is torn away and there is nothing but ink behind it. On it stand the owner's one wish, the ways
-// to reach him, and his name from edge to edge.
+// The end of every page: the paper is torn away and there is nothing but ink behind it. On it stand what the owner is looking for, the
+// ways to reach him, and his name from edge to edge.
 export default async function Footer() {
   const t = await getTranslations('footer');
   const tn = await getTranslations('nav');
@@ -42,7 +42,7 @@ export default async function Footer() {
           <h2 id="footer-notice" className="footer-label">
             {t('notice')}
           </h2>
-          <p className="footer-wish font-title">{pick(INVITATION, locale)}</p>
+          <p className="footer-wish font-title">{pick(WISH.sentence, locale)}</p>
           <ul className="footer-pages">
             {PAGES.map(({ href, label }) => (
               <li key={href}>

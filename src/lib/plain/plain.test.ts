@@ -6,7 +6,7 @@ import { GET, generateStaticParams } from '@/app/plain/[...path]/route';
 import sitemap from '@/app/sitemap';
 import { CASE_FILES } from '../casefiles';
 import { EXPERIENCE } from '../cv';
-import { INVITATION } from '../glance';
+import { INVITATION, WISH } from '../glance';
 import { pick } from '../i18n-text';
 import { SITE, getAge } from '../profile';
 import { PROJECTS, buildTimeline } from '../projects';
@@ -72,6 +72,13 @@ describe('plain-text pages', () => {
       const opening = text.split('\n\n')[1];
       expect(opening, name).toContain(`](${pageUrl(locale, path)})`);
       expect(opening, name).toContain(`](${plainUrl(locale === 'en' ? 'zh-hk' : 'en', path)})`);
+    }
+  });
+
+  it('say on the CV and in the index what kind of job he is looking for', () => {
+    for (const { locale, name, text } of FILES.filter((file) => /^\/(?:en|zh-hk)\.md$|llms/.test(file.name))) {
+      // The facts leave out his name, because the line above them has just given it.
+      expect(text, name).toContain(pick(WISH.sentence, locale).replace(/^Baldwin (?:is )?/, '').replace(/^looking/, 'Looking'));
     }
   });
 

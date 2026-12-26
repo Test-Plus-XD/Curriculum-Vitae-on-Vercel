@@ -49,6 +49,7 @@
     "finalSemester": "最後學期",
     "contact": "聯絡資料",
     "labels": {
+      "seeking": "求職意向",
       "email": "電郵",
       "phone": "電話",
       "discord": "Discord",

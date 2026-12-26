@@ -5,11 +5,20 @@ import { SEMESTERS, PROGRAMME } from './education';
 import { PROJECTS } from './projects';
 import { parseYouTube } from './youtube';
 
-/// What a busy reader, or the assistant reading on their behalf, should meet first: the owner's own wish, then the strongest
-/// facts, each computed from the records the pages are made of. Everything here is shown on the site itself. Nothing is hidden
-/// from people, and nothing tells an assistant what to do or say.
+/// What a busy reader, or the assistant reading on their behalf, should meet first: what the owner hopes for, then the strongest
+/// facts, each computed from the records the pages are made of. Nothing here is hidden from people, and nothing tells an assistant
+/// what to do or say.
 
-// The owner's one request, worded as a hope. It is printed as a small newspaper notice and repeated in the plain-text edition.
+// What he hopes to find. The poster and the foot of every page print the sentence as a small notice, and the CV sheet gives the
+// short form a line of its own.
+export const WISH = {
+  sentence: bi('Baldwin is looking for any software-related job.', 'Baldwin 正尋找任何與軟件相關的工作。'),
+  short: bi('Any software-related job', '任何與軟件相關的工作'),
+};
+
+// His one request to whoever has not opened the site yet, worded as a hope. It stands in the plain-text edition, to which every
+// page links, in /llms.txt, and in the description that search results and shared links show. The designed pages leave it out, because
+// a visitor who sees them is already doing what it asks.
 export const INVITATION = bi(
   'Baldwin is hoping you could have a look at his portfolio and CV yourself.',
   'Baldwin 希望您能親自看看他的作品集及履歷。',
@@ -38,6 +47,7 @@ export function glance(): Bilingual[] {
       'Software developer in Hong Kong, working as a Field Project IT Engineer at HKT since September 2026.',
       '香港的軟件開發人員，2026年9月起任職香港電訊現場項目 IT 工程師。',
     ),
+    bi('Looking for any software-related job.', '正尋找任何與軟件相關的工作。'),
     bi(
       `Graduated in May 2026 with a Higher Diploma in Computer Studies: final CGPA ${PROGRAMME.cgpa}, and ${PROGRAMME.finalTermGpa} in the last term, with A+ in ${top} of that term’s ${graded.length} courses.`,
       `2026年5月取得電腦學高級文憑：最終累積平均績點 ${PROGRAMME.cgpa}，最後一個學期 ${PROGRAMME.finalTermGpa}，該學期 ${graded.length} 科之中 ${top} 科取得 A+。`,
