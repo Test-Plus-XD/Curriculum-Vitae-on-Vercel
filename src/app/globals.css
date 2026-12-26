@@ -1443,13 +1443,13 @@
     color: var(--muted);
   }
 
-  .badge-mobile { color: var(--red); }
-  .badge-web { color: var(--orange); }
+  /* Words this small need 4.5:1, so orange and gold are mixed with the ink of the theme: darker by day, lighter by night. */
+  .badge-mobile { color: var(--accent-text); }
+  .badge-web { color: color-mix(in srgb, var(--orange) 64%, var(--ink)); }
   .badge-desktop { color: var(--ink); }
-  .badge-game { color: var(--gold); }
+  .badge-game { color: color-mix(in srgb, var(--gold) 70%, var(--ink)); }
   .badge-backend { color: var(--ink-2); }
-  .badge-primary { color: var(--red); }
-  .badge-public { color: var(--red); }
+  .badge-primary { color: var(--accent-text); }
 
   /* Buttons are printed in two plates: a solid label and a halftone one slipped out from under it. Pointing at a button
      pulls the plates apart; pressing it brings them into register. The main action is cut to a point, like a signpost. */
