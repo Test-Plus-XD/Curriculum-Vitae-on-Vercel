@@ -60,7 +60,7 @@ export default function DshAutoreplyPoster({ locale }: { locale: string }) {
         <rect x={420} y={271} width={7} height={32} fill={PRESS.red} />
       </g>
       <polygon points="-40,-40 30,-40 300,296 -40,228" fill={PRESS.red} />
-      <Label transform="translate(20 92) rotate(36)" className="poster-display" fontSize={18} fill={PRESS.paper}>MESSAGE_CREATE</Label>
+      <Label transform="translate(20 92) rotate(36)" className="poster-display" fontSize={18} fill={PRESS.pale}>MESSAGE_CREATE</Label>
       <g transform="translate(146 232) rotate(-5)">
         <SpeechBlock />
       </g>

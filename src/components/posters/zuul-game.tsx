@@ -144,10 +144,10 @@ export default function ZuulGamePoster({ locale }: { locale: string }) {
       ))}
       <polyline points={pointsOf(ROUTE)} fill="none" stroke={PRESS.red} strokeWidth="8" strokeLinejoin="miter" />
       <circle cx={grove.x} cy={grove.y} r="9" fill={PRESS.paper} stroke={PRESS.red} strokeWidth="5" />
-      <Label transform={`translate(404 192) rotate(${angle})`} className="poster-type" fontSize="24" fill={PRESS.paper}>
+      <Label transform={`translate(404 192) rotate(${angle})`} className="poster-type" fontSize="24" fill={PRESS.pale}>
         &gt; go east
       </Label>
-      <Label x="622" y="340" className="poster-display" fontSize="54" textAnchor="end" fill={PRESS.paper}>
+      <Label x="622" y="340" className="poster-display" fontSize="54" textAnchor="end" fill={PRESS.pale}>
         ZUUL
       </Label>
       <Label x="26" y="40" className="poster-type" fontSize="20" fill={PRESS.ink}>

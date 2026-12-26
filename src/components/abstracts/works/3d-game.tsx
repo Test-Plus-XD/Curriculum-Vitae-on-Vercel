@@ -162,7 +162,7 @@ export default function Abstract({ locale }: { locale: string }) {
         <polygon className="bolt" points={pts(wedge)} fill={PRESS.red} stroke={PRESS.ink} strokeWidth="2" strokeLinejoin="miter" />
         <g className="tag-max">
           <rect x="24" y="36" width="170" height="40" fill={PRESS.ink} />
-          <Label className="poster-display" x="109" y="64" textAnchor="middle" fontSize="22" fill={PRESS.paper}>
+          <Label className="poster-display" x="109" y="64" textAnchor="middle" fontSize="22" fill={PRESS.pale}>
             3DS MAX
           </Label>
         </g>
@@ -172,7 +172,7 @@ export default function Abstract({ locale }: { locale: string }) {
         </g>
         <g className="tag-unity">
           <rect x="24" y="300" width="150" height="40" fill={PRESS.red} />
-          <Label className="poster-display" x="99" y="328" textAnchor="middle" fontSize="22" fill={PRESS.paper}>
+          <Label className="poster-display" x="99" y="328" textAnchor="middle" fontSize="22" fill={PRESS.pale}>
             UNITY
           </Label>
         </g>
@@ -182,13 +182,13 @@ export default function Abstract({ locale }: { locale: string }) {
         </g>
         <g className="tag-runner">
           <rect x="370" y="224" width="150" height="40" fill={PRESS.ink} />
-          <Label className="poster-display" x="445" y="252" textAnchor="middle" fontSize="22" fill={PRESS.paper}>
+          <Label className="poster-display" x="445" y="252" textAnchor="middle" fontSize="22" fill={PRESS.pale}>
             {pick(RUNNER_TEXT, locale)}
           </Label>
         </g>
         <g className="tag-shooter">
           <rect x="370" y="274" width="170" height="40" fill={PRESS.red} />
-          <Label className="poster-display" x="455" y="302" textAnchor="middle" fontSize="22" fill={PRESS.paper}>
+          <Label className="poster-display" x="455" y="302" textAnchor="middle" fontSize="22" fill={PRESS.pale}>
             {pick(SHOOTER_TEXT, locale)}
           </Label>
         </g>

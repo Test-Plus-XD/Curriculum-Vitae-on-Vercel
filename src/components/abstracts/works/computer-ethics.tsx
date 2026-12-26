@@ -149,7 +149,7 @@ export default function Abstract({ locale }: { locale: string }) {
       </g>
 
       <rect className="strip" x={24} y={262} width={572} height={46} fill={PRESS.ink} />
-      <Label className="label-captions poster-type" x={36} y={291} fontSize={18} fill={PRESS.paper}>
+      <Label className="label-captions poster-type" x={36} y={291} fontSize={18} fill={PRESS.pale}>
         {pick(CAPTIONS, locale)}
       </Label>
       <rect className="word" x={196} y={277} width={50} height={16} fill={PRESS.paper} />

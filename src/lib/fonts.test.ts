@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import zh from '@/messages/zh-hk.json';
+import { PROJECTS } from './projects';
+import { signText } from './signs';
 
 const ROOT = process.cwd();
 const FONTS = join(ROOT, 'src', 'fonts');
@@ -49,6 +52,14 @@ describe('the site’s own font files', () => {
     const signs = [...used(SIGNS)];
     expect(signs.length).toBeGreaterThan(20);
     expect(signs.filter((sign) => !codes.has(sign.codePointAt(0)!)).join(' ')).toBe('');
+  });
+
+  it('keep the Chinese signs of the English pages out of the large file', () => {
+    const [, ranges] = /url\("\.\/noto-serif-hk-chinese\.woff2"\).*?unicode-range: (.+?);/s.exec(SHEET)!;
+    const large = ranges.split(',').map((range) => range.replace('U+', '').split('-').map((code) => parseInt(code, 16)));
+    const signs = [zh.nav.education, zh.nav.projects, ...PROJECTS.map(({ title }) => signText(title, 'zh-hk'))].join('');
+    const misplaced = [...signs].filter((sign) => large.some(([first, last = first]) => sign.codePointAt(0)! >= first && sign.codePointAt(0)! <= last));
+    expect(misplaced.join('')).toBe('');
   });
 
   it('are all there, and small enough for a phone', () => {

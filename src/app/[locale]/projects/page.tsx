@@ -6,6 +6,7 @@ import { getCaseFile } from '@/lib/casefiles';
 import { COUNTS } from '@/lib/glance';
 import { alternates } from '@/lib/seo';
 import { projectsData } from '@/lib/structured-data';
+import { CLEAN_SHEET } from '@/lib/theme-colour';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scramble from '@/components/fx/Scramble';
 import EditionIndex from '@/components/EditionIndex';
@@ -16,6 +17,7 @@ import ObjetsFigure from '@/components/objets/ObjetsFigure';
 
 // Regenerate the issue date daily, following the CV page's date-sensitive content.
 export const revalidate = 86400;
+export const viewport = CLEAN_SHEET;
 
 // Return yesterday in Hong Kong calendar time as an ISO date for the newspaper masthead.
 function getYesterdayDate(): string {
@@ -57,7 +59,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
     <div className="page page-projects">
       <StructuredData data={projectsData(locale)} />
       <section className="poster-hero" data-shape="circle">
-        <div className="poster-intro">
+        <div className="poster-intro" data-shape-clear="">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
             <Scramble text={t('eyebrow')} />

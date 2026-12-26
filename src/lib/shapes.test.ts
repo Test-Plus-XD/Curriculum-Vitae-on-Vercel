@@ -91,6 +91,21 @@ describe.each([
     }
   });
 
+  it('keep the hero’s red off the introduction beside it', () => {
+    const { box } = stage;
+    // Words that reach a little way into the shape as it would stand without them, at the height of its middle.
+    for (const name of ['square', 'circle'] as const) {
+      const alone = POSES[name].outline(stage, 0);
+      const left = Math.min(...alone.filter((_value, index) => index % 2 === 0));
+      const clear = { x: left - 300, y: box.y + box.height * 0.3, width: 330, height: box.height * 0.3 };
+      const beside = (outline: Outline) => outline.filter((_value, index) => index % 2 === 0 && outline[index + 1] > clear.y && outline[index + 1] < clear.y + clear.height);
+      expect(Math.min(...beside(alone))).toBeLessThan(clear.x + clear.width + 20);
+      expect(Math.min(...beside(POSES[name].outline({ ...stage, clear }, 0)))).toBeGreaterThanOrEqual(clear.x + clear.width + 19);
+      // Words above it leave it where it is.
+      expect(POSES[name].outline({ ...stage, clear: { ...clear, y: -2000 } }, 0)).toEqual(alone);
+    }
+  });
+
   it('open the wedge until it fills the window', () => {
     const { width, height } = stage;
     const corners = [[0, 0], [width, 0], [0, height], [width, height]];

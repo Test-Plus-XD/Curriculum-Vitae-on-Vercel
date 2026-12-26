@@ -126,6 +126,17 @@ function freeRun({ clear }: Stage, x: number, y: number, stepX: number, stepY: n
   return most;
 }
 
+// Moves a shape to the right until it keeps off the words, where they stand beside it, by at most this many pixels.
+function keepOff(outline: Outline, { clear }: Stage, most: number): Outline {
+  if (!clear) return outline;
+  let under = 0;
+  for (let index = 0; index < outline.length; index += 2) {
+    const beside = outline[index + 1] > clear.y - MARGIN && outline[index + 1] < clear.y + clear.height + MARGIN;
+    if (beside) under = Math.max(under, clear.x + clear.width + MARGIN - outline[index]);
+  }
+  return shiftOutline(outline, Math.min(under, most), 0);
+}
+
 // Moves a whole outline without changing its form.
 export function shiftOutline(outline: Outline, x: number, y: number): Outline {
   return outline.map((value, index) => value + (index % 2 ? y : x));
@@ -336,9 +347,10 @@ export const POSES: Record<PoseName, Pose> = {
   },
   square: {
     drift: 1,
-    outline: ({ width, height, box }) => {
+    outline: (stage) => {
+      const { width, height, box } = stage;
       const side = Math.max(box.width * 1.42, Math.min(width, height) * 0.7);
-      return sampleOutline(slab(box.x + box.width * 0.54, box.y + box.height * 0.46, side, side, -8));
+      return keepOff(sampleOutline(slab(box.x + box.width * 0.54, box.y + box.height * 0.46, side, side, -8)), stage, side * 0.2);
     },
     entrance: ({ width, height, box }) => sampleOutline(slab(width * 1.3, -height * 0.5, box.width, box.width, -74)),
   },
@@ -349,9 +361,10 @@ export const POSES: Record<PoseName, Pose> = {
   },
   circle: {
     drift: 1,
-    outline: ({ width, height, box }) => {
+    outline: (stage) => {
+      const { width, height, box } = stage;
       const radius = Math.max(box.width * 0.96, Math.min(width, height) * 0.44);
-      return circleOutline(box.x + box.width * 0.56, box.y + box.height * 0.5, radius);
+      return keepOff(circleOutline(box.x + box.width * 0.56, box.y + box.height * 0.5, radius), stage, radius * 0.3);
     },
     entrance: ({ width, height, box }) => circleOutline(box.x + box.width * 0.5, height * 1.7, Math.min(width, height) * 0.4),
   },

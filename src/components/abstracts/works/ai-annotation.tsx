@@ -78,7 +78,7 @@ export default function Abstract({ locale }: { locale: string }) {
       <rect className="knob" x="255" y="264" width="10" height="24" fill={PRESS.ink} />
       <g className="tag">
         <rect x="118" y="82" width="100" height="28" fill={PRESS.red} />
-        <Label x="168" y="102" textAnchor="middle" fontSize="18" fill={PRESS.paper} className="poster-type">
+        <Label x="168" y="102" textAnchor="middle" fontSize="18" fill={PRESS.pale} className="poster-type">
           {pick(TAG, locale)}
         </Label>
       </g>

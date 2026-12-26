@@ -134,10 +134,11 @@ Search engines, crawlers and AI assistants read the site too, and most of them n
 | `education.ts` | Programme facts, four semesters, 19 courses (bilingual names, final-semester grades and credits), `getCourse()` |
 | `cv.ts` | Skill groups, experience, languages, IELTS, achievements |
 | `projects.ts` | 15 projects (categories, bilingual copy, courses, tech, repos, live link, highlights, platforms, milestones, videos), `FEATURED_IDS`, `buildTimeline()` (newest first), `videosNewestFirst()`, `paginateEdition()` |
-| `casefile.ts` · `casefiles/` | The measured evidence of a project: role, facts, contributions, flow, dispatches, exhibits, excerpts |
+| `casefile.ts` · `casefiles/` | The measured evidence of a project: role, facts, contributions, flow, dispatches, exhibits. The source stays in the repositories; the dispatches say in words what is worth knowing about it |
 | `glance.ts` | The job he is looking for, the invitation, the site's counts and the strongest facts, computed from the other records |
 | `collage.ts` | Seeded generators: `rng`, `hashSeed`, `shuffled`, `tornClipPath()`, `tornSlab()`, `rippedHalves()`, `ransomGlyphs()` (neighbouring letters never share a paper), `cutUp()` |
-| `shapes.ts` · `press.ts` · `tower.ts` · `ring.ts` · `titleFit.ts` | Pure geometry: the page's shape, the printing press in the margins, the tower of courses, letters on a ring, how large a title fits |
+| `shapes.ts` · `press.ts` · `tower.ts` · `ring.ts` · `titleFit.ts` | Pure geometry: the page's shape, the printing press in the right margin, the tower of courses, letters on a ring, how large a title fits |
+| `signs.ts` | The sign in the left margin: its words (the page's name in the other language) and how it hangs |
 | `cuts.ts` · `emblems.ts` · `outlines.ts` | The printers' cuts and their sizes; the object that stands for each project, with its place and outline; lettering turned into paths |
 | `youtube.ts` | `parseYouTube()` (youtu.be, Shorts, watch, embed), stills in every width a screen may ask for, privacy-enhanced embed URLs |
 | `i18n-text.ts` | `Bilingual` type, `bi()`, `pick()`, `formatDate()`, `formatMonth()`, `forDropCap()` |
@@ -206,12 +207,12 @@ Rules this pattern encodes:
 | `Scatter` | `ScrollTrigger.batch` entrances: `scatter` (+32 px diagonal and slight rotation), `collage` (+48 px), `rise`; fade-only for reduced motion. |
 | `Counter` | Tweens a number on scroll; formats with thousands separators; restores the server value before printing. |
 | `Magnetic` | `gsap.quickTo` for pointer-driven translation; elastic release. |
-| `CursorReticle` | quickSetter dot (no lag: it is the hotspot) and a quickTo ring that rotates 45° and widens over interactive elements; a left press prints the page in negative under it (`backdrop-filter`), breathing while held. A coarse pointer, reduced motion and forced colours keep the system pointer. |
+| `CursorReticle` | quickSetter dot (no lag: it is the hotspot) and a quickTo ring that rotates 45° and widens over interactive elements; a left press prints the page in negative under it (`backdrop-filter`), breathing while held. Its colours answer to the ground: a dark ring in a red glow on paper, a pale one that glows orange on dark and on red (`data-pale`). What the ground is, the colour of the text there tells, because text always stands out from what is behind it; only the page's shape is asked for itself (`isPointInFill`). A coarse pointer, reduced motion and forced colours keep the system pointer. |
 | `RockingHorse` | A damped spring turned about the centre of its rockers' own circle, so it rolls as a wheel would; whenever it tips past 2.4° the end that lands prints a "da". It listens for `horse:kick`. |
 | `CourseTower` | Nineteen squares fall one after another, each landing askew and knocked square by its own weight; the page's shape shrinks and becomes the capstone. |
-| `SemesterTrack` | Pinned section; the track tweens `x` with `ease: 'none'` scrubbed to scroll; numerals run slower than their fields and panel entrances use `containerAnimation`; a row of squares along the foot shows progress. Same media query in CSS and JS. |
+| `SemesterTrack` | Pinned section; the track tweens `x` with `ease: 'none'` scrubbed to scroll; numerals run slower than their fields and panel entrances use `containerAnimation`; a row of squares along the foot shows progress. Same media query in CSS and JS. On a computer a ticket is sized from `--name`, the size of its course's name, which follows the window's width and height, so that three rows of headlines always fit. |
 | `ProjectsGazette` · `gazetteHand` | Page turn: before the React state change the current page is cloned (inert, no ids) into a leaf with a newsprint back; after it, one timeline swings the leaf over the left spine (`rotationY` 0 → -180, a slight bow, a shade on the leaf and a cast shadow on the new page) — or, backwards, the earlier page swings in from -90° over a copy of the old one. The dog-eared corner carries a `Draggable` (on a detached proxy, so it survives re-renders) that drives the same leaf by hand; released past 40 % (or flicked left) it completes, otherwise it falls back. A halftone hand is posed on the leaf's free edge frame by frame, in the turn's own 2600 px perspective. A turn in flight is finished before the next; completion removes the copies and refreshes ScrollTrigger on the next frame. |
-| `EditionIndex` | From 1200 px a stage stands beside the list, and the line under the pointer or the keyboard focus throws its emblem onto it. The picture is fetched only after the pointer has rested for a moment, and is shown once it has been decoded; a visitor who has moved on in the meantime gets the newer one. |
+| `EditionIndex` | The tagline, its leader and the page number are one unbreakable line, which goes under the title whole where it does not fit beside it. From 1200 px a stage stands beside the list, and the line under the pointer or the keyboard focus throws its emblem onto it. The picture is fetched only after the pointer has rested for a moment, and is shown once it has been decoded; a visitor who has moved on in the meantime gets the newer one. |
 | `InlineVideo` | The thumbnail is a link to YouTube; a plain click opens the player instead. Manual FLIP from the thumbnail's rectangle to the player frame; the iframe loads after landing. Everything behind an open player is `inert`, because keys typed in the frame of another site never reach a focus trap; Escape, scroll lock, focus return. |
 | `CutUpPoem` | Scissors run through the profile, whose words drop out in slips; "shake the bag" rearranges them with Flip, "restore" sorts them back. The slips are painted, because the profile already stands on the sheet above; a new arrangement is announced in a polite live region. |
 | `FooterName` | BALDWIN from edge to edge, the A a ladder and the I a hand that points up and goes there. |
@@ -358,20 +359,23 @@ The cover's tweens are created outside any GSAP context on purpose: GSAP runs a 
 
 ## Background stage
 
-`BackgroundStage` is one folded sheet of paper behind every page. Bottom to top:
+`BackgroundStage` lies behind every page. Bottom to top:
 
 1. `CosmosCanvas` — a night sky in three depths with pointer and scroll parallax and an occasional shooting star, drawn only when it can be seen: at night, or by day through the hole in the 404.
-2. `RotaryPress` — a printing press in the empty margins (see below). The CV goes without it.
-3. `PageShape` — the page's red shape and, on the CV, the wall of old papers it opens (see *The page's shape*).
-4. `.bg-crease` — the folds of the sheet.
-5. `InkMisregistration` — two full-page 45° halftone screens, a black one and a red plate a hair out of register, both very faint. The red plate follows the pointer (mouse and pen only), a scrubbed `ScrollTrigger` slides a second copy ±12 px under the black one, and every navigation knocks the black plate back into register. Only `transform` is animated; under reduced motion the screens hold still.
-6. Four corner registration marks, `PressLamp` (a pool of warm light that follows the pointer), grain and a vignette.
+2. `RotaryPress` — a printing press in the right margin (see below), on every page but the CV.
+3. `MarginSign` — a shop sign in the left margin (see below), on every page that has a name.
+4. `PageShape` — the page's red shape and, on the CV, the wall of old papers it opens (see *The page's shape*).
+5. On the CV only, old paper: `.bg-crease`, the folds of the sheet; `InkMisregistration`, two very faint 45° halftone screens, a black one and a red plate a hair out of register, which follows the pointer and creeps with the scroll; four corner registration marks; `PressLamp`, a pool of warm light that follows the pointer; grain and a vignette. Only `transform` is animated, and under reduced motion all of it holds still.
 
-**The press.** The window is a printing press and the page is the paper that runs through it. `lib/press.ts` sets the machine up from the window's size and the margin that `RotaryPress` measures beside `.page`: a gear of 72 teeth and its pinion on the left, a flywheel with three rollers and the web of paper on the right, none of them ever inside the reading column (tested for every window from 1280 px). Teeth meet gap on tooth because the pinion's angle is worked out from the gear's; wheels that touch turn opposite ways; and the rims that face the page move up with it.
+The other pages have none of the fifth layer: their ground is one flat colour, so whatever is paper there looks pasted on, and nothing has to be composited over the text.
 
-The wheels follow the *speed* of the scroll rather than its place. They take it up and lose it as heavy wheels do, and never move further in a frame than a third of the way from one tooth to the next, since past a half the teeth would seem to run backwards. Each wheel is an SVG of its own that is painted once and then only turned; shading, axes and paper are one still SVG above them, because light does not turn with a wheel. At rest it costs nothing.
+**The sign.** The page's name in the site's *other* language, as an outline as large as the margin allows: Chinese and upright on the English pages, English and lying on its side on the Chinese ones, so it never repeats the headline beside it. By day it is a sign that nobody has switched on; at night it is lit like the neon signs of Hong Kong, dimly enough to read beside. The layout makes the words on the server (`lib/signs.ts`: a title without its brackets, and of a Chinese one the last Chinese words), and the characters are in the small font file that both editions share. `hangSign` sizes it. A sign longer than the window rises, at up to two fifths of the page's speed, until its last letter has come in at the foot of the page, and a longer one gets smaller type for that; a shorter one sinks to the foot of the window. It is painted from `data-glyphs` with a stroke under an opaque fill, which hides the contours that overlap inside a letter. Margins under 100 px go without it.
 
-It is ink at a fifth of its strength (`--line`, `--tone` on `.press`), outlines and hatching only, without a word or a colour. Where the margin is narrower than 56 px (telephones, tablets, windows below 1280 px) three wheels lie behind the words instead, much fainter, and never move, which spares a telephone the graphics memory. They stand still under reduced motion and for machines as well.
+**The press.** The page is the paper that runs through a printing press. `lib/press.ts` sets the machine up from the window's size and the margin beside `.page` (`marginBesideText`): a flywheel, three rollers and the web of paper, none of them ever inside the reading column (tested for every window from 1280 px). Wheels that touch turn opposite ways, and the rim that faces the page moves up with it.
+
+The wheels follow the *speed* of the scroll rather than its place. They take it up and lose it as heavy wheels do, and never turn faster than a calm pace. Each wheel is an SVG of its own that is painted once and then only turned; shading and paper are one still SVG above them, because light does not turn with a wheel. At rest it costs nothing.
+
+It is ink at a sixth of its strength (`--line`, `--tone` on `.press`), outlines and hatching only, without a colour. Where the margin is narrower than 56 px (telephones, tablets, windows below 1280 px) there is no press. It stands still under reduced motion and for machines as well.
 
 **Mobile stability.** The stage is `100lvh` tall rather than `inset: 0`, so mobile toolbars sliding in and out never resize it. `html { overflow-x: clip }` keeps anything an entrance animation slides in from off-screen from widening the phone's layout viewport; without it the browser zooms the whole page out and back while the animation runs.
 
@@ -382,9 +386,9 @@ It is ink at a fifth of its strength (`--line`, `--tone` on `.press`), outlines 
 | Route | Composition |
 |---|---|
 | `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, minibus plate, the job he is looking for as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
-| `/education` | Poster hero (institution, title at poster size, programme facts, Readymade № 1 on the square), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields of paper with ticket-stub courses. |
+| `/education` | Poster hero (institution, title at poster size, programme facts, Readymade № 1 on the square), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields, black, white, grey and white, with ticket-stub courses. |
 | `/projects` | Poster hero with Readymade № 2 on the circle, `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own, beside the stage for its emblem), the found-object mobile. A project without a video prints its poster in place of a photograph. |
-| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories; the shorter of the two columns keeps pace with the longer), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches`, `CaseExcerpts` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
+| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories; the shorter of the two columns keeps pace with the longer), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
 | 404 | "4 ○ 4": two painted figures round a hole torn in the paper with Readymade № 3 in it, the message in ransom letters and a way home. |
 
 Every page ends in the same **footer**: the paper is torn away and there is only ink behind it. On it stand the job he is looking for, the e-mail address set large, the other contacts, a link to the plain-text version of the page, and `FooterName`.
@@ -395,7 +399,9 @@ Every page ends in the same **footer**: the paper is torn away and there is only
 
 - `@import "tailwindcss"`, `@custom-variant dark (&:where(.dark, .dark *))`, `@theme` font and colour tokens.
 - Design tokens are CSS custom properties on `:root` (light) and `:root.dark`; component CSS lives in `@layer components` and uses only tokens, so both themes and print are a matter of redefining variables.
-- Papers and fields differ: small scraps (`--scrap`, `--newsprint`, `--kraft`) stay paper-coloured at night, while whole fields (`--field-news`, `--field-kraft`, `--field-scrap`) would glare, so they turn dark and `--on-paper` turns pale.
+- **Two grounds.** The CV lies on old paper; the other pages have a clean, cooler sheet (`.bg-stage[data-ground]`). `:root:has(…)` turns `--bg`, `--header-bg` and `--shape` over with it. The attribute is in the server's HTML, so the right ground is there at the first paint.
+- Papers and fields differ. The scraps (`--scrap`, `--newsprint`, `--kraft`) are dimmed at night to the grey of the newspaper, with deeper inks on them, and so are the cut-outs and the live prints (a filter). Whole fields (`--field-news`, `--field-white`, `--field-grey`) would still glare, so they turn dark and `--on-paper` turns pale.
+- Cream is a paper and an ink. `--scrap` is the paper; what is lettered on black or on red takes `--pale`, which is the same in both themes. The drawn posters and abstracts use the same tokens through `PRESS`.
 - Red comes in three strengths: `--shape` for the page's shape, `--red-ink` for large figures on fields, and `--red` / `--accent-text` for words, which is darker by day and lighter at night so that small print reaches 4.5:1. The newspaper sets its own.
 - next-themes runs with `attribute="class"`, `defaultTheme="light"`, `enableSystem={false}` and `enableColorScheme={false}` — `color-scheme` comes from the stylesheet so print can force it to light.
 - Icons (`components/icons.tsx`) are solid shapes with square ends, in the manner of Isotype, on one 24-unit square. The GitHub, LinkedIn and YouTube marks are those companies' own (paths from Simple Icons, CC0).
@@ -437,7 +443,7 @@ From `next/font/google` come only the two small collage faces:
 ## Accessibility and reduced motion
 
 - Decorative layers (background, cover, cursor, cuts, scraps, diagrams, glitch overlays) are `aria-hidden`; text effects keep the real text. A drawing has one sentence that says what it shows.
-- `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, a still press, the page's shape printed once, and CSS loops stopped.
+- `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, a still press, the page's shape printed once, the sign in the margin still, and CSS loops stopped.
 - Contrast is held to 4.5:1 for small text and 3:1 for large, against what is really behind it, in both themes.
 - Skip link, visible focus rings, `aria-current` in navigation, `aria-pressed` on the newspaper's sections, a live region for the story count, a video dialog with everything behind it inert, and a "Read the CV" plate that takes the focus along.
 
@@ -449,13 +455,14 @@ From `next/font/google` come only the two small collage faces:
 
 | File | Covers |
 |---|---|
-| `data.test.ts` | 15 projects / 30 unique videos / 19 courses, references between data, ISO dates, newest-first timelines, private collaborations unlinked, bilingual completeness, matching message keys and placeholders, British spelling, every model's files present and credited, an abstract for every project and a poster for every project without a video, exhibits on disk, excerpts pinned to a commit |
-| `plain/plain.test.ts` | The Markdown edition: every page in both languages and nothing else, complete addresses, the invitation and the job wish word for word, no decoration or leftovers, excerpts exact, privacy, `llms.txt` format, the writer's escaping |
+| `data.test.ts` | 15 projects / 30 unique videos / 19 courses, references between data, ISO dates, newest-first timelines, private collaborations unlinked, bilingual completeness, matching message keys and placeholders, British spelling, every model's files present and credited, an abstract for every project and a poster for every project without a video, exhibits on disk |
+| `plain/plain.test.ts` | The Markdown edition: every page in both languages and nothing else, complete addresses, the invitation and the job wish word for word, no decoration or leftovers, privacy, `llms.txt` format, the writer's escaping |
 | `glance.test.ts` | The job wish on the poster, on the CV sheet and in the footer; the invitation on none of the designed pages |
 | `structured-data.test.ts` | Every graph typed and complete, links in full, co-authors credited, no birth date, age, telephone number or private link |
 | `proxy.test.ts` | Which addresses get a language, `.md` and `Accept: text/markdown`, renamed addresses |
 | `shapes.test.ts` · `tower.test.ts` · `titleFit.test.ts` | Outlines, pairing and tearing; every pose finite and behind its object; red a small accent beside the reading; the tower's rows; every title inside the page |
-| `press.test.ts` | The press beside the text and never in it; teeth that mesh however far the paper has run; neighbours turning opposite ways; a speed that never flickers and always dies away |
+| `press.test.ts` | The press beside the text and never in it; neighbours turning opposite ways, with the paper threaded between them; a speed that stays calm and always dies away |
+| `signs.test.ts` | A sign for every project, in one line and in one language; clear of the text in every window; its last letter shown by the foot of the page |
 | `abstracts/drawings.test.tsx` | Drawings send one sentence and no loose words, and are complete in the browser |
 | `collage.test.ts` · `cuts.test.ts` · `emblems.test.ts` | Seeded generators, torn edges, ransom glyphs, lossless cut-up; every cut's size and credit; an emblem for every project, with a sound outline and parts of one size |
 | `share.test.ts` · `fonts.test.ts` | The pictures for shared links: as large as the metadata says, and light enough for a chat; the Chinese faces hold every character that the site uses |

@@ -90,7 +90,7 @@ export default function Abstract({ locale }: { locale: string }) {
       <g className="brain">
         <rect x="268" y="60" width="120" height="66" fill={PRESS.red} />
         <rect x="260" y="52" width="120" height="66" fill={PRESS.ink} />
-        <Label x="320" y="93" textAnchor="middle" className="poster-type" fontSize="22" fill={PRESS.paper}>
+        <Label x="320" y="93" textAnchor="middle" className="poster-type" fontSize="22" fill={PRESS.pale}>
           DeepSeek
         </Label>
       </g>

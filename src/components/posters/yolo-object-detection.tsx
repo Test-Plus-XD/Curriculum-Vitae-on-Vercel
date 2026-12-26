@@ -77,14 +77,14 @@ export default function YoloObjectDetectionPoster({ locale }: { locale: string }
       </Label>
       <rect x="282" y="50" width="240" height="166" fill={PRESS.paper} stroke={PRESS.red} strokeWidth="10" />
       <rect x="277" y="20" width="150" height="32" fill={PRESS.red} />
-      <Label x="287" y="43" className="poster-type" fontSize="21" fill={PRESS.paper}>
+      <Label x="287" y="43" className="poster-type" fontSize="21" fill={PRESS.pale}>
         fish 0.878
       </Label>
       <Fish x={416} y={129} scale={1.8} fill={PRESS.ink} />
       <Fish x={410} y={124} scale={1.8} fill={PRESS.red} eye={PRESS.paper} />
       <rect x="474" y="260" width="148" height="86" fill="none" stroke={PRESS.ink} strokeWidth="4" strokeDasharray="14 9" />
       <rect x="472" y="232" width="140" height="30" fill={PRESS.ink} />
-      <Label x="482" y="254" className="poster-type" fontSize="20" fill={PRESS.paper}>
+      <Label x="482" y="254" className="poster-type" fontSize="20" fill={PRESS.pale}>
         crab 0.000
       </Label>
       <Crab x={548} y={311} />

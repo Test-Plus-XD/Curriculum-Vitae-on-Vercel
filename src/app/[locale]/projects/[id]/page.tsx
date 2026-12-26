@@ -10,6 +10,7 @@ import { getCourse } from '@/lib/education';
 import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import { projectData } from '@/lib/structured-data';
+import { CLEAN_SHEET } from '@/lib/theme-colour';
 import { fitTitle } from '@/lib/titleFit';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
@@ -31,6 +32,7 @@ import StructuredData from '@/components/StructuredData';
 export const dynamicParams = false;
 // The year in the footer is derived from the current date, so regenerate the pages daily.
 export const revalidate = 86400;
+export const viewport = CLEAN_SHEET;
 
 export function generateStaticParams() {
   return PROJECT_IDS.map((id) => ({ id }));

@@ -109,11 +109,11 @@ export default function Abstract({ locale }: { locale: string }) {
         ))}
         <g className="clock">
           <circle cx="440" cy="56" r="28" fill={PRESS.ink} />
-          <Label x="440" y="64" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">60</Label>
+          <Label x="440" y="64" textAnchor="middle" fontSize="22" fill={PRESS.pale} className="poster-display">60</Label>
         </g>
         <g className="tag">
           <rect x="486" y="34" width="80" height="38" fill={PRESS.red} />
-          <Label x="526" y="61" textAnchor="middle" fontSize="22" fill={PRESS.paper} className="poster-display">{pick(BONUS, locale)}</Label>
+          <Label x="526" y="61" textAnchor="middle" fontSize="22" fill={PRESS.pale} className="poster-display">{pick(BONUS, locale)}</Label>
         </g>
         {TIERS.map((tier) => (
           <g key={tier.digit}>

@@ -71,7 +71,7 @@ export default function Abstract({ locale }: { locale: string }) {
       <circle cx="350" cy="130" r="40" fill={PRESS.paper} />
       <circle className="pulse" cx="350" cy="130" r="48" fill="none" stroke={PRESS.paper} strokeWidth="3" />
       <line className="hand" x1="350" y1="130" x2="378" y2="102" stroke={PRESS.ink} strokeWidth="5" strokeLinecap="square" />
-      <Label className="caption poster-display" x="350" y="208" textAnchor="middle" fontSize="18" fill={PRESS.paper}>
+      <Label className="caption poster-display" x="350" y="208" textAnchor="middle" fontSize="18" fill={PRESS.pale}>
         {pick(UPDATE, locale)}
       </Label>
       {[302, 338, 374].map((x) => (

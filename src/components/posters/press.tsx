@@ -1,21 +1,23 @@
 import type { ReactNode } from 'react';
 
 /// Shared press furniture for the repository posters. A poster is a hand-drawn Constructivist print that gives
-/// a glimpse of a repository with no recorded video. Colours are literal rather than theme tokens because the
-/// print stays paper in both themes. No poster may use `id`, `<defs>`, patterns or gradients: the gazette's page
+/// a glimpse of a repository with no recorded video. Its colours are the tokens of the style sheet, because the papers
+/// are dimmed at night. No poster may use `id`, `<defs>`, patterns or gradients: the gazette's page
 /// turn copies pages with their ids dropped, so any `url(#…)` reference would lose its target mid-turn.
 /// The words printed on a poster are `Label`s, which only the browser draws. Every poster is a client component for the same
 /// reason: as a server component it would send those words inside the page as data.
 
 export const WIDTH = 640;
 export const HEIGHT = 360;
+// The papers and inks of a print. `paper` is a ground; what is lettered on black or on red takes `pale`, which stays bright at night.
 export const PRESS = {
-  paper: '#f6efe2',
-  newsprint: '#e7ddc8',
-  kraft: '#c39a63',
-  red: '#c8231a',
+  paper: 'var(--scrap)',
+  newsprint: 'var(--newsprint)',
+  kraft: 'var(--kraft)',
+  pale: 'var(--pale)',
+  red: 'var(--vermilion)',
   deep: '#8f0000',
-  ink: '#17120f',
+  ink: 'var(--ink-black)',
 } as const;
 
 // The sheet every poster prints on: a 16:9 SVG. `label` says in full sentences what the poster shows. It is real text kept off

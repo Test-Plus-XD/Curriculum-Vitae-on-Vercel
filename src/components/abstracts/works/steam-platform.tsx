@@ -110,7 +110,7 @@ export default function Abstract({ locale }: { locale: string }) {
       <Label className="poster-display" x="483" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>{pick(LIBRARY_TEXT, locale)}</Label>
       <g className="band">
         <rect x="20" y="200" width="600" height="36" fill={PRESS.ink} />
-        <Label className="poster-display" x="36" y="225" fontSize="20" fill={PRESS.paper}>PHP REST</Label>
+        <Label className="poster-display" x="36" y="225" fontSize="20" fill={PRESS.pale}>PHP REST</Label>
       </g>
       <g className="mysql">
         <path d="M60 270 V316 A40 10 0 0 0 140 316 V270" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="4" />

@@ -10,8 +10,7 @@ import type { Semester } from '@/lib/education';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const TRAVEL = `(min-width: 1024px) and ${FULL_MOTION}`;
 
-// The four semesters as four fields of paper: ink, newsprint printed in red, kraft and plain. Their inks are the colours of
-// the squares in the tower.
+// The four semesters as four fields of colour: ink, white printed in red, grey and white. The squares of the tower have the same colours.
 // On wide screens with full motion the section pins and the fields travel across the window as one long slanted poster,
 // while the row of squares along the foot, one for each course, fills up. Elsewhere the fields stack. The CSS uses the same
 // media query, so layout and animation always agree. A machine gets the stacked fields with every course in place.

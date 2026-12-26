@@ -33,7 +33,7 @@ function isOnShape(ground: Element, shape: SVGGeometryElement, x: number, y: num
   return true;
 }
 
-// Whether a pale reticle stands out better at a point than a red one: on dark grounds and on red ones. The colour of the text tells how
+// Whether a pale reticle stands out better at a point than a dark one: on dark grounds and on red ones. The colour of the text tells how
 // dark a ground is, whatever paints it, because text always stands out from what is behind it on this site. Only the page's shape has to
 // be asked for itself: it is red, or, on the 404 page, a hole through which one sees the night by day and the day by night.
 function needsPale(element: Element, x: number, y: number): boolean {
@@ -54,7 +54,7 @@ function needsPale(element: Element, x: number, y: number): boolean {
 // keep the system cursor — and the class comes back off the moment the reticle stops. Fine pointers, full
 // motion only.
 //
-// Its colours answer to what lies behind it: a red ring with a red glow on paper, and a pale one that glows like a
+// Its colours answer to what lies behind it: a dark ring with a red glow on paper, and a pale one that glows like a
 // filament on dark and on red grounds, such as the footer (`data-pale`).
 //
 // The dot is the hotspot, so it is written straight from the pointer event (no tween, no wait for the next

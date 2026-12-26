@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { Special_Elite, Unbounded } from 'next/font/google';
@@ -10,6 +10,9 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import { routing } from '@/i18n/routing';
 import { PROGRAMME } from '@/lib/education';
 import { COUNTS } from '@/lib/glance';
+import { PROJECTS } from '@/lib/projects';
+import { signLocale, signText } from '@/lib/signs';
+import { OLD_PAPER } from '@/lib/theme-colour';
 import { SITE } from '@/lib/profile';
 import ThemeProvider from '@/components/ThemeProvider';
 import TransitionProvider from '@/components/transition/TransitionProvider';
@@ -100,12 +103,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5efe6' },
-    { media: '(prefers-color-scheme: dark)', color: '#161412' },
-  ],
-};
+export const viewport = OLD_PAPER;
 
 // Cloudflare, which stands in front of the site, replaces every e-mail address in a page with "[email protected]" and a script that
 // puts it back. People never notice, but search engines and assistants are left without a way to reach the owner. These comments
@@ -124,6 +122,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'nav' });
+  // The signs in the margins: every page's name in the other language.
+  const names = await getTranslations({ locale: signLocale(locale), namespace: 'nav' });
+  const projects = PROJECTS.map(({ id, title: name }) => [`/projects/${id}`, signText(name, signLocale(locale))]);
+  const signs = { '/education': names('education'), '/projects': names('projects'), ...Object.fromEntries(projects) };
 
   return (
     <html
@@ -148,7 +150,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
                 {t('skip')}
               </a>
               <CollageDefs />
-              <BackgroundStage />
+              <BackgroundStage signs={signs} />
               <Header />
               <main id="main" className="site-main">
                 {children}

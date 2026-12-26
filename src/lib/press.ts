@@ -1,6 +1,6 @@
-/// The printing press behind the pages. The window is the press, and the page is the paper that runs through it: a pair of gears stands
-/// in the left margin, a flywheel and its train of rollers in the right one, and the rims that face the page move along with it. All of
-/// this is plain geometry in pixels of the window; `components/fx/RotaryPress.tsx` draws the parts and turns them.
+/// The printing press beside the pages. The page is the paper that runs through it: in the right margin stand a flywheel and its train of
+/// rollers, and the rim that faces the page moves along with it. All of this is plain geometry in pixels of the window;
+/// `components/fx/RotaryPress.tsx` draws the parts and turns them.
 
 // The window, and the blank strip on either side of the text.
 export interface Room {
@@ -26,21 +26,14 @@ export interface Wheel {
 
 export interface Press {
   wheels: Wheel[];
-  // What stays in place while the wheels turn: the shadow on them, their axes, and the paper threaded through the rollers.
+  // What stays in place while the wheels turn: the shadow on them, and the paper threaded through the rollers.
   shade: string;
-  axes: string;
   paper: string;
-  // Whether the press stands beside the text. In a narrow window there is no room for that, and it lies behind the words instead.
-  beside: boolean;
-  // How far a rim may move from one frame to the next, in pixels.
+  // How far a rim may move from one frame to the next, in pixels, so that the wheels turn calmly however fast one scrolls.
   topStep: number;
 }
 
 const TURN = Math.PI * 2;
-// The teeth of the two gears, and the direction in which the small one sits, seen from the centre of the large one. It is steep enough
-// for the small one never to stand further into the page than the large one.
-export const TEETH = { gear: 72, pinion: 21 } as const;
-const PINION_AT = -1.02;
 // Light comes from the upper left, so the shadow lies towards this angle.
 const SHADOW = 0.75;
 // The narrowest margin that shows enough of a wheel to be worth it.
@@ -57,26 +50,6 @@ const along = (radius: number, clockwise: boolean, end: string) => `A${short(rad
 // A whole circle.
 function circle(radius: number, x = 0, y = 0): string {
   return `M${at(radius, 0, x, y)}${along(radius, true, at(radius, Math.PI, x, y))}${along(radius, true, at(radius, 0, x, y))}Z`;
-}
-
-// The outline of a gear. `size` is the height of a tooth above the circle on which two gears touch. The first tooth points to the right.
-export function gearOutline(teeth: number, radius: number, size: number): string {
-  const tip = radius + size;
-  const root = radius - size * 1.2;
-  const step = TURN / teeth;
-  const parts = Array.from({ length: teeth }, (_, index) => {
-    const middle = index * step;
-    const start = at(root, middle - step * 0.33);
-    return [
-      index === 0 ? `M${start}` : along(root, true, start),
-      `L${at(radius, middle - step * 0.24)}`,
-      `Q${at(radius + size * 0.7, middle - step * 0.2)} ${at(tip, middle - step * 0.12)}`,
-      along(tip, true, at(tip, middle + step * 0.12)),
-      `Q${at(radius + size * 0.7, middle + step * 0.2)} ${at(radius, middle + step * 0.24)}`,
-      `L${at(root, middle + step * 0.33)}`,
-    ].join('');
-  });
-  return `${parts.join('')}${along(root, true, at(root, -step * 0.33))}Z`;
 }
 
 // The openings between the arms of a wheel, from the hub to the rim, with rounded corners. The arms are a little slimmer at the rim, and
@@ -119,44 +92,16 @@ function shadow(wheel: { x: number; y: number }, from: number, to: number, lines
   }).join('');
 }
 
-// The two gears, whose teeth meet gap on tooth however far they have turned. `edge` is how far they stand into the window.
-function gearPair(room: Room, edge: number, size: number) {
-  const radius = { gear: (TEETH.gear * size) / 2, pinion: (TEETH.pinion * size) / 2 };
-  const x = edge - radius.gear - size;
-  const y = room.height * 0.64;
-  // Where the large gear's teeth are at the point of contact: 0 in the middle of a tooth, a half in the middle of a gap.
-  const phase = ((PINION_AT * TEETH.gear) / TURN) % 1;
-  const gear: Wheel = {
-    x,
-    y,
-    radius: radius.gear,
-    reach: radius.gear + size + 2,
-    turn: 0,
-    way: -1,
-    body: gearOutline(TEETH.gear, radius.gear, size) + openings(6, radius.gear * 0.27, radius.gear * 0.8, radius.gear * 0.05),
-    lines: circle(radius.gear * 0.2) + circle(radius.gear * 0.075) + circle(radius.gear * 0.86) + holes(6, radius.gear * 0.14, radius.gear * 0.014),
-  };
-  const pinion: Wheel = {
-    x: x + (radius.gear + radius.pinion) * Math.cos(PINION_AT),
-    y: y + (radius.gear + radius.pinion) * Math.sin(PINION_AT),
-    radius: radius.pinion,
-    reach: radius.pinion + size + 2,
-    turn: PINION_AT + Math.PI - ((0.5 - phase) * TURN) / TEETH.pinion,
-    way: 1,
-    body: gearOutline(TEETH.pinion, radius.pinion, size) + holes(5, radius.pinion * 0.55, radius.pinion * 0.15),
-    lines: circle(radius.pinion * 0.8) + circle(radius.pinion * 0.3) + circle(radius.pinion * 0.13),
-  };
-  const shade =
-    shadow(gear, gear.radius * 0.875, gear.radius * 0.945, 7, 0.55, 0.8) +
-    shadow(gear, gear.radius * 0.806, gear.radius * 0.853, 5, 0.55, 0.62) +
-    shadow(gear, gear.radius * 0.09, gear.radius * 0.19, 6, SHADOW, 1.1) +
-    shadow(pinion, pinion.radius * 0.33, pinion.radius * 0.77, 13, SHADOW, 0.6);
-  return { wheels: [gear, pinion], shade };
-}
+// The rollers under the flywheel, each with its size as a share of the window's height and the direction in which it sits, seen from the
+// one before.
+const ROLLERS = [
+  [0.088, 1.98],
+  [0.05, 0.9],
+  [0.115, 1.75],
+] as const;
 
-// The flywheel, and under it three rollers that touch one another, each with its size as a share of the window's height and the
-// direction in which it sits, seen from the one before.
-function rollerTrain(room: Room, edge: number, rollers: readonly (readonly [size: number, direction: number])[]) {
+// The flywheel, and under it the rollers, each touching the one before. `edge` is how far the flywheel stands into the window.
+function rollerTrain(room: Room, edge: number) {
   const radius = room.height * 0.34;
   const flywheel: Wheel = {
     x: room.width - edge + radius,
@@ -170,7 +115,7 @@ function rollerTrain(room: Room, edge: number, rollers: readonly (readonly [size
   };
   let shade = shadow(flywheel, radius * 0.895, radius * 0.957, 8, 2.35, 0.85) + shadow(flywheel, radius * 0.075, radius * 0.145, 5, 2.4, 1.1);
   const wheels = [flywheel];
-  for (const [size, direction] of rollers) {
+  for (const [size, direction] of ROLLERS) {
     const before = wheels[wheels.length - 1];
     const own = room.height * size;
     const roller: Wheel = {
@@ -189,12 +134,6 @@ function rollerTrain(room: Room, edge: number, rollers: readonly (readonly [size
   return { wheels, shade };
 }
 
-const ROLLERS = [
-  [0.088, 1.98],
-  [0.05, 0.9],
-  [0.115, 1.75],
-] as const;
-
 // The paper as it is threaded through a press: down the near side of the first wheel, then through every point where two wheels touch, on
 // the left of one and on the right of the next, and out at the foot of the window.
 function threadPaper(train: Wheel[], height: number): string {
@@ -211,24 +150,11 @@ function threadPaper(train: Wheel[], height: number): string {
   return `M${short(start.x + Math.tan(lean) * above)} -30L${short(start.x)} ${short(start.y)}${bends.join('')}${along(last.radius, last.way === -1, at(last.radius, 0, last.x, last.y))}V${short(height + 20)}`;
 }
 
-// Sets the press up for a window. Beside the text it stands in the margins and never reaches into the column. Behind the text, in a narrow
-// window, only its three largest wheels are left, and no line runs through the words.
-export function pressFor(room: Room): Press {
-  const beside = room.margin >= ROOM_ENOUGH;
-  const size = room.height * 0.0098;
-  const edge = beside ? Math.min(room.margin * 0.88, TEETH.gear * size * 0.85) : Math.min(room.width * 0.29, 150);
-  const gears = gearPair(room, edge, size);
-  const train = rollerTrain(room, edge, beside ? ROLLERS : []);
-  const wheels = [...gears.wheels, ...train.wheels];
-  return {
-    wheels,
-    shade: gears.shade + train.shade,
-    axes: wheels.map(({ x, y, radius }) => `M${short(x - radius * 1.1)} ${short(y)}h${short(radius * 2.2)}M${short(x)} ${short(y - radius * 1.1)}v${short(radius * 2.2)}`).join(''),
-    paper: beside ? threadPaper(train.wheels, room.height) : '',
-    beside,
-    // A third of the way from one tooth to the next. Past a half, teeth seem to flicker or to run backwards.
-    topStep: (Math.PI * size) / 3,
-  };
+// Sets the press up for a window, or not at all where there is no margin for it. It never reaches into the column of text.
+export function pressFor(room: Room): Press | null {
+  if (room.margin < ROOM_ENOUGH) return null;
+  const { wheels, shade } = rollerTrain(room, Math.min(room.margin * 0.88, room.height * 0.6));
+  return { wheels, shade, paper: threadPaper(wheels, room.height), topStep: room.height * 0.01 };
 }
 
 // The angle of a wheel in radians once the paper has travelled this many pixels.

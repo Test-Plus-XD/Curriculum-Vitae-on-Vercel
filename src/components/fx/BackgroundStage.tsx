@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from '@/i18n/navigation';
 import CosmosCanvas from './CosmosCanvas';
 import InkMisregistration from './InkMisregistration';
+import MarginSign from './MarginSign';
 import PageShape from './PageShape';
 import PressLamp from './PressLamp';
 import RotaryPress from './RotaryPress';
@@ -17,33 +19,40 @@ function RegistrationMark({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-// Fixed, decorative layers behind every page: a folded sheet of paper, a printing press as pale as a watermark in its margins, the
-// page's one torn shape and the wall of old papers it opens, two faint halftone screens just out of register, the corner marks, a
-// reading lamp and grain. The stars come out at night, and by day only through the hole in the 404 page. The press, the shape and
-// the stars are client-only, so nothing unposed flashes before hydration; all of it is hidden from print and assistive technology.
-export default function BackgroundStage() {
+// Fixed, decorative layers behind every page. The CV lies on old paper: a folded sheet with two faint halftone screens just out of
+// register, the corner marks, a reading lamp and grain. Every other page has a clean sheet (`data-ground`), with an outlined sign in its
+// left margin and a printing press in the right one. The page's one torn shape is common to both, with the wall of old papers that it
+// opens on the CV. The stars come out at night, and by day only through the hole in the 404 page. Whatever is measured from the
+// window is client-only, so nothing unposed flashes before hydration; all of it is hidden from print and assistive technology.
+export default function BackgroundStage({ signs }: { signs: Record<string, string> }) {
   const [mounted, setMounted] = useState(false);
+  const onPaper = usePathname() === '/';
 
   useEffect(() => setMounted(true), []);
 
   return (
-    <div className="bg-stage no-print" aria-hidden="true">
+    <div className="bg-stage no-print" data-ground={onPaper ? 'paper' : 'clean'} aria-hidden="true">
       {mounted && (
         <>
           <CosmosCanvas />
           <RotaryPress />
+          <MarginSign signs={signs} />
           <PageShape />
         </>
       )}
-      <div className="bg-crease" />
-      <InkMisregistration />
-      <RegistrationMark corner="tl" />
-      <RegistrationMark corner="tr" />
-      <RegistrationMark corner="bl" />
-      <RegistrationMark corner="br" />
-      <PressLamp />
-      <div className="bg-grain" />
-      <div className="bg-vignette" />
+      {onPaper && (
+        <>
+          <div className="bg-crease" />
+          <InkMisregistration />
+          <RegistrationMark corner="tl" />
+          <RegistrationMark corner="tr" />
+          <RegistrationMark corner="bl" />
+          <RegistrationMark corner="br" />
+          <PressLamp />
+          <div className="bg-grain" />
+          <div className="bg-vignette" />
+        </>
+      )}
     </div>
   );
 }

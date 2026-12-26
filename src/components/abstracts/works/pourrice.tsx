@@ -138,13 +138,13 @@ export default function Abstract({ locale }: { locale: string }) {
       <g className="node-api">
         <rect x="250" y="110" width="120" height="120" fill={PRESS.ink} />
         <polygon points="370,110 336,110 370,144" fill={PRESS.red} />
-        <Label x="305" y="182" textAnchor="middle" fontSize="36" className="poster-display" fill={PRESS.paper}>API</Label>
+        <Label x="305" y="182" textAnchor="middle" fontSize="36" className="poster-display" fill={PRESS.pale}>API</Label>
       </g>
 
       <g className="node-socket">
         <rect x="452" y="50" width="120" height="80" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="3" />
         <polygon points="572,50 542,50 572,80" fill={PRESS.ink} />
-        <Label x="512" y="98" textAnchor="middle" fontSize="18" className="poster-display" fill={PRESS.paper}>SOCKET</Label>
+        <Label x="512" y="98" textAnchor="middle" fontSize="18" className="poster-display" fill={PRESS.pale}>SOCKET</Label>
       </g>
 
       <g className="node-owner">
@@ -165,17 +165,17 @@ export default function Abstract({ locale }: { locale: string }) {
 
       <g className="step-one">
         <circle cx="150" cy="340" r="11" fill={PRESS.ink} />
-        <Label x="150" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>1</Label>
+        <Label x="150" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>1</Label>
         <Label x="168" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(SEARCH, locale)}</Label>
       </g>
       <g className="step-two">
         <circle cx="280" cy="340" r="11" fill={PRESS.ink} />
-        <Label x="280" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>2</Label>
+        <Label x="280" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>2</Label>
         <Label x="298" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(BOOK, locale)}</Label>
       </g>
       <g className="step-three">
         <circle cx="400" cy="340" r="11" fill={PRESS.red} />
-        <Label x="400" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>3</Label>
+        <Label x="400" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>3</Label>
         <Label x="418" y="346" fontSize="17" className="poster-display" fill={PRESS.red}>{pick(CHAT, locale)}</Label>
       </g>
 

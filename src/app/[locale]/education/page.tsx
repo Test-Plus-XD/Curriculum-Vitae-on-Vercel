@@ -4,6 +4,7 @@ import { PROGRAMME, SEMESTERS, ALL_COURSES } from '@/lib/education';
 import { pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import { educationData } from '@/lib/structured-data';
+import { CLEAN_SHEET } from '@/lib/theme-colour';
 import DadaTypography from '@/components/fx/DadaTypography';
 import GlitchRevealText from '@/components/fx/GlitchRevealText';
 import RevealHeading from '@/components/fx/RevealHeading';
@@ -16,6 +17,7 @@ import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 
 // The year in the footer is derived from the current date, so regenerate the page daily.
 export const revalidate = 86400;
+export const viewport = CLEAN_SHEET;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 // Education is the square's page. It stands behind the statue in the hero, then shrinks to become the last of nineteen
-// squares, one for each course, and the four semesters follow as four torn fields, one of ink and three of paper.
+// squares, one for each course, and the four semesters follow as four torn fields: black, white, grey and white.
 export default async function EducationPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -49,7 +51,7 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
     <div className="page page-education">
       <StructuredData data={educationData(locale)} />
       <section className="poster-hero" data-shape="square">
-        <div className="poster-intro">
+        <div className="poster-intro" data-shape-clear="">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
             <Scramble text={t('eyebrow')} />

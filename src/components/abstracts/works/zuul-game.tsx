@@ -117,7 +117,7 @@ export default function Abstract({ locale }: { locale: string }) {
       <g className="console">
         <rect x="24" y="238" width="530" height="104" fill={PRESS.ink} />
         {COMMANDS.map((text, index) => (
-          <Label key={text + index} className="cmd poster-type" x={index < 4 ? 44 : 300} y={262 + (index % 4) * 22} fontSize="17" fill={PRESS.paper}>
+          <Label key={text + index} className="cmd poster-type" x={index < 4 ? 44 : 300} y={262 + (index % 4) * 22} fontSize="17" fill={PRESS.pale}>
             {text}
           </Label>
         ))}

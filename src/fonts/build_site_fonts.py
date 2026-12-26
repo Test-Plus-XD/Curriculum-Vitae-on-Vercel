@@ -54,6 +54,8 @@ EVERYTHING = written('**/*.ts', '**/*.tsx', 'messages/*.json')
 SYMBOLS = LATIN | {code for code in codes(EVERYTHING, False) if code > 0x7F}
 BOTH = codes(PAIR.sub('', written('components/**/*.ts', 'components/**/*.tsx')), True) | codes(''.join(PAIR.findall(written('lib/education.ts'))), True)
 REST = codes(EVERYTHING, True) - BOTH
+### The signs in the margins of the English pages (lib/signs.ts) are Chinese: the names of the pages and of the projects, set as headlines.
+SIGNS = codes(''.join(re.findall(r'(?m)^    title: (.*)$', written('lib/projects.ts'))), True) | codes(''.join(re.findall(r'"(?:education|projects)": "(.*?)"', written('messages/zh-hk.json'))), True)
 
 # What is made: file name, original, character codes, and the axes of a variable font that are fixed or narrowed.
 FILES = [
@@ -62,8 +64,8 @@ FILES = [
     ('noto-serif-display-italic', 'NotoSerifDisplay-Italic[wdth,wght].ttf', LATIN, {'wdth': 100, 'wght': (300, 400)}),
     ('iansui-both', 'Iansui-Regular.ttf', SYMBOLS | BOTH, {}),
     ('iansui-chinese', 'Iansui-Regular.ttf', REST, {}),
-    ('noto-serif-hk-both', 'NotoSerifHK[wght].ttf', (SYMBOLS - LATIN) | BOTH, {'wght': 900}),
-    ('noto-serif-hk-chinese', 'NotoSerifHK[wght].ttf', REST, {'wght': 900}),
+    ('noto-serif-hk-both', 'NotoSerifHK[wght].ttf', (SYMBOLS - LATIN) | BOTH | SIGNS, {'wght': 900}),
+    ('noto-serif-hk-chinese', 'NotoSerifHK[wght].ttf', REST - SIGNS, {'wght': 900}),
 ]
 # How the style sheet calls the Chinese faces, and their weights.
 FAMILIES = {'iansui': ('Merz Iansui', 400), 'noto-serif-hk': ('Merz Serif HK', 900)}

@@ -5,18 +5,12 @@ import { usePathname } from '@/i18n/navigation';
 import { gsap, FULL_MOTION } from '@/lib/gsap';
 import { angleOf, nextSpeed, pressFor, type Room } from '@/lib/press';
 import { isCovered, onPageSettled } from '@/lib/reveal';
+import { marginBesideText } from './margin';
 
-// Measures the window and the blank strip beside the text, which is the same on every page.
-function measure(root: HTMLElement): Room {
-  const column = document.querySelector('main .page');
-  const margin = column ? column.getBoundingClientRect().left + parseFloat(getComputedStyle(column).paddingLeft) : 0;
-  return { width: root.clientWidth, height: root.clientHeight, margin: Math.round(margin) };
-}
-
-// A printing press, drawn as pale as a watermark in the empty margins: the page is the paper that runs through it, so its wheels turn while
-// one scrolls and stand still while one reads. In a narrow window it lies behind the words, paler yet, and never moves, which costs a
-// telephone nothing; under reduced motion it never moves either. The CV goes without it, because the poster fills the window there and
-// the wall of old papers follows. It is drawn once the page has settled, by the browser only.
+// A printing press, drawn as pale as a watermark in the empty right margin: the page is the paper that runs through it, so its wheels turn
+// while one scrolls and stand still while one reads. Under reduced motion it never moves. A narrow window has no margin for it, and the
+// CV goes without it, because the poster fills the window there and the wall of old papers follows. It is drawn once the page has
+// settled, by the browser only.
 export default function RotaryPress() {
   const rootRef = useRef<HTMLDivElement>(null);
   // How far the paper has run, which outlives a change of the window's size.
@@ -28,7 +22,7 @@ export default function RotaryPress() {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const resized = new ResizeObserver(() => setRoom(measure(root)));
+    const resized = new ResizeObserver(() => setRoom({ width: root.clientWidth, height: root.clientHeight, margin: marginBesideText() }));
     const cancel = onPageSettled(() => resized.observe(root));
     return () => {
       cancel();
@@ -43,7 +37,6 @@ export default function RotaryPress() {
     const turn = () => parts.forEach((part, index) => (part.style.transform = `rotate(${angleOf(press.wheels[index], travelRef.current).toFixed(4)}rad)`));
     turn();
     root.dataset.ready = '';
-    if (!press.beside) return;
 
     const media = gsap.matchMedia();
     media.add(FULL_MOTION, () => {
@@ -67,7 +60,7 @@ export default function RotaryPress() {
 
   if (!needed) return null;
   return (
-    <div ref={rootRef} className="press" data-beside={press?.beside ? '' : undefined}>
+    <div ref={rootRef} className="press">
       {press && room && (
         <>
           {press.wheels.map(({ x, y, reach, body, lines }, index) => (
@@ -78,8 +71,7 @@ export default function RotaryPress() {
           ))}
           <svg className="press-still" viewBox={`0 0 ${room.width} ${room.height}`}>
             <path className="press-shade" d={press.shade} />
-            <path className="press-axes" d={press.axes} />
-            {press.paper && <path className="press-paper" d={press.paper} />}
+            <path className="press-paper" d={press.paper} />
           </svg>
         </>
       )}
