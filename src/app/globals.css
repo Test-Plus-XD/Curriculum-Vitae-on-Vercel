@@ -6261,8 +6261,13 @@
     transition: translate 0.35s var(--ease-out);
   }
 
+  /* On a narrow window the page number stands beside the title, and the tagline under both. */
+  .index-line {
+    display: contents;
+  }
+
   .index-tagline {
-    grid-row: 2;
+    grid-area: 2 / 1 / auto / -1;
     color: var(--ink-2);
     font-size: 14px;
     line-height: 1.4;
@@ -6283,29 +6288,33 @@
 
   @media (min-width: 1024px) {
     .index-row a {
-      grid-template-columns: auto minmax(20px, 1fr) auto;
-      gap: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 32px;
     }
 
-    /* The room on its right is for the step it takes when it is pointed at. */
-    .index-title {
-      margin-right: 14px;
-      white-space: nowrap;
+    /* The tagline, then dots as far as the page number. The three stay together: what does not fit beside the title goes under it whole,
+       so no tagline is ever squeezed into a column of its own. */
+    .index-line {
+      display: flex;
+      flex: 1 0 auto;
+      align-items: baseline;
+      gap: 14px;
+      max-width: 100%;
     }
 
-    /* The leader: the tagline, then dots as far as the page number. */
     .index-tagline {
       display: flex;
+      flex: 1;
       align-items: baseline;
-      grid-row: auto;
-      min-width: 0;
+      gap: 14px;
       white-space: nowrap;
     }
 
     .index-tagline::after {
       content: "";
       flex: 1;
-      margin-left: 14px;
+      min-width: 26px;
       border-bottom: 3px dotted color-mix(in srgb, var(--ink) 55%, transparent);
     }
 
@@ -6334,19 +6343,9 @@
       column-gap: 56px;
     }
 
-    /* The list is narrower here, so its longest lines may turn over. */
-    .index-row a {
-      grid-template-columns: auto minmax(150px, 1fr) auto;
-    }
-
+    /* Small enough for all but the longest titles to share a line with their tagline. */
     .index-title {
-      font-size: clamp(25px, 2.15vw, 32px);
-      white-space: normal;
-      text-wrap: balance;
-    }
-
-    .index-tagline {
-      white-space: normal;
+      font-size: clamp(25px, 2.15vw, 30px);
     }
 
     /* The stage stays in view beside the list, and the object on it hangs over the edge of the window. */

@@ -79,8 +79,9 @@ export default function EditionIndex({ heading, stories }: { heading: string; st
                 <span className="index-title font-title">
                   <KeepCompounds text={story.title} />
                 </span>{' '}
-                <span className="index-tagline">{story.tagline}</span>{' '}
-                <span className="index-page">{story.page}</span>
+                <span className="index-line">
+                  <span className="index-tagline">{story.tagline}</span> <span className="index-page">{story.page}</span>
+                </span>
               </TransitionLink>
             </li>
           ))}
