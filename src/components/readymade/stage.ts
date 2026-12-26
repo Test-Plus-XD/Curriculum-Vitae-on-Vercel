@@ -10,6 +10,7 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
+import { densityFor } from './detail';
 import { createPrintPass, type PrintOptions } from './print';
 import { releaseRenderer } from './release';
 import { roomReflection } from './room';
@@ -17,7 +18,7 @@ import { roomReflection } from './room';
 export interface StageOptions {
   fov?: number;
   print?: Partial<PrintOptions>;
-  // Highest device pixel ratio to render at (default 2, or 1.5 on touch devices).
+  // At most this many device pixels for each CSS pixel. Without it the stage is drawn as finely as the screen shows it (see densityFor).
   maxPixelRatio?: number;
 }
 
@@ -45,9 +46,7 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   // Shader compiler chatter (e.g. Direct3D precision notes) only matters while developing.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? (coarse ? 1.5 : 2));
-  renderer.setPixelRatio(pixelRatio);
+  const touch = window.matchMedia('(pointer: coarse)').matches;
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.autoClear = true;
 
@@ -93,11 +92,12 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
     resize() {
       const w = Math.max(1, Math.round(host.clientWidth));
       const h = Math.max(1, Math.round(host.clientHeight));
-      if (w === stage.width && h === stage.height) return false;
+      const density = Math.min(densityFor(w, h, window.devicePixelRatio || 1, touch), options.maxPixelRatio ?? Infinity);
+      if (w === stage.width && h === stage.height && density === renderer.getPixelRatio()) return false;
       stage.width = w;
       stage.height = h;
-      renderer.setSize(w, h, false);
-      print.setSize(w, h, pixelRatio);
+      renderer.setDrawingBufferSize(w, h, density);
+      print.setSize(w, h, density);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       return true;

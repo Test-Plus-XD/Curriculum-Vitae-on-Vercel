@@ -16,7 +16,7 @@ import {
   Vector3,
 } from 'three';
 import { gsap } from '@/lib/gsap';
-import { eachMaterial, loadModel, measure } from '../assets';
+import { eachMaterial, loadScan, measure } from '../assets';
 import type { Work } from './types';
 
 // World height of the whole readymade, stool foot to rim top.
@@ -31,7 +31,7 @@ const IDLE_SPIN = 0.45;
 // down in a kitchen stool. The stool is a scanned, white-painted one; the wheel is built here, with a red rim.
 // It turns slowly on its own, and can be spun by dragging across it, by scrolling, or with the button.
 export const duchamp: Work = async (stage) => {
-  const stool = await loadModel('painted_wooden_stool');
+  const stool = await loadScan('painted_wooden_stool');
   eachMaterial(stool, (m) => {
     m.envMapIntensity = 0.5;
   });
@@ -176,6 +176,10 @@ export const duchamp: Work = async (stage) => {
           return;
         }
         gsap.to(spin, { v: (spin.v >= 0 ? 1 : -1) * 18, duration: 0.35, ease: 'power2.out', overwrite: true });
+      },
+      // The throw has set the wheel turning; it runs down by itself.
+      greet() {
+        gsap.to(spin, { v: 6, duration: 1.2, ease: 'power2.out', overwrite: true });
       },
     };
   };

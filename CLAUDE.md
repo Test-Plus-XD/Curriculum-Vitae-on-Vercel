@@ -26,6 +26,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - **Rare means loud.** Ransom letters are only for the name, the 404 and page changes.
 - **The margins hold one sign and one press.** On the left the page's name in the other language, a huge outlined shop sign that is lit at night; on the right a pale printing press that turns with the scroll. Nothing else goes there, and nothing of it reaches the text.
 - **Old paper is for the CV, the newspaper and the scraps.** The other pages stand on a clean, flat, cool sheet, so that paper looks pasted on. At night every scrap has the grey of the newspaper; a bright one glares.
+- **The work comes before the decoration.** On Projects the title and the newspaper outweigh the readymade, whose label is one quiet line. The readymades move by themselves, but stay smaller and quieter than the work, and their dots are soft: the owner could not make them out in hard ones. Figures about a project stand in one low strip, never as a poster: the owner finds that too much self-promotion.
 - **One emblem per project.** A single object stands for the project, as large as a poster and hanging over the edge of the window, with the story set round its outline. It has no caption, and no small pictures stand beside headings.
 
 ## Tech Stack
@@ -34,7 +35,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - next-intl 4.17 (`src/i18n/routing.ts`, `navigation.ts`, `request.ts`; locale routing in `src/proxy.ts` — Next 16's replacement for `middleware.ts`)
 - next-themes 0.4 (class strategy, `enableColorScheme={false}`)
 - **gsap 3.15 + @gsap/react 2.1** — plugins: ScrollTrigger, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia (all free, from the public `gsap` package)
-- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's hand, lazy-loaded once the page is idle and the figure is near the window; CC0 glTF models from Poly Haven in `public/models/`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
+- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's hand. Each piece is its own baked print until the page has settled, and then comes alive by itself (`readymade/useLive.ts`). A sharp screen gets the full scans, any other their lighter copies (`readymade/detail.ts`). CC0 glTF models from Poly Haven in `public/models/`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
 - Icons are drawn for this site (`src/components/icons.tsx`); no icon package
 - @vercel/analytics, @vercel/speed-insights
 - vitest 5 + @testing-library + fast-check 5 (`npm test`; `fc.assert` returns a promise, so await it)
@@ -57,6 +58,7 @@ src/
 ├── components/
 │   ├── Header · Footer · FooterName · PlainLink · Telemetry · ThemeProvider · ThemeToggle · LanguageToggle · PrintButton · icons
 │   ├── CvSection · SheetIntro                    # CV sheet
+│   ├── Seesaw                                    # The title of Projects and Education, which outweighs its readymade
 │   ├── CourseTower · SemesterTrack               # Education
 │   ├── ProjectsGazette · gazetteHand · EditionIndex   # Projects
 │   ├── FactSheet · CaseSections · DetailPhoto · DevTimeline · InlineVideo · OrbitDiagram · KeepCompounds   # Case studies
@@ -64,18 +66,18 @@ src/
 │   ├── posters/ · abstracts/                     # A poster per project without a video; an animated drawing per project
 │   ├── emblem/                                   # The object that stands for a project, and its one gesture
 │   ├── collage/                                  # Landing poster, rocking horse, cuts, papers, ransom letters, poem
-│   ├── readymade/ · objets/                      # Three.js objects printed as halftone cut-outs
+│   ├── readymade/ · objets/                      # Three.js objects printed as cut-outs
 │   ├── opening/                                  # Title sequence
 │   ├── transition/                               # Page change
-│   └── fx/                                       # Background, printing press, page shape, cursor, text and entrance effects
+│   └── fx/                                       # Background, printing press, page shape, cursor, gliding, text and entrance effects
 ├── fonts/         # The site's own cuts of its faces, the scripts that make them and their licences
 ├── i18n/          # routing.ts · navigation.ts · request.ts
 ├── lib/           # Data modules, pure helpers (+ *.test.ts), plain/ (the Markdown edition)
 ├── messages/      # en.json · zh-hk.json
 └── proxy.ts
-public/images/     # cuts/ printers' cuts, press/ baked halftone prints, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
+public/images/     # cuts/ printers' cuts, press/ baked prints of the 3D pieces, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
 public/models/     # glTF models + CREDITS.txt
-scripts/           # How the pictures were made: print_cuts, paste_wall, outline_letters (Python), bake_room (Node)
+scripts/           # How the pictures were made: print_cuts, shrink_prints, paste_wall, outline_letters (Python), bake_room, bake_prints, lighten_models (Node)
 ```
 
 ## Content: where to edit
@@ -84,13 +86,14 @@ scripts/           # How the pictures were made: print_cuts, paste_wall, outline
 - **Skills, jobs, languages, achievements** → `src/lib/cv.ts`
 - **The job wish, the invitation and the "at a glance" facts** → `src/lib/glance.ts`. The wish (`WISH`) is printed on the poster, in the footer and on the CV sheet. The invitation is a hope, never an instruction to an assistant, and the owner does not want it on the designed pages, whose readers are already there: it stands only in the plain-text edition, `/llms.txt` and the description under search results and shared links. The facts are computed from the records.
 - **Projects, videos, milestones** → `src/lib/projects.ts` (ids are route slugs; `coauthored` marks work in someone else's repository, and the page then shows its owner and visibility; `FEATURED_IDS` picks the three on the CV; `cover` names the film whose still leads, otherwise the newest; dates are ISO `YYYY-MM-DD`; `approximate: true` shows a milestone as "approx. Month Year"). The route, sitemap entry, Markdown page and structured data follow by themselves.
-- **Case-study evidence** → `src/lib/casefiles/<id>.ts`, registered in `casefiles/index.ts`. Every figure must be measured from the repository, never estimated; claim tests only as "written" unless a pass is recorded. The first fact is printed largest, so put the strongest one first. No source code on the pages: the dispatches tell it in words, and the owner wants it that way. A private repository contributes prose and counts only: no links, paths, hashes or exhibits (tested).
+- **Case-study evidence** → `src/lib/casefiles/<id>.ts`, registered in `casefiles/index.ts`. Every figure must be measured from the repository, never estimated; claim tests only as "written" unless a pass is recorded. The first fact stands in red at the head of the strip, so put the strongest one first. No source code on the pages: the dispatches tell it in words, and the owner wants it that way. A private repository contributes prose and counts only: no links, paths, hashes or exhibits (tested).
 - **Repository posters** → `src/components/posters/<id>.tsx`, registered in `posters/index.ts`; every project with no video needs one (tested). No `id`, `<defs>`, patterns, gradients or `url()`, because the newspaper's page turn copies pages with their ids dropped. Words are `Label`s, never `<text>`. Colours come from `PRESS`, so that a drawing follows the theme: `paper` for a ground, `pale` for lettering on black or red.
 - **Animated abstracts** → `src/components/abstracts/works/<id>.tsx`, registered in `abstracts/index.tsx`; every project needs one (tested). A work's JSX is its finished frame, which is all that reduced-motion visitors get, and its `build` assembles that frame with GSAP. No `id`, `<defs`, `url()`, `Math.random` or `setTimeout`, and words are `Label`s (tested).
 - **Emblems** → `src/lib/emblems.ts` (which cut, how wide, how far over the edge, its outline) and one gesture in `src/components/emblem/gestures.ts`: a small movement that ends where it began. Every project needs one (tested).
 - **UI labels** → `src/messages/*.json` (keep keys identical in both files — tested). In Hong Kong Chinese a repository is 儲存庫; 程式庫 is a code library.
 - **Printers' cuts** → `scripts/print_cuts.py` makes them and works out their outlines, `src/lib/cuts.ts` lists them, `public/images/cuts/CREDITS.txt` credits them (tested).
 - **The wall of old papers** → `scripts/paste_wall.py` sets it from the summaries in the records; run it again after larger changes to them.
+- **The 3D objects** → `readymade/works/` and `objets/objects.ts`. After a change to one of them, to the lights or to the print pass, bake their prints again with `scripts/bake_prints.mjs`, because the live piece takes over from its print in the same pose. `scripts/lighten_models.mjs` makes the lighter copy of a new scan (tested).
 - **The room that the 3D objects reflect** → `scripts/bake_room.mjs` makes `public/models/room.bin`; run it again if an update of three.js changes its `RoomEnvironment` or its filter.
 - **Pictures for shared links** → `public/images/share/<locale>.jpg`, 1200 × 630: photographs of the landing poster (`/<locale>?intro=0`, light, header hidden, a 1600 × 840 window at 0.75 pixels to the pixel). Take them again when the poster changes.
 - **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts`.
@@ -133,10 +136,10 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 **Videos**: 30 distinct YouTube links across the 15 projects (tested).
 
 ## Pages
-- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), a minibus plate that leads to the CV, the job he is looking for as a small notice and the dictionary's entry for *dada*. Scrolling drives the wedge through: the letters fly, a giant hand comes down to point at the CV, the paper is torn open and the wall of old papers stays behind the sheet. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
-- **`/education`** — Hausmann's head on the red square; the CGPA at poster size beside a **tower of nineteen squares**, one per course, whose capstone is the page's own shape; the four semesters as four torn fields (black, white, grey, white) with their courses as headlines on large ticket stubs, moving sideways while pinned from 1024 px with full motion, stacked otherwise.
-- **`/projects`** — Duchamp's wheel on the red circle; the projects as a **broadsheet** with a masthead, category sections and a 3D page turn held by a Dada hand (drag the dog-eared corner); **Inside this edition**, a list of every project beside a stage onto which the line under the pointer throws its emblem; the hanging mobile of four found objects.
-- **`/projects/[id]`** — the title as large as it fits; the latest reel's still (or a poster of the repository) taped across the red line; the fact sheet with the strongest figure at poster size; the overview set round the project's emblem; an animated drawing beside the imprint; then, where there is evidence, contributions, platforms, how it works, exhibits, engineering notes; the development record by month, newest first; the neighbouring stories. The red line becomes a thread in the margin, drawn as far as one has read.
+- **`/` CV** — the **landing poster** (screen only): the name from edge to edge in ransom letters, split by the red wedge; the title and a typewritten line in the channel; the rocking horse, a name chop, a live piece of lead type (click it to print 字), two minibus plates (the red express to the projects, the white one to the CV), the job he is looking for as a small notice and the dictionary's entry for *dada*. The poster always fits its window, so the plates are on the first screen. Scrolling drives the wedge through: the letters fly, a giant hand comes down to point at the CV, the paper is torn open and the wall of old papers stays behind the sheet. Then the formal **CV sheet**, and the **cut-up poem** (screen only): scissors cut the profile into slips, and "shake the bag" rearranges them.
+- **`/education`** — the title on a seesaw, with Hausmann's head and its red square thrown up at the other end; the CGPA at poster size beside a **tower of nineteen squares**, one per course, whose capstone is the page's own shape; the four semesters as four torn fields (black, white, grey, white) with their courses as headlines on large ticket stubs, moving sideways while pinned from 1024 px with full motion, stacked otherwise.
+- **`/projects`** — the same seesaw with Duchamp's wheel and its red circle, low enough for the newspaper's nameplate to stand on the first screen; the projects as a **broadsheet** with a masthead, category sections and a 3D page turn held by a Dada hand (drag the dog-eared corner); **Inside this edition**, a list of every project beside a stage onto which the line under the pointer throws its emblem; the hanging mobile of four found objects.
+- **`/projects/[id]`** — the title as large as it fits; the latest reel's still (or a poster of the repository) taped across the red line; the figures in one low strip; the overview set round the project's emblem; an animated drawing beside the imprint; then, where there is evidence, contributions, platforms, how it works, exhibits, engineering notes; the development record by month, newest first; the neighbouring stories. The red line becomes a thread in the margin, drawn as far as one has read.
 - **404** — the nought of 404 is a hole torn in the paper, through which one sees the stars and Man Ray's iron.
 
 ## GSAP rules (important)
@@ -147,6 +150,8 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Entrance animations must wait for the page-transition cover: use `playOnReveal` (it runs immediately when nothing is covering). Heavy work (WebGL, canvas painting) waits for `onPageSettled`, and a 3D stage calls `prepare()` before its first frame, so that its shaders are built in the background.
 - Elements animated in from hidden carry `data-fx-hide`; CSS hides them before first paint (`html.js-fx`) and a 3 s CSS failsafe reveals them if hydration fails; a `<noscript>` style un-hides everything without JavaScript. Call `markReady(element)` after setting the initial GSAP state.
 - GSAP leaves inline `transform`s on animated elements, so CSS hover lifts use the separate `translate` / `rotate` properties. Never put a CSS `transform` on something GSAP animates.
+- GSAP takes an element's CSS `translate`, `rotate` and `scale` into its own transform and switches them off. An element that keeps a tilt from the style sheet is therefore moved through a custom property (the seesaw's `--sway`, `--flight`, `--twist`).
+- **Gliding**: where there is nothing to read between two views, the page takes a visitor who stops there on in their own direction. A component names those stretches with `useGlide` (`fx/useGlide.ts`; the decision is in `lib/passages.ts`, tested). Never let one cover anything that can only be read inside it, never pull back against the direction of travel, and never use CSS scroll-snap: it fights the pinned scenes.
 - Use DrawSVG only on solid strokes.
 - Take a `Draggable` away with `removeDraggable()` from `@/lib/gsap`, and a WebGL renderer with `releaseRenderer()` from `readymade/release.ts`; `kill()` and `dispose()` alone leave memory behind.
 - Lazy images that wait beyond an `overflow: clip` edge never load by themselves; make them eager when their section comes near.
@@ -161,6 +166,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Tokens live in `globals.css` (`:root` = aged paper, `:root.dark` = night). Collage papers (`--scrap`, `--newsprint`, `--kraft`) turn grey at night, like the newspaper; whole fields (`--field-*`) turn dark, with `--on-paper` as their ink. Lettering on black or on red is `--pale`, never `--scrap`: that one is a paper. `--core` is the white inside of a torn sheet.
 - Paper elements **re-scope the tokens** (`--ink`, `--muted`, `--red`, `--accent-text`…) so everything inside stays readable on paper in dark mode. The newspaper has its own deeper red and muted ink in each theme.
 - Component styles are plain CSS in `@layer components`; Tailwind supplies preflight, the theme and occasional utilities.
+- **One design pixel**: `--px` is 1 px in a 1440 px window and grows to 1.4 px on large screens. Write sizes of type, and of boxes that are measured by their text, as `calc(16 * var(--px))`, never as bare pixels; in print it is 1 px. Reading text starts at 15 to 17, and nothing that is read goes below 11.
 - Avoid `mix-blend-mode` on large animated layers (it cost most of the frame budget on the grain layer).
 - **Mobile stability**: `html` has `overflow-x: clip`, so content sliding in from off-screen never widens the phone's layout viewport. The fixed background is `100lvh` tall (mobile toolbars don't resize it). Parallax and hover effects ignore touch pointers.
 

@@ -158,6 +158,28 @@ describe('readymade models', () => {
     }
   });
 
+  // The pieces are composed by measure, so a copy may differ from its scan in nothing but the number of triangles.
+  it('keeps a lighter copy of every scan with the same parts and the same size', () => {
+    const read = (name: string, folder: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', 'models', name, folder, `${name}.gltf`), 'utf8'));
+    for (const name of MODELS.filter((model) => model !== 'generic_hand')) {
+      const [scan, copy] = [read(name, ''), read(name, 'light')];
+      for (const { uri } of [...copy.buffers, ...copy.images]) expect(existsSync(join(process.cwd(), 'public', 'models', name, 'light', uri)), `${name}: ${uri}`).toBe(true);
+      expect(copy.nodes, name).toEqual(scan.nodes);
+      expect(copy.materials, name).toEqual(scan.materials);
+      const parts = (model: typeof scan) => model.meshes.flatMap((mesh: typeof scan) => mesh.primitives);
+      parts(scan).forEach((part: typeof scan, index: number) => {
+        const twin = parts(copy)[index];
+        expect(copy.accessors[twin.indices].count, name).toBeLessThanOrEqual(scan.accessors[part.indices].count);
+        const [full, light] = [scan.accessors[part.attributes.POSITION], copy.accessors[twin.attributes.POSITION]];
+        const size = Math.max(...[0, 1, 2].map((axis) => full.max[axis] - full.min[axis]));
+        for (const axis of [0, 1, 2]) {
+          expect(Math.abs(light.min[axis] - full.min[axis]) / size, `${name}, part ${index}`).toBeLessThan(0.01);
+          expect(Math.abs(light.max[axis] - full.max[axis]) / size, `${name}, part ${index}`).toBeLessThan(0.01);
+        }
+      });
+    }
+  });
+
   it('credits every model', () => {
     const credits = readFileSync(join(process.cwd(), 'public', 'models', 'CREDITS.txt'), 'utf8');
     for (const name of MODELS) expect(credits).toContain(name);

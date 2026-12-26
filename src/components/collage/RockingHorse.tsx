@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
+import { watchView } from '@/lib/reveal';
 import Cut from './Cut';
 import { TramTicket } from './HongKong';
 
@@ -79,8 +80,8 @@ export default function RockingHorse({ beat }: { beat: string }) {
         };
 
         // Out of sight it stops at once and stands upright, so nobody's processor rocks a horse that nobody sees.
-        const watched = new IntersectionObserver(([entry]) => {
-          visible = entry.isIntersecting;
+        const offView = watchView(root, (inView) => {
+          visible = inView;
           arrived ||= visible;
           if (visible || !arrived || !running) return;
           running = false;
@@ -89,7 +90,6 @@ export default function RockingHorse({ beat }: { beat: string }) {
           gsap.set(body, { rotation: 0, x: 0 });
           gsap.set(ticket, { rotation: 0 });
         });
-        watched.observe(root);
         const measured = new ResizeObserver(() => {
           width = body.offsetWidth;
         });
@@ -112,7 +112,7 @@ export default function RockingHorse({ beat }: { beat: string }) {
         return () => {
           root.removeEventListener(KICK_EVENT, kick);
           root.removeEventListener('pointerdown', press);
-          watched.disconnect();
+          offView();
           measured.disconnect();
           gsap.ticker.remove(rock);
           gsap.killTweensOf(beats);

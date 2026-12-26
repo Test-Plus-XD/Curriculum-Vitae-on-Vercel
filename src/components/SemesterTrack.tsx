@@ -31,10 +31,12 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
     if (!root || !report) return [];
     const height = window.innerHeight;
     const travel = travelRef.current;
-    const heading = root.previousElementSibling ?? root;
+    const heading = document.getElementById('timeline-heading') ?? root;
     const results = scrollTo(report);
     const courses = travel ? travel.start : scrollTo(heading, 18);
-    const passages: Passage[] = [{ from: lastView(report), to: courses, leave: height * 0.3, back: height * 0.2 }];
+    // The heading of the semesters scrolls away above the pinned fields, so whoever has just brought it into the window may stay with it.
+    const headingSeen = heading.getBoundingClientRect().bottom + window.scrollY + 8 - height - lastView(report);
+    const passages: Passage[] = [{ from: lastView(report), to: courses, leave: Math.max(height * 0.3, headingSeen), back: height * 0.2 }];
     const hero = report.previousElementSibling;
     if (hero) passages.push({ from: lastView(hero), to: results, leave: height * 0.12, back: height * 0.25 });
     if (travel) {

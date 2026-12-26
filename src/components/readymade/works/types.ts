@@ -19,6 +19,8 @@ export interface Piece {
   scroll?(progress: number, velocity: number): void;
   // The figure's action: refit, spin, hammer…
   act(): void;
+  // What it does by itself when it comes alive, if that is to be quieter than its action.
+  greet?(): void;
 }
 
 // Loads assets and builds the scene graph (async, outside any GSAP context), then returns a factory that

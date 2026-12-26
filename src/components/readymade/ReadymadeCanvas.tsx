@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, ScrollTrigger, Draggable, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
-import { isCovered } from '@/lib/reveal';
+import { isCovered, watchView } from '@/lib/reveal';
 import { createStage, type Stage } from './stage';
 import { WORKS, type WorkName } from './works';
 import type { Piece } from './works/types';
@@ -16,8 +16,9 @@ interface Props {
 }
 
 // The WebGL side of a readymade: creates the stage, builds the piece and drives it every frame while it is visible. The piece takes over from
-// its own baked print, so it is there at once, with its entrance already behind it. All GSAP work lives in one context, reverted on
-// unmount; the stage disposes every geometry, material and texture.
+// its own baked print in the same pose, so nobody sees the exchange, and then greets with its own action, once, as soon as it is seen: the
+// wheel turns, the head is refitted. All GSAP work lives in one context, reverted on unmount; the stage disposes every geometry, material
+// and texture.
 export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const locale = useLocale();
@@ -43,8 +44,11 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
     let piece: Piece | null = null;
     let disposed = false;
     let visible = false;
+    let greeted = false;
     let time = 0;
     let pending = 0;
+    // How far the figure has come through the window. The piece follows gently from the middle, which is the pose of the baked print.
+    const passage = { reached: 0.5, shown: 0.5, velocity: 0 };
     const cleanups: (() => void)[] = [];
 
     const draw = () => {
@@ -60,14 +64,24 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       const dt = Math.min(pending, 0.05);
       pending = 0;
       time += dt;
+      passage.shown += (passage.reached - passage.shown) * (1 - Math.exp(-dt * 3));
+      piece.scroll?.(passage.shown, passage.velocity);
+      passage.velocity = 0;
       piece.update(time, dt);
       stage.render();
     };
+    // It waits until the print has faded, and until the figure is in the window.
+    const greet = () => {
+      if (greeted || !piece || !visible) return;
+      greeted = true;
+      const { greet: hello, act } = piece;
+      ctx.add(() => gsap.delayedCall(reduced ? 0 : 0.4, hello ?? act));
+    };
 
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
+    const offView = watchView(host, (inView) => {
+      visible = inView;
+      greet();
     });
-    io.observe(host);
     const ro = new ResizeObserver(() => {
       if (stage.resize()) draw();
     });
@@ -103,7 +117,10 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
             trigger: host,
             start: 'top bottom',
             end: 'bottom top',
-            onUpdate: (self) => current.scroll?.(self.progress, self.getVelocity()),
+            onUpdate: (self) => {
+              passage.reached = self.progress;
+              passage.velocity = self.getVelocity();
+            },
           });
 
           const act = ctx.add('act', () => current.act()) as () => void;
@@ -129,6 +146,7 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
           draw();
           if (!reduced) gsap.ticker.add(frame);
           onReady(act);
+          greet();
         });
       })
       .catch(() => {
@@ -139,7 +157,7 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       disposed = true;
       onReady(null);
       gsap.ticker.remove(frame);
-      io.disconnect();
+      offView();
       ro.disconnect();
       cleanups.forEach((fn) => fn());
       ctx.revert();

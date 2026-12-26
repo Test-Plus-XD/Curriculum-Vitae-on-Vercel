@@ -5,7 +5,7 @@
 # The pictures are public domain or CC0 and are not kept in the repository; public/images/cuts/CREDITS.txt lists each one with the
 # address of its page. Four are photographs of the site's own CC0 models on nothing, in the folder `render`. Every cut is a two-colour
 # halftone: a 45° black screen, a 15° red one a little out of register, a paper margin that follows the outline the way scissors
-# would, and a slipped red plate for a shadow. It is the look of src/components/readymade/print.ts, worked out in numpy. Writes
+# would, and a slipped red plate for a shadow. It is the coarse look of src/components/readymade/print.ts, worked out in numpy. Writes
 # public/images/cuts/<name>.webp, and prints the cut's line for src/lib/cuts.ts and its outline for src/lib/emblems.ts.
 import sys
 from pathlib import Path
@@ -13,6 +13,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+from shrink_prints import pack
 
 Image.MAX_IMAGE_PIXELS = None
 SOURCE = Path(sys.argv[1])
@@ -152,7 +154,7 @@ def print_cut(name, picture, mask, width, cell=3.2, margin=5, shadow=(6, 7), str
     if frame is None:
         image = image.crop(image.getbbox())
     path = OUT / f'{name}.webp'
-    image.save(path, quality=74, alpha_quality=80, method=6)
+    path.write_bytes(pack(image))
     print(f"  {name}: {{ file: 'cuts/{name}.webp', width: {image.size[0]}, height: {image.size[1]} }},  // {path.stat().st_size / 1000:.0f} kB\n    contour: '{contour(np.array(image)[..., 3])}',")
     # Where a point of the source picture lands on the finished sheet, as shares of its width and height.
     return lambda x, y: ((pad + (x - left) * width / (right - left)) / image.size[0], (pad + (y - top) * width / (right - left)) / image.size[1])

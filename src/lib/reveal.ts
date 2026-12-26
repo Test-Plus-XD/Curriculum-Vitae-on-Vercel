@@ -59,6 +59,41 @@ export function onPageSettled(callback: () => void): () => void {
   };
 }
 
+// Tells whenever an element comes into the window or leaves it; `margin` widens or narrows the window, as in CSS. A busy page is given several
+// reports at once, the oldest first, and only the last of them is still true: whoever reads the first may wait for ever. Returns a cleanup
+// function.
+export function watchView(element: Element, onChange: (visible: boolean) => void, margin = '0px'): () => void {
+  const watcher = new IntersectionObserver((reports) => onChange(reports[reports.length - 1].isIntersecting), { rootMargin: margin });
+  watcher.observe(element);
+  return () => watcher.disconnect();
+}
+
+// Frames that have to come in time, one after the other, before the page counts as calm; how late one may be; and how long to wait for that at
+// most, both in milliseconds.
+const CALM_FRAMES = 14;
+const LATE = 40;
+const PATIENCE = 6000;
+
+// Runs `callback` as soon as the frames flow and nobody is scrolling. A new WebGL context has to wait for everything that the graphics card
+// still has to draw, and the whole page stands still with it, so its best moment is not when the script is idle but when nothing is left in
+// the queue. In a hidden tab there are no frames, and it waits. Returns a cleanup function.
+export function whenCalm(callback: () => void): () => void {
+  let began = 0;
+  let last = 0;
+  let place = 0;
+  let inTime = 0;
+  const look = (now: number) => {
+    began ||= now;
+    inTime = last && now - last < LATE && window.scrollY === place ? inTime + 1 : 0;
+    last = now;
+    place = window.scrollY;
+    if (inTime >= CALM_FRAMES || now - began > PATIENCE) callback();
+    else request = requestAnimationFrame(look);
+  };
+  let request = requestAnimationFrame(look);
+  return () => cancelAnimationFrame(request);
+}
+
 // Mark an element as initialised so the pre-hide CSS (`.js-fx [data-fx-hide]`) stops applying.
 export function markReady(el: Element | null | undefined) {
   el?.classList.add('fx-ready');

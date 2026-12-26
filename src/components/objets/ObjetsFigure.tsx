@@ -1,54 +1,68 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { useLive } from '../readymade/useLive';
 import Stamp from '../collage/Stamp';
 import { TAG_NUMBERS } from '@/lib/outlines';
 import { FOUND_OBJECTS } from './objects';
+import { bakedEnds, layOut, takeRig, wirePath } from './rig';
 
-const ObjetsCanvas = dynamic(() => import('./ObjetsCanvas'), { ssr: false });
+const loadCanvas = () => import('./ObjetsCanvas');
+const ObjetsCanvas = dynamic(loadCanvas, { ssr: false });
+
+// The stage that the server draws the rig for, in the proportions of the wide one.
+const WIDTH = 1050;
+const HEIGHT = 500;
 
 interface Props {
   className?: string;
 }
 
-// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. Baked prints of the four hang there
-// until somebody reaches for them, and stay for good if WebGL is unavailable (see useLive). Screen only.
+// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. A baked print of the four hangs there
+// until the live ones are ready, and stays for good if WebGL is unavailable (see useLive). Screen only.
 export default function ObjetsFigure({ className = '' }: Props) {
   const t = useTranslations('objets');
-  const { state, live, reach, leave, touch, onReady, onFail } = useLive();
+  const { boxRef, state, live, touch, onReady, onFail } = useLive(loadCanvas);
+  const rigRef = useRef<SVGSVGElement>(null);
+
+  // Until the live mobile takes the rig over, its strings are tied to the baked print, in a stage of any size.
+  useEffect(() => {
+    const [rig, box] = [rigRef.current, boxRef.current];
+    if (!rig || !box || state === 'ready') return;
+    const tie = takeRig(rig);
+    const watcher = new ResizeObserver(() => tie(box.clientWidth, box.clientHeight, bakedEnds(box.clientWidth, box.clientHeight)));
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, [boxRef, state]);
+
   const catalogue = FOUND_OBJECTS.map((o, i) => `№ ${i + 1} ${t(`names.${o.key}`)}`).join(' · ');
 
   return (
     <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')} data-shape="sun">
-      <div className="objets-stage" data-shape-anchor="" onPointerEnter={reach} onPointerLeave={leave} onClick={state === 'ready' ? undefined : touch}>
-        <svg className="objets-rig" viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true">
-          <path className="objets-arm" d="M -20 26 C 220 16, 560 34, 820 20" />
-          <rect className="objets-tape" data-tape="" x={-8} y={19} width={30} height={15} transform="rotate(-4 7 27)" />
-          <rect className="objets-tape" data-tape="" x={772} y={18} width={30} height={15} transform="rotate(3 787 26)" />
-          {FOUND_OBJECTS.map((object, i) => {
-            const x = 110 + i * 193;
-            const tagY = 138 + (i % 3) * 30;
-            return (
-              <g key={object.key}>
-                <rect className="objets-clamp" data-clamp="" x={x - 4} y={21} width={8} height={11} />
-                <line className="objets-string" data-sling="" x1={x} y1={26} x2={x} y2={118} />
-                <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tagY}) rotate(-4)`}>
-                  <rect x={-27} y={-14} width={54} height={27} />
-                  <path d={TAG_NUMBERS[i]} />
-                </g>
+      <div ref={boxRef} className="objets-stage" data-shape-anchor="" onClick={state === 'ready' ? undefined : touch}>
+        <svg ref={rigRef} className="objets-rig" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className="objets-arm" d={wirePath(WIDTH, HEIGHT)} />
+          <rect className="objets-tape" data-tape="" x={-8} y={HEIGHT * 0.06 - 7} width={30} height={15} transform="rotate(-4 7 27)" />
+          <rect className="objets-tape" data-tape="" x={WIDTH - 28} y={HEIGHT * 0.06 - 8} width={30} height={15} />
+          {layOut(HEIGHT, bakedEnds(WIDTH, HEIGHT)).map(({ x, wire, end, tag }, i) => (
+            <g key={FOUND_OBJECTS[i].key}>
+              <rect className="objets-clamp" data-clamp="" x={x - 4} y={wire - 5} width={8} height={11} />
+              <line className="objets-string" data-sling="" x1={x} y1={wire} x2={x} y2={end} />
+              <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tag}) rotate(-4)`}>
+                <rect x={-27} y={-14} width={54} height={27} />
+                <path d={TAG_NUMBERS[i]} />
               </g>
-            );
-          })}
+            </g>
+          ))}
         </svg>
         {live && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
-        <div className="objets-prints" aria-hidden="true">
-          {FOUND_OBJECTS.map((object) => (
-            // eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size
-            <img key={object.key} src={`/images/press/${object.key}.webp`} alt="" loading="lazy" draggable={false} />
-          ))}
-        </div>
+        <picture className="objets-prints" aria-hidden="true">
+          <source media="(max-width: 671px)" srcSet="/images/press/mobile-narrow.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img src="/images/press/mobile-wide.webp" alt="" loading="lazy" draggable={false} />
+        </picture>
         <Stamp
           className="objets-stamp"
           ring={t('stampRing')}

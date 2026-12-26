@@ -1,8 +1,9 @@
 import { Box3, Group, Mesh, Raycaster, Vector3, type Object3D } from 'three';
 import { gsap } from '@/lib/gsap';
-import { eachMaterial, loadModel, measure } from '../readymade/assets';
+import { eachMaterial, loadScan, measure } from '../readymade/assets';
 import type { Stage } from '../readymade/stage';
 import { FOUND_OBJECTS, type FoundObject } from './objects';
+import { NARROW_STAGE } from './rig';
 
 // Where one object hangs: the string takes hold of the object at this point, in world units.
 interface Spot {
@@ -31,9 +32,7 @@ const NARROW: Spot[] = [
   { x: 2, y: -0.5, z: -0.25, scale: 1 },
 ];
 
-// Stage widths below this (CSS px) use the phone composition; wider stages use the spread one.
-const NARROW_STAGE = 640;
-
+// A narrow stage has the composition for phones, a wider one the spread one.
 function spotsFor(width: number): readonly Spot[] {
   return width < NARROW_STAGE ? NARROW : WIDE;
 }
@@ -96,7 +95,7 @@ interface Hung {
   index: number;
   // At the string: pendulum swing.
   hang: Group;
-  // Inside the hang: the idle spin.
+  // Inside the hang: the turn about the string.
   spin: Group;
   // The print itself, scaled from the object's measured bounds.
   body: Group;
@@ -109,12 +108,14 @@ interface Hung {
   breadth: number;
   spot: Spot;
   phase: number;
-  // Damped-spring state for a tap: an angular offset and its velocity.
+  // Damped springs set off by a tap, each an angle and its velocity: the swing of the pendulum, and the twist of the string, which turns
+  // the object back to its known side.
   push: { angle: number; vel: number };
-  // Spin added by the last tap, decaying back to the idle turn.
-  spinKick: number;
-  spinAngle: number;
+  twist: { angle: number; vel: number };
 }
+
+// How far an object turns by itself to either side of its known one, in radians.
+const IDLE_TURN = 0.42;
 
 export interface ObjetsPiece {
   // Number of objects actually hung (a failed model is left out).
@@ -126,7 +127,7 @@ export interface ObjetsPiece {
   look(x: number, y: number): void;
   // Scroll progress of the figure through the viewport (0…1).
   scroll(progress: number): void;
-  // A breath of wind, on arrival and at every tap, sets the prints swinging and gives their turn a shove.
+  // A breath of wind, on arrival and at every tap, sets the prints swinging and twirls them on their strings.
   gust(): void;
   // Where object `index` hangs, in CSS px inside the stage.
   anchor(index: number, out: { x: number; y: number }): void;
@@ -135,8 +136,8 @@ export interface ObjetsPiece {
 const V = new Vector3();
 
 // Objets trouvés: four everyday objects hung from a wire, printed through the readymade halftone pass so
-// they arrive as cut-out newspaper photographs rather than as 3D renders. They turn idly, swing on their
-// strings, and settle when the pointer moves across the stage.
+// they arrive as cut-out newspaper photographs rather than as 3D renders. They turn a little, swing on their
+// strings, and lean when the pointer moves across the stage.
 //
 // Two compositions share the same prints: a wide one for the hero's left column, and a deeper phone one for
 // small screens and zoomed pages. The camera frames whichever composition is in use from the measured stage
@@ -148,7 +149,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
       spec,
       index,
       spot: currentSpots[index] ?? currentSpots[currentSpots.length - 1],
-      object: await loadModel(spec.model),
+      object: await loadScan(spec.model),
     })),
   );
   const loaded = settled.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
@@ -157,6 +158,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
 
   const hung: Hung[] = [];
   for (const { spec, index, spot, object } of loaded) {
+    for (const name of spec.loose ?? []) object.getObjectByName(name)?.removeFromParent();
     eachMaterial(object, (m) => {
       m.envMapIntensity = 0.62;
       // Pull the warm cast of old wood and brass towards newsprint: less of the red plate, more of the
@@ -195,8 +197,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
       spot,
       phase: index * 1.73,
       push: { angle: 0, vel: 0 },
-      spinKick: 0,
-      spinAngle: index * 0.6,
+      twist: { angle: 0, vel: 0 },
     });
   }
 
@@ -222,7 +223,8 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
   // context: reverting that context clears every tween without leaving the scene mid-gesture.
   return () => {
     const look = { x: 0, y: 0 };
-    const scrolled = { p: 0.5 };
+    // Where the scroll is, and where the mobile has followed it to. It starts in the middle, in the pose of the baked prints.
+    const scrolled = { p: 0.5, shown: 0.5 };
     const lookX = gsap.quickTo(look, 'x', { duration: 1.1, ease: 'power3' });
     const lookY = gsap.quickTo(look, 'y', { duration: 1.1, ease: 'power3' });
 
@@ -239,7 +241,8 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
         applyCamera();
       },
       update(time, dt) {
-        const sway = (scrolled.p - 0.5) * 0.5;
+        scrolled.shown += (scrolled.p - scrolled.shown) * (1 - Math.exp(-dt * 3));
+        const sway = (scrolled.shown - 0.5) * 0.5;
         // Keep the pointer parallax and scroll sway feeling the same at every camera distance.
         const depth = framing.z / 8.6;
         stage.camera.position.x = look.x * 0.55 * depth + sway;
@@ -247,14 +250,14 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
         stage.camera.lookAt(0, framing.lookY, 0);
         stage.camera.updateMatrixWorld();
         for (const h of hung) {
-          // A tap arrives as a damped spring: the print swings, and its turn gets a shove that decays.
+          // A tap arrives as two damped springs: the print swings, and it twirls until its string has turned it back.
           h.push.vel += (-28 * h.push.angle - 3.4 * h.push.vel) * dt;
           h.push.angle += h.push.vel * dt;
-          h.spinKick *= Math.exp(-dt * 1.7);
-          h.spinAngle += (h.spec.spin + h.spinKick) * dt;
+          h.twist.vel += (-2.2 * h.twist.angle - 0.9 * h.twist.vel) * dt;
+          h.twist.angle += h.twist.vel * dt;
           h.hang.rotation.z = h.push.angle + Math.sin(time * 0.42 + h.phase) * 0.045 + sway * 0.06;
           h.hang.rotation.x = Math.sin(time * 0.33 + h.phase * 1.7) * 0.02;
-          h.spin.rotation.y = h.spinAngle;
+          h.spin.rotation.y = h.spec.face + Math.sin(time * 0.24 + h.phase) * IDLE_TURN + h.twist.angle;
         }
       },
       look(x, y) {
@@ -268,7 +271,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
         hung.forEach((h, i) => {
           const dir = i % 2 ? -1 : 1;
           h.push.vel += dir * (1.5 + (i % 3) * 0.35);
-          h.spinKick += dir * 2.4;
+          h.twist.vel += dir * 3.4;
         });
       },
       anchor(index, out) {

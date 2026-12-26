@@ -200,7 +200,7 @@ export default function OpeningSequence() {
             const created = createStage(canvasIn(host), host, {
               fov: 28,
               maxPixelRatio: coarse ? 1.25 : 1.5,
-              print: { cell: 3.2, margin: 6, shadow: [8, 10], shadowStrength: 0.42, black: 0.1, white: 0.86, gamma: 1.22, seed: 4.1 },
+              print: { cell: 3.2, coarse: true, margin: 6, shadow: [8, 10], shadowStrength: 0.42, black: 0.1, white: 0.86, gamma: 1.22, seed: 4.1 },
             });
             stage = created;
             const factory = await buildHand(created, { narrow: tall });

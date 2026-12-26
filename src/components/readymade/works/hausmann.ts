@@ -10,7 +10,7 @@ import {
   type Object3D,
 } from 'three';
 import { gsap } from '@/lib/gsap';
-import { cssFont, eachMaterial, fontsReady, loadModel, measure, paint } from '../assets';
+import { cssFont, eachMaterial, fontsReady, loadScan, measure, paint } from '../assets';
 import type { Work } from './types';
 
 // World height of the bust.
@@ -48,7 +48,8 @@ function tapeRibbon(segments: number) {
     const z = cz + Math.sin(a) * 0.121;
     const y = 0.418 + Math.sin(t * Math.PI) * 0.022;
     positions.push(x, y - width / 2, z, x, y + width / 2, z);
-    uvs.push(t, 0, t, 1);
+    // The strip starts at the case, where a pulled-out tape shows its highest number, and ends at the zero.
+    uvs.push(1 - t, 0, 1 - t, 1);
     if (k < segments) {
       const i = k * 2;
       index.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
@@ -69,10 +70,10 @@ function tapeRibbon(segments: number) {
 export const hausmann: Work = async (stage) => {
   const display = cssFont('--ff-display', 'sans-serif');
   const [bust, watch, tape, specs] = await Promise.all([
-    loadModel('marble_bust_01'),
-    loadModel('vintage_pocket_watch'),
-    loadModel('measuring_tape_01'),
-    loadModel('round_spectacles'),
+    loadScan('marble_bust_01'),
+    loadScan('vintage_pocket_watch'),
+    loadScan('measuring_tape_01'),
+    loadScan('round_spectacles'),
     fontsReady([`800 40px ${display}`]),
   ]);
 
@@ -110,7 +111,7 @@ export const hausmann: Work = async (stage) => {
     ctx.strokeStyle = '#17120f';
     ctx.lineWidth = 6;
     ctx.strokeRect(10, 10, w - 20, h - 20);
-    // Heavy red numerals: thin strokes would vanish in the halftone.
+    // Heavy red numerals, to be read at a glance.
     ctx.fillStyle = '#c8231a';
     ctx.font = `800 150px ${display}`;
     ctx.textAlign = 'center';
@@ -122,7 +123,7 @@ export const hausmann: Work = async (stage) => {
   const card = new Mesh(new PlaneGeometry(0.09, 0.06), new MeshStandardMaterial({ map: cardTexture, roughness: 0.9, side: DoubleSide }));
 
   // The tape pulled out of its case and across the brow, with real centimetre marks.
-  // Pale enough that the halftone leaves it nearly paper, so the solid-printed marks stand out.
+  // Pale enough to print almost as bare paper, so that the marks stand out.
   const tapeTexture = paint(1024, 64, (ctx, w, h) => {
     ctx.fillStyle = '#f7e6a6';
     ctx.fillRect(0, 0, w, h);

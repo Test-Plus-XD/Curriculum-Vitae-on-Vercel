@@ -1,14 +1,18 @@
 import { Box3, CanvasTexture, SRGBColorSpace, Vector3, type Material, type Mesh, type MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { isSharp, readScreen } from './detail';
 
 let loader: GLTFLoader | null = null;
 
-// Load one of the CC0 models in /public/models (see CREDITS.txt there).
-export async function loadModel(name: string): Promise<Object3D> {
+// Loads a model from /public/models (see CREDITS.txt there).
+export async function loadModel(name: string, folder = name): Promise<Object3D> {
   loader ??= new GLTFLoader();
-  const gltf = await loader.loadAsync(`/models/${name}/${name}.gltf`);
+  const gltf = await loader.loadAsync(`/models/${folder}/${name}.gltf`);
   return gltf.scene;
 }
+
+// Loads one of the CC0 scans: the full one for a sharp screen, its lighter copy for any other.
+export const loadScan = (name: string) => loadModel(name, isSharp(readScreen()) ? name : `${name}/light`);
 
 // Bounding box of an object in its parent's space.
 export function measure(object: Object3D) {

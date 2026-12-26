@@ -33,8 +33,9 @@ Every page is also plain Markdown: add `.md` to its address (for example [`/en/p
 A Dada photomontage in Soviet poster colours: Schwitters' *Merz* collage, Lissitzky's red wedge, Rodchenko's red and black, printed as a cheap two-colour newspaper. The CV lies on old folded paper; the other pages are a clean sheet with the scraps pasted on. One large gesture belongs to each screen, red is an ink and never a room, and paper is torn, not drawn. Effects are built with **GSAP**, plus **Three.js** for the 3D objects:
 
 - **One shape per page** — a wedge drives through the name on the landing poster and tears the paper open; a square stands behind the statue on Education and then becomes the capstone of a tower of nineteen squares, one for each course; Projects has the circle, a case study a line that turns into a thread in the margin, and the 404 a hole. Between pages the shapes melt into one another.
-- **The landing poster** — the name from edge to edge in cut-out letters, a rocking horse (*dada* is a child's word for one), a piece of Hong Kong lead type that prints where it is clicked, and a minibus plate that leads to the CV.
-- **Readymades** — Dada sculptures rebuilt in Three.js from CC0 scans and printed live as red-and-black halftone cut-outs: Hausmann's *Spirit of Our Time* on Education, Duchamp's *Bicycle Wheel* (spin it) on Projects, Man Ray's *Gift* on the 404, and a mobile of four things found around the house.
+- **The landing poster** — the name from edge to edge in cut-out letters, a rocking horse (*dada* is a child's word for one), a piece of Hong Kong lead type that prints where it is clicked, and two minibus plates: the red express goes to the projects, the white one to the CV.
+- **The seesaw** — on Projects and Education the title lies on a red beam and outweighs the work of art at its other end.
+- **Readymades** — Dada sculptures rebuilt in Three.js from CC0 scans and printed live as red-and-black cut-outs with soft halftone dots. Each stands there as a print until the page has settled, then comes alive by itself, in finer detail on a sharper screen: Hausmann's *Spirit of Our Time* on Education, Duchamp's *Bicycle Wheel* (spin it) on Projects, Man Ray's *Gift* on the 404, and a mobile of four things found around the house.
 - **The sign** — each page's name in the site's other language hangs in the left margin as a huge outlined shop sign, and at night it is lit like Hong Kong neon.
 - **The press** — the page is the paper that runs through a printing press: a pale flywheel and its rollers stand in the right margin and turn as one scrolls.
 - **The newspaper** — the projects as a broadsheet whose pages are turned in 3D by a Dada hand, or by dragging the dog-eared corner.
@@ -50,7 +51,7 @@ Everything respects `prefers-reduced-motion`, and the CV prints as a plain black
 | Framework | `next@16`, `react@19`, `typescript@7` |
 | Styling | `tailwindcss@4`, `@tailwindcss/postcss` |
 | Animation | `gsap@3.15`, `@gsap/react` (ScrollTrigger, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia) |
-| 3D | `three` (the readymades, the lead type, the mobile and the opening, lazy-loaded); CC0 models from [Poly Haven](https://polyhaven.com), credited in `public/models/CREDITS.txt` |
+| 3D | `three` (the readymades, the lead type, the mobile and the opening, fetched once the page has settled); CC0 models from [Poly Haven](https://polyhaven.com), credited in `public/models/CREDITS.txt` |
 | Internationalisation | `next-intl` |
 | Theming | `next-themes`; the icons are drawn for this site |
 | Analytics | `@vercel/analytics`, `@vercel/speed-insights` |

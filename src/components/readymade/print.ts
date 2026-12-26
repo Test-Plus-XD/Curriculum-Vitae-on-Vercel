@@ -18,8 +18,9 @@ import {
 // The "photomontage print" pass. The 3D scene is rendered off-screen, then redrawn as if it had been cut out
 // of a two-colour newspaper photograph and pasted on the page:
 //
-// - tones become a 45° black halftone screen; red surfaces print on a second, 15° red screen (slightly
-//   misregistered, as cheap presses do); very dark line work prints solid;
+// - tones are printed in even black ink, and red surfaces in red, as in a good magazine photograph. The dots of the screen
+//   are a gentle swell in its middle tones; pale parts and solid black have none, so that lettering stays easy to read;
+//   (`coarse` breaks both plates up into hard dots instead, black at 45° and red at 15°, like a cheap newspaper)
 // - a paper margin follows the silhouette with a wandering, hand-cut edge;
 // - a red halftone "shadow" sits under the cut-out, offset like a misregistered plate.
 //
@@ -28,6 +29,10 @@ import {
 export interface PrintOptions {
   // Halftone cell, CSS px.
   cell: number;
+  // How strongly the ink swells and fades with the soft dots (0 = not at all).
+  dots: number;
+  // Hard newspaper dots instead of the soft ones.
+  coarse: boolean;
   // Width of the paper margin around the cut-out, CSS px.
   margin: number;
   // Offset of the red shadow plate, CSS px (x right, y down).
@@ -44,13 +49,15 @@ export interface PrintOptions {
 }
 
 const DEFAULTS: PrintOptions = {
-  cell: 4.2,
+  cell: 3.8,
+  dots: 0.2,
+  coarse: false,
   margin: 7,
   shadow: [9, 11],
   shadowStrength: 0.55,
-  black: 0.06,
-  white: 0.94,
-  gamma: 1.15,
+  black: 0.09,
+  white: 0.9,
+  gamma: 1.3,
   seed: 1.7,
 };
 
@@ -73,6 +80,9 @@ const fragmentShader = /* glsl */ `
   uniform vec2 uTexel;
   uniform float uPx;
   uniform float uCell;
+  uniform float uDots;
+  uniform float uCoarse;
+  uniform float uBlur;
   uniform float uMargin;
   uniform vec2 uShadow;
   uniform float uShadowStrength;
@@ -103,21 +113,31 @@ const fragmentShader = /* glsl */ `
       float a = float(i) * 0.5235988;
       vec2 d = vec2(cos(a), sin(a)) * uTexel;
       m = max(m, texture2D(tScene, uv + d * r).a);
-      m = max(m, texture2D(tScene, uv + d * r * 0.5).a);
+      // The inner ring stands between the outer points, so that thin things do not slip through.
+      vec2 e = vec2(cos(a + 0.2617994), sin(a + 0.2617994)) * uTexel;
+      m = max(m, texture2D(tScene, uv + e * r * 0.55).a);
     }
     return m;
   }
 
-  // One halftone screen: the dot for this cell, sized by ink amount (0 = paper, 1 = solid).
-  float screen(vec2 p, float angle, float amount) {
+  // One halftone screen: the dot for this cell, sized by ink amount (0 = paper, 1 = solid), with an edge blurred by a share of the cell.
+  float screen(vec2 p, float angle, float amount, float blur) {
     float s = sin(angle);
     float c = cos(angle);
     vec2 q = mat2(c, s, -s, c) * p / uCell;
     float d = length(fract(q) - 0.5);
     float radius = sqrt(clamp(amount, 0.0, 1.0)) * 0.7071;
-    float aa = 0.75 / (uCell * uPx);
+    float aa = 0.75 / (uCell * uPx) + blur;
     // No ink, no dot: without the step, anti-aliasing leaves a half-strength dot in every empty cell.
     return (1.0 - smoothstep(radius - aa, radius + aa, d)) * step(0.0001, amount);
+  }
+
+  // The same screen as a soft swell between -1 and 1.
+  float swell(vec2 p, float angle) {
+    float s = sin(angle);
+    float c = cos(angle);
+    vec2 q = mat2(c, s, -s, c) * p / uCell * 6.2831853;
+    return 0.5 * (cos(q.x) + cos(q.y));
   }
 
   vec3 aces(vec3 x) {
@@ -134,25 +154,32 @@ const fragmentShader = /* glsl */ `
     float margin = smoothstep(0.32, 0.6, reach(vUv, r));
     vec2 shadowUv = vUv - vec2(uShadow.x, -uShadow.y) * uPx * uTexel;
     float shadow = smoothstep(0.25, 0.6, reach(shadowUv, r * 1.2)) * uShadowStrength;
-    float inside = smoothstep(0.42, 0.62, src.a);
+    float inside = smoothstep(0.18, 0.82, src.a);
 
     vec3 c = src.a > 0.002 ? src.rgb / src.a : vec3(0.0);
     c = pow(aces(c * 1.05), vec3(1.0 / 2.2));
     float lum = dot(c, vec3(0.299, 0.587, 0.114));
-    float redness = clamp((c.r - max(c.g, c.b)) * 2.6, 0.0, 1.0);
+    // Red things print red, in the light and in the shade. Wood and brass are only warm, and in even ink they would turn pink, so they
+    // print black.
+    float warmth = c.r - max(c.g, c.b);
+    float redShare = smoothstep(0.4, 0.54, warmth / max(c.r, 0.001)) * smoothstep(0.03, 0.1, warmth);
+    float redness = mix(redShare, clamp(warmth * 2.6, 0.0, 1.0), uCoarse);
     float tone = pow(clamp((lum - uTone.x) / (uTone.y - uTone.x), 0.0, 1.0), uGamma);
 
     // Two plates on paper: red where the subject is red, black for the tones.
     vec3 col = uPaper;
-    float red = screen(css + vec2(0.9, -0.6), 0.2618, redness * (0.6 + 0.4 * (1.0 - tone)));
+    float redInk = redness * (0.6 + 0.4 * (1.0 - tone));
+    float red = mix(min(1.0, redInk * 1.3), screen(css + vec2(0.9, -0.6), 0.2618, redInk, 0.0), uCoarse);
     col = mix(col, uRed, red * 0.95);
     float ink = (1.0 - tone) * (1.0 - redness * 0.7);
-    col = mix(col, uInk, screen(css, 0.7854, ink));
+    float middle = smoothstep(0.1, 0.4, ink) * (1.0 - smoothstep(0.4, 0.85, ink));
+    float soft = clamp(ink + swell(css, 0.7854) * uDots * middle, 0.0, 1.0);
+    col = mix(col, uInk, mix(soft, screen(css, 0.7854, ink, 0.0), uCoarse));
     col = mix(col, uInk, smoothstep(0.12, 0.035, lum));
     col *= 1.0 - noise(css * 0.9) * 0.05;
 
     vec3 border = uBorder * (1.0 - noise(css * 0.7 + 3.1) * 0.05);
-    float shadowDots = screen(css + vec2(2.0, 1.0), 0.2618, shadow);
+    float shadowDots = screen(css + vec2(2.0, 1.0), 0.2618, shadow, uBlur * (1.0 - uCoarse));
 
     // Premultiplied output: subject over margin over shadow plate.
     vec4 outColor = vec4(uRed * shadowDots, shadowDots);
@@ -182,6 +209,9 @@ export function createPrintPass(renderer: WebGLRenderer, options: Partial<PrintO
       uTexel: { value: new Vector2(0.5, 0.5) },
       uPx: { value: 1 },
       uCell: { value: o.cell },
+      uDots: { value: o.dots },
+      uCoarse: { value: Number(o.coarse) },
+      uBlur: { value: 0.12 },
       uMargin: { value: o.margin },
       uShadow: { value: new Vector2(o.shadow[0], o.shadow[1]) },
       uShadowStrength: { value: o.shadowStrength },

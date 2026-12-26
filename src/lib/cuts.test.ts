@@ -8,7 +8,13 @@ const IMAGES = join(process.cwd(), 'public', 'images');
 // The size of a WebP picture with transparency, read from its header: both sides are stored less one, in three bytes each.
 function sizeOf(file: string) {
   const bytes = readFileSync(join(IMAGES, file));
-  expect(bytes.toString('latin1', 12, 16), file).toBe('VP8X');
+  const kind = bytes.toString('latin1', 12, 16);
+  // A lossless picture packs both numbers into 28 bits; the other kind gives each three bytes.
+  if (kind === 'VP8L') {
+    const packed = bytes.readUInt32LE(21);
+    return { width: (packed & 0x3fff) + 1, height: ((packed >>> 14) & 0x3fff) + 1 };
+  }
+  expect(kind, file).toBe('VP8X');
   return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 };
 }
 

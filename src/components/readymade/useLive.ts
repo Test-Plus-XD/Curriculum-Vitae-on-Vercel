@@ -1,69 +1,84 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { onPageSettled } from '@/lib/reveal';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '@/lib/gsap';
+import { onPageSettled, watchView, whenCalm } from '@/lib/reveal';
 
-// How far a three-dimensional figure has come: still its own baked print, on its way, alive, or a print for good because there is no WebGL.
+// How far a three-dimensional figure has come: still its own baked print, on its way, alive, or a print for good because it cannot be drawn here.
 export type LiveState = 'waiting' | 'loading' | 'ready' | 'failed';
 
-// How long a pointer has to stay on a figure before it counts as reaching for it, in milliseconds. One that only passes by asks for nothing.
-const REACH_MS = 120;
+/// A three-dimensional figure is there from the first moment, as a baked print of itself. Once the page has settled, its frames flow and the
+/// figure is near the window, the code of its canvas is fetched, and at the next calm moment the canvas is mounted, which fetches the models.
+/// The living piece then takes the print's place in the same pose and starts to move. So the title and the text never wait for it. Under
+/// reduced motion there would be nothing to see but the same still, and nothing is fetched.
 
-/// The three-dimensional figures are paper until somebody reaches for them. Each one shows a baked print of itself from the first
-/// moment, and only a pointer that rests on it, a tap or the keyboard's focus fetches three.js and the models. So a visitor who
-/// comes to read pays nothing for them, and whoever touches one finds it alive.
-
-// Keeps one such figure. `reach` and `leave` belong to its box, `touch` is its action: at once if the figure is alive, otherwise as soon
-// as it is, so that nobody has to ask twice. `onReady` and `onFail` go to the canvas, which is to be mounted while `live` is true.
-export function useLive() {
-  const [state, setState] = useState<LiveState>('waiting');
+// Keeps one such figure. `load` fetches its canvas; it has to be the same function every time. `boxRef` goes to the figure's box, and `onReady`
+// and `onFail` to the canvas, which is to be mounted while `live` is true. `touch` is the figure's action; if the piece is not alive yet, a
+// touch only makes it hurry, because it greets with the same action when it arrives. `evenStill` is for a figure whose action leaves something
+// behind: a touch wakes it under reduced motion too.
+export function useLive(load: () => Promise<unknown>, { evenStill = false } = {}) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const actRef = useRef<(() => void) | null>(null);
-  const askedRef = useRef(false);
-  const timerRef = useRef(0);
-  const offSettledRef = useRef(() => {});
+  const wokenRef = useRef(false);
+  const leaveRef = useRef(() => {});
+  const [state, setState] = useState<LiveState>('waiting');
+  const [mounted, setMounted] = useState(false);
 
-  // Never while a page change or the opening has the window: one WebGL scene at a time.
+  // If the code cannot be fetched, because the connection has gone or the site has been deployed anew, the print stays.
   const wake = useCallback(() => {
-    offSettledRef.current();
-    offSettledRef.current = onPageSettled(() => setState((now) => (now === 'waiting' ? 'loading' : now)));
-  }, []);
+    if (wokenRef.current) return;
+    wokenRef.current = true;
+    let left = false;
+    leaveRef.current = () => {
+      left = true;
+    };
+    setState('loading');
+    load().then(
+      () => {
+        if (!left) leaveRef.current = whenCalm(() => setMounted(true));
+      },
+      () => {
+        if (!left) setState('failed');
+      },
+    );
+  }, [load]);
 
-  // A finger that scrolls past touches many things, so only a mouse or a pen reaches for a figure without pressing it.
-  const reach = useCallback(
-    (event: PointerEvent) => {
-      if (event.pointerType === 'touch') return;
-      clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(wake, REACH_MS);
-    },
-    [wake],
-  );
-  const leave = useCallback(() => clearTimeout(timerRef.current), []);
+  useEffect(() => () => leaveRef.current(), []);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || prefersReducedMotion()) return;
+    let offView = () => {};
+    let offCalm = () => {};
+    // Not while a page change or the opening has the window: one WebGL scene at a time.
+    const offSettled = onPageSettled(() => {
+      offView = watchView(
+        box,
+        (near) => {
+          if (!near) return;
+          offView();
+          offCalm = whenCalm(wake);
+        },
+        '400px 0px',
+      );
+    });
+    return () => {
+      offSettled();
+      offView();
+      offCalm();
+    };
+  }, [wake]);
 
   const touch = useCallback(() => {
-    if (actRef.current) {
-      actRef.current();
-      return;
-    }
-    askedRef.current = true;
-    wake();
-  }, [wake]);
+    if (actRef.current) actRef.current();
+    else if (evenStill || !prefersReducedMotion()) wake();
+  }, [evenStill, wake]);
 
   const onReady = useCallback((act: (() => void) | null) => {
     actRef.current = act;
-    if (!act) return;
-    setState('ready');
-    if (askedRef.current) act();
-    askedRef.current = false;
+    if (act) setState('ready');
   }, []);
   const onFail = useCallback(() => setState('failed'), []);
 
-  useEffect(
-    () => () => {
-      clearTimeout(timerRef.current);
-      offSettledRef.current();
-    },
-    [],
-  );
-
-  return { state, live: state === 'loading' || state === 'ready', wake, reach, leave, touch, onReady, onFail };
+  return { boxRef, state, live: mounted && state !== 'failed', touch, onReady, onFail };
 }

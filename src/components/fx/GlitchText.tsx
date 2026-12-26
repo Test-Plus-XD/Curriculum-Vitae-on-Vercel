@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type ElementType, type PointerEvent } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, prefersReducedMotion } from '@/lib/gsap';
-import { onPageReveal } from '@/lib/reveal';
+import { onPageReveal, watchView } from '@/lib/reveal';
 import { createGlitchCycler, glitchFrame, GLITCH_GLYPH_HOLD_MS } from '@/lib/text-fx';
 
 export interface GlitchTextProps {
@@ -105,23 +105,22 @@ export default function GlitchText({
     const root = rootRef.current;
     if (!onView || !root) return;
     let timer = 0;
-    let observer: IntersectionObserver | null = null;
+    let offView = () => {};
     const off = onPageReveal(() => {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting && !viewedRef.current) {
-            viewedRef.current = true;
-            timer = window.setTimeout(run, (loadIn ? 60 : 100) + delay);
-            observer?.disconnect();
-          }
+      offView = watchView(
+        root,
+        (inView) => {
+          if (!inView || viewedRef.current) return;
+          viewedRef.current = true;
+          timer = window.setTimeout(run, (loadIn ? 60 : 100) + delay);
+          offView();
         },
-        { rootMargin: loadIn ? '0px 0px -6% 0px' : '-30px' },
+        loadIn ? '0px 0px -6% 0px' : '-30px',
       );
-      observer.observe(root);
     });
     return () => {
       off();
-      observer?.disconnect();
+      offView();
       clearTimeout(timer);
     };
   }, [onView, loadIn, run, delay]);

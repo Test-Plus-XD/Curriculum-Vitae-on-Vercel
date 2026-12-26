@@ -8,8 +8,9 @@ import { glideTime, restFor, type Passage } from '@/lib/passages';
 // How long the scroll has to stand still before the page moves by itself, in seconds.
 const PAUSE = 0.16;
 
-// The keys that scroll a page.
+// The keys that scroll a page, and the elements on which the space bar does something else.
 const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ']);
+const PRESSED_BY_SPACE = 'a, button, input, select, summary, textarea';
 
 // How far the page is scrolled when the top of an element stands `gap` pixels below the fixed header.
 export function scrollTo(element: Element, gap = 0): number {
@@ -59,16 +60,21 @@ export default function useGlide(measure: () => Passage[]): (to: number) => void
     let last = window.scrollY;
     let way = 0;
     let byHand = false;
+    let moved = false;
     let held = false;
 
     const stop = () => {
       glideRef.current?.kill();
       glideRef.current = null;
     };
-    // The scroll has come to a stop: is there anything to read here?
+    // The scroll has come to a stop: is there anything to read here? A key at the end of the page, or one that did something else, has moved
+    // nothing, and then nothing follows.
     const settle = () => {
-      if (!byHand || held || glideRef.current) return;
+      if (held || glideRef.current) return;
+      const asked = byHand && moved;
       byHand = false;
+      moved = false;
+      if (!asked) return;
       const zoomedIn = (window.visualViewport?.scale ?? 1) > 1.01;
       if (zoomedIn || isCovered() || isOpening() || prefersReducedMotion()) return;
       const rest = restFor(measureRef.current(), window.scrollY, way);
@@ -80,13 +86,19 @@ export default function useGlide(measure: () => Passage[]): (to: number) => void
       const here = window.scrollY;
       if (here !== last) way = Math.sign(here - last);
       last = here;
+      moved = true;
       if (!glideRef.current) pause.restart(true);
+    };
+    // A press holds the page: somebody follows a link, selects words or carries a scrap about.
+    const onPress = () => {
+      stop();
+      byHand = false;
     };
     // A touchpad goes on sending tiny turns of the wheel after the page has stopped, so each of them starts the pause again.
     const onWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.deltaY === 0) return;
-      byHand = true;
       stop();
+      byHand = event.buttons === 0;
       pause.restart(true);
     };
     const onTouch = (event: TouchEvent) => {
@@ -97,14 +109,25 @@ export default function useGlide(measure: () => Passage[]): (to: number) => void
     };
     const onKey = (event: KeyboardEvent) => {
       stop();
-      if (SCROLL_KEYS.has(event.key)) byHand = true;
+      const presses = event.key === ' ' && event.target instanceof Element && event.target.closest(PRESSED_BY_SPACE);
+      if (!SCROLL_KEYS.has(event.key) || presses || event.defaultPrevented) return;
+      byHand = true;
+      pause.restart(true);
+    };
+    // A window of another width has its views in other places. A phone's toolbars only change the height.
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      stop();
     };
 
     const passive = { passive: true } as const;
     window.addEventListener('scroll', onScroll, passive);
     window.addEventListener('wheel', onWheel, passive);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('pointerdown', stop);
+    window.addEventListener('resize', onResize);
+    window.addEventListener('pointerdown', onPress);
     for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.addEventListener(type, onTouch, passive);
     return () => {
       stop();
@@ -112,7 +135,8 @@ export default function useGlide(measure: () => Passage[]): (to: number) => void
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('pointerdown', stop);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointerdown', onPress);
       for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) window.removeEventListener(type, onTouch);
     };
   }, [glide]);

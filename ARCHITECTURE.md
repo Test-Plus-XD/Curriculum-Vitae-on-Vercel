@@ -68,7 +68,7 @@ Every route is written ahead of time for both languages. Pages are **server comp
 │   ├── components/
 │   │   ├── fx/                       # Background, printing press, page shape, cursor, text and entrance effects
 │   │   ├── collage/                  # Landing poster, rocking horse, printers' cuts, papers, ransom letters, poem
-│   │   ├── readymade/                # Three.js objects printed as halftone: figure, canvas, stage, print pass, works/
+│   │   ├── readymade/                # Three.js objects printed as cut-outs: figure, canvas, detail, stage, print pass, works/
 │   │   ├── objets/                   # Found-object mobile: figure, canvas, scene, catalogue
 │   │   ├── opening/                  # Title sequence on a fresh visit
 │   │   ├── transition/               # Page-change provider and link
@@ -80,8 +80,8 @@ Every route is written ahead of time for both languages. Pages are **server comp
 │   ├── lib/                          # Data modules and pure helpers (+ *.test.ts); plain/ writes the Markdown edition
 │   └── messages/                     # en.json · zh-hk.json
 ├── public/images/                    # cuts/, press/, wall/, share/, opening/, projects/<id>/, Pour Rice icons, header monogram
-├── public/models/                    # glTF models + CREDITS.txt
-├── scripts/                          # print_cuts.py · paste_wall.py · outline_letters.py · bake_room.mjs
+├── public/models/                    # glTF scans, a lighter copy of each in light/, room.bin, CREDITS.txt
+├── scripts/                          # print_cuts.py · shrink_prints.py · paste_wall.py · outline_letters.py · bake_room.mjs · bake_prints.mjs · lighten_models.mjs
 ├── next.config.mjs                   # next-intl plugin, Turbopack root, redirects, rewrites for the Markdown edition
 ├── postcss.config.js                 # @tailwindcss/postcss
 ├── vitest.config.ts · vitest.setup.ts
@@ -195,7 +195,16 @@ Rules this pattern encodes:
 4. **Gate entrances on the cover** with `playOnReveal`, so nothing plays hidden behind a page change. Heavy work waits for `onPageSettled`: revealed, *and* neither an opening nor the two halves of the torn wall still in the window.
 5. **Keep contexts apart**: GSAP runs tween and ScrollTrigger callbacks inside their creating context, so anything that triggers other components' GSAP code (dispatching the reveal event, `ScrollTrigger.refresh()`, kicking the rocking horse) is deferred to a fresh task or sent as an event.
 6. **Pre-hide without flashing**: `[data-fx-hide]` elements are invisible under `html.js-fx` until `markReady()` adds `.fx-ready`; a 3 s CSS animation reveals them if hydration never happens.
-7. **Let GSAP own transforms** on elements it moves (no competing CSS `transform`; hover lifts use `translate` and `rotate`), and only DrawSVG solid strokes.
+7. **Let GSAP own transforms** on elements it moves (no competing CSS `transform`; hover lifts use `translate` and `rotate`), and only DrawSVG solid strokes. GSAP takes the CSS `translate`, `rotate` and `scale` of whatever it moves into its own transform and switches them off, so an element that keeps a tilt from the style sheet is moved through a custom property instead.
+
+### Gliding
+Between some views there is nothing to read: the letters fly off the poster before the CV arrives, the results leave while the courses come in. A visitor who stops there is taken to the next view, or back to the last one. `lib/passages.ts` decides where to: always on in the direction of travel, never back against it, and nobody is moved who has only just left a view and can still read it (`leave`, `back`). `useGlide` (`fx/useGlide.ts`) watches the scroll. After 0.16 s of standstill it asks the component for its passages, measured afresh, and moves the page itself, taking time in proportion to the distance. GSAP's own `snap` was not used because it nearly always takes its longest duration, and because it cannot tell a wheel from a dragged scroll bar. Only a wheel, a touch or a scrolling key starts a glide, and any of them, or a press, ends one; a dragged scroll bar, a restored position, a link to a place on the page and a page that is zoomed in are left alone.
+
+| Page | Passages |
+|---|---|
+| `/` | Poster → CV (the whole scroll scene; the CV plate uses the same movement) |
+| `/education` | Title → results → semesters, and from field to field while they travel sideways |
+| `/projects` | Title → newspaper |
 
 ### Effect inventory
 | Component | Technique |
@@ -210,6 +219,7 @@ Rules this pattern encodes:
 | `CursorReticle` | quickSetter dot (no lag: it is the hotspot) and a quickTo ring that rotates 45° and widens over interactive elements; a left press prints the page in negative under it (`backdrop-filter`), breathing while held. Its colours answer to the ground: a dark ring in a red glow on paper, a pale one that glows orange on dark and on red (`data-pale`). What the ground is, the colour of the text there tells, because text always stands out from what is behind it; only the page's shape is asked for itself (`isPointInFill`). A coarse pointer, reduced motion and forced colours keep the system pointer. |
 | `RockingHorse` | A damped spring turned about the centre of its rockers' own circle, so it rolls as a wheel would; whenever it tips past 2.4° the end that lands prints a "da". It listens for `horse:kick`. |
 | `CourseTower` | Nineteen squares fall one after another, each landing askew and knocked square by its own weight; the page's shape shrinks and becomes the capstone. |
+| `Seesaw` | The title of Projects and Education lies on a red beam and outweighs the readymade at its other end. The object lands and the beam dips; then the word drops, the beam slams back and flings the object up, where it hangs. Everything is measured in the seesaw's own width (`cqw`). |
 | `SemesterTrack` | Pinned section; the track tweens `x` with `ease: 'none'` scrubbed to scroll; numerals run slower than their fields and panel entrances use `containerAnimation`; a row of squares along the foot shows progress. Same media query in CSS and JS. On a computer a ticket is sized from `--name`, the size of its course's name, which follows the window's width and height, so that three rows of headlines always fit. |
 | `ProjectsGazette` · `gazetteHand` | Page turn: before the React state change the current page is cloned (inert, no ids) into a leaf with a newsprint back; after it, one timeline swings the leaf over the left spine (`rotationY` 0 → -180, a slight bow, a shade on the leaf and a cast shadow on the new page) — or, backwards, the earlier page swings in from -90° over a copy of the old one. The dog-eared corner carries a `Draggable` (on a detached proxy, so it survives re-renders) that drives the same leaf by hand; released past 40 % (or flicked left) it completes, otherwise it falls back. A halftone hand is posed on the leaf's free edge frame by frame, in the turn's own 2600 px perspective. A turn in flight is finished before the next; completion removes the copies and refreshes ScrollTrigger on the next frame. |
 | `EditionIndex` | The tagline, its leader and the page number are one unbreakable line, which goes under the title whole where it does not fit beside it. From 1200 px a stage stands beside the list, and the line under the pointer or the keyboard focus throws its emblem onto it. The picture is fetched only after the pointer has rested for a moment, and is shown once it has been decoded; a visitor who has moved on in the meantime gets the newer one. |
@@ -248,10 +258,10 @@ Everything lives in `src/components/collage/` and draws its randomness from the 
 
 | Component | Technique |
 |---|---|
-| `CollageHero` | The landing poster, screen only and pinned. The name in two halves of ransom letters, fitted to the window by each strip's measured width; the wedge splits them at the entrance and throws them out when it is driven through by the scroll, while a giant hand comes down and points at the CV. Scraps are `Draggable` with inertia on fine pointers. |
+| `CollageHero` | The landing poster, screen only and pinned. The name in two halves of ransom letters, fitted to the window by each strip's measured width and by the height that the title, the notice and the plates leave them; the wedge splits them at the entrance and throws them out when it is driven through by the scroll, while a giant hand comes down and points at the CV. Scraps are `Draggable` with inertia on fine pointers. |
 | `RansomText` | `ransomGlyphs()` gives each letter its own paper, face and tilt. The words are in the page once as readable text; the cut-outs are painted. |
 | `Cut` | One printer's cut from `lib/cuts.ts`: a museum engraving or a site model, cut out and printed as two-colour halftone by `scripts/print_cuts.py` at twice its size, so the dots stay sharp. It is decoration and hidden from assistive technology: whatever it stands for is always written beside it. |
-| `RockingHorse` · `LeadType` · `HongKong` | The horse with a tram ticket in its teeth; the piece of lead type that prints 字 where it is clicked; the tram ticket and the minibus plate, drawn without any operator's name, logo or livery. |
+| `RockingHorse` · `LeadType` · `HongKong` | The horse with a tram ticket in its teeth; the piece of lead type that prints 字 where it is clicked; the tram ticket and the two minibus plates, a red express to the projects and a white one to the CV, drawn without any operator's name, logo or livery. |
 | `Paper` | `Tape`, `Torn` (a `tornClipPath()` polygon and paper shadow), `Rip` (the torn upper edge of a sheet that lies over what comes before it), `Seal` (a vermilion 白文 name chop), `LabelTape` (embossed Dymo strip). |
 | `Stamp` | Ring text placed letter by letter from measured widths (`lib/ring.ts`), a centre numeral, rubber-stamp ink. |
 | `CollageDefs` | The two SVG filters of that ink: `fx-ink` and `fx-ink-soft`. |
@@ -268,23 +278,25 @@ Paper surfaces (course tickets, clippings, milestone notes) are cream by day and
 
 ## Readymades and the lead type
 
-Dada objects rendered live with Three.js and printed as halftone photomontage cut-outs: Raoul Hausmann's *Der Geist unserer Zeit* (1920) on `/education`, Marcel Duchamp's *Bicycle Wheel* (1913) on `/projects`, Man Ray's *Cadeau* (1921) on the 404, and a piece of Hong Kong lead type on the landing poster. Real objects come from CC0 scans (Poly Haven, credited in `public/models/CREDITS.txt`); the rest is built from primitives.
+Dada objects rendered live with Three.js and printed as photomontage cut-outs: Raoul Hausmann's *Der Geist unserer Zeit* (1920) on `/education`, Marcel Duchamp's *Bicycle Wheel* (1913) on `/projects`, Man Ray's *Cadeau* (1921) on the 404, and a piece of Hong Kong lead type on the landing poster. Real objects come from CC0 scans (Poly Haven, credited in `public/models/CREDITS.txt`); the rest is built from primitives.
 
-**Loading.** `ReadymadeFigure` (server-rendered markup) shows a baked print of the piece at once (`public/images/press/`). It watches the stage with an `IntersectionObserver` (400 px margin) once the page has settled and, when the browser is idle, mounts `ReadymadeCanvas` through `next/dynamic` — so three.js, the GLTF loader and the models are only fetched for a figure that is about to be seen. When the live print is ready it takes the baked one's place; if WebGL is missing or loading fails, the baked print stays for good. The museum label is one line that opens to tell the story, with the piece's own action beside it.
+**Loading.** `ReadymadeFigure` (server-rendered markup) shows a baked print of the piece at once (`public/images/press/`). Once the page has settled and the figure is within 400 px of the window, `useLive` fetches three.js and the code of `ReadymadeCanvas`, mounts the canvas, and the models are fetched, so the title and the text never wait for them. Both steps wait for a calm moment (`whenCalm`): a new WebGL context has to wait for everything that the graphics card still has to draw, and the page stands still with it, which on a busy page took two seconds. The live piece begins in the pose of its print and lies exactly on it, because both are scaled by the height of the stage; then it greets with its own animation, once, as soon as it is in the window. A press before that only makes it hurry. If WebGL is missing, or the code or a model cannot be fetched, the print stays for good. Under reduced motion nothing is fetched, except the lead type on a click, whose impression is a thing and not a movement. The museum label is one line that opens to tell the story, with the piece's own action beside it.
 
-**Stage** (`stage.ts`). Transparent canvas, pixel ratio capped (2, or 1.5 on touch devices), hemisphere + key + rim lights and the faint reflection of a soft room, so metals read as metal. `dispose()` walks the scene and frees every geometry, material and texture, then the print pass and the renderer. `release.ts` gives the graphics memory back at once, but only when the canvas has left the page: a context that is lost on purpose cannot be used again by an effect that runs twice in development. It asks a moment after the clean-up, because React takes the canvas away only then.
+**Detail** (`detail.ts`). The visitor's screen decides how much is drawn. A sharp one, with at least 1400 device pixels along its short side (1440p and 4K monitors, Retina laptops), gets the full scans. Any other, and whoever saves data or has less than 4 GB of memory, gets the copies in `public/models/<name>/light/`, which have about a third of the triangles. A stage is drawn with as many pixels as the screen shows, up to three to the CSS pixel, within a budget of 4 million for a computer and 1.3 million for a touch screen.
+
+**Stage** (`stage.ts`). Transparent canvas, hemisphere + key + rim lights and the faint reflection of a soft room, so metals read as metal. `dispose()` walks the scene and frees every geometry, material and texture, then the print pass and the renderer. `release.ts` gives the graphics memory back at once, but only when the canvas has left the page: a context that is lost on purpose cannot be used again by an effect that runs twice in development. It asks a moment after the clean-up, because React takes the canvas away only then.
 
 **Print pass** (`print.ts`). The scene renders into a 4× MSAA render target; a full-screen triangle then redraws it:
 
 1. **Tone** — ACES curve, gamma, then per-work black and white points and a mid-tone gamma.
-2. **Two plates** — a 45° black halftone screen for the tones (dot radius ∝ √ink) and a 15° red screen where the subject is red (redness = red minus the larger of green and blue), offset by about a pixel like a misregistered press; very dark pixels (line work: spokes, tick marks) print solid.
-3. **Cut-out** — the coverage is dilated by up to ~7 CSS px (24 taps), the radius wandering with value noise, giving a paper margin with a hand-cut edge; the same dilation, offset, becomes a red halftone shadow plate.
+2. **Two plates** — even black ink for the tones, and even red where the subject is red: where red exceeds the stronger of green and blue by a large share of itself, so that a red thing stays red in its own shadow, while wood and brass print black. The dots are a soft swell in the middle tones (45°, 3.8 px); pale parts and solid black have none, so that lettering stays easy to read. The option `coarse` breaks both plates up into hard newspaper dots instead (45° and 15°); only the opening's hand still uses it, because the readymades were hard to make out in it.
+3. **Cut-out** — the coverage is dilated by up to ~7 CSS px (24 taps), the radius wandering with value noise, giving a paper margin with a hand-cut edge; the same dilation, offset, becomes a red shadow plate of softly edged dots.
 4. Output is premultiplied straight to the canvas; paper, ink and red are fixed sRGB values, so the cut-out stays paper in dark mode too.
 
 **Works** (`works/*.ts`) share one shape (`works/types.ts`): an async build that loads assets and assembles the scene (in its finished state), returning a factory that — inside the figure's `gsap.context` — makes:
 
 - `intro`, a paused timeline of `from` tweens with labels, so reverting the context always leaves the piece assembled and reduced motion simply jumps to `progress(1)`;
-- `update(time, dt)` for idle motion (sway, a ticking second hand, the free-wheeling spin), `look(x, y)` for mouse/pen, `scroll(progress, velocity)` from a ScrollTrigger on the figure, `drag(dx)` (Duchamp, via a `Draggable` proxy whose `onClick` still acts) and `act()`;
+- `update(time, dt)` for idle motion (sway, a ticking second hand, the free-wheeling spin), `look(x, y)` for mouse/pen, `scroll(progress, velocity)` from a ScrollTrigger on the figure, `drag(dx)` (Duchamp, via a `Draggable` proxy whose `onClick` still acts), `act()`, and `greet()` where a piece should arrive more quietly than it acts (the wheel);
 - actions replay parts of the intro with `tweenTo(label)` then `play(label)`: the head's instruments are knocked off and refitted, the tacks pulled and hammered again; the wheel gets a spin; the lead type is struck and sends `type:press`, and the poster leaves its character on the paper.
 
 Models stay in their own units (metres) inside a scaled `body` group, nested in an entrance group (`rig`) and an idle/pointer group (`turn`), so the three kinds of motion never fight over one transform.
@@ -293,31 +305,31 @@ Models stay in their own units (metres) inside a scaled `body` group, nested in 
 
 **Cost.** The loop runs on `gsap.ticker` only while the figure intersects the viewport (and neither in hidden tabs nor while a page change covers the window), capped at 30 fps on touch devices. Shader-compile logging is off in production.
 
-**Adding a model.** Download the 1k glTF from Poly Haven into `public/models/<name>/`, shrink its textures to 512–1024 px, remove maps the print look does not need and any `KHR_materials_transmission` (it costs an extra render pass), and add the model to `CREDITS.txt`; `data.test.ts` checks that every referenced file exists and that each model is credited. Then bake its print from the live canvas into `public/images/press/`.
+**Adding a model.** Download the 1k glTF from Poly Haven into `public/models/<name>/`, shrink its textures to 512 px (the bust, which fills its stage, keeps 1024), and remove the maps that the print does not need and any `KHR_materials_transmission` (it costs an extra render pass). Make its lighter copy with `scripts/lighten_models.mjs` and add the model to `CREDITS.txt`; `data.test.ts` checks that every referenced file exists, that the copy has the same parts and the same size, and that each model is credited. Then bake its print with `scripts/bake_prints.mjs`, and bake again after any change to a piece, its lights or the print pass.
 
 ---
 
 ## Found-object mobile
 
-Four everyday objects — a cross-pein hammer, a wooden spoon, a vintage stapler and a vintage telephone wall clock — hung from a wire drawn on the page and printed through the same halftone pass. It closes `/projects`, in front of the page's red sun.
+Four everyday objects — a cross-pein hammer, a wooden spoon, a vintage stapler and a vintage telephone wall clock — hung from a wire drawn on the page and printed through the same pass. It closes `/projects`, in front of the page's red sun.
 
-**Loading.** `ObjetsFigure` draws the SVG wire, strings, clamps, tape ends and "№ 1…4" tags, the `RIEN / NI UTILE NI NEUF` stamp and a label that opens on request. Baked prints of the four hang in place until `ObjetsCanvas` has the live ones ready, and stay if WebGL is missing. The canvas and the rig are `aria-hidden`; the label is real text.
+**Loading.** `ObjetsFigure` draws the SVG wire, strings, clamps, tape ends and "№ 1…4" tags, the `RIEN / NI UTILE NI NEUF` stamp and a label that opens on request. A baked print of all four, one for the wide stage and one for phones, hangs from the strings until `ObjetsCanvas` has the live ones ready, by the same rules as the readymades, and stays if WebGL is missing. The canvas and the rig are `aria-hidden`; the label is real text.
 
-**Catalogue** (`objects.ts`). One entry per object: model folder, catalogue size (the longest side in world units), idle spin in rad/s (the sign sets the direction) and the `turn` applied before the object is measured. `FOUND_OBJECTS` order is the left-to-right order and indexes the layout arrays.
+**Catalogue** (`objects.ts`). One entry per object: model folder, catalogue size (the longest side in world units), the `turn` applied before the object is measured, the `face` from which one knows it at once, and the `loose` parts of a scan that are left out. `FOUND_OBJECTS` order is the left-to-right order and indexes the layout arrays.
 
 **Scene** (`scene.ts`). `buildObjets(stage)` loads the four glTFs through the readymade asset loader, then hangs each one:
 
 1. Apply the catalogue turn first, so the measured top is the point the string will hold.
 2. `measure()` gives the bounding box and centre; the object is scaled so its longest side matches the catalogue size times the spot's scale.
-3. Three nested groups keep the motions apart: `hang` (the string's pivot, swinging like a pendulum) → `spin` (the slow idle turn) → `body` (scale and offset) → the scanned object.
+3. Three nested groups keep the motions apart: `hang` (the string's pivot, swinging like a pendulum) → `spin` (the turn about the string) → `body` (scale and offset) → the scanned object.
 
 Two hand-tuned compositions, `WIDE` and `NARROW` (stages under 640 px, with longer strings and larger prints), place the objects at staggered heights and depths. The 32° camera is framed from the measured stage box (distance and focus height), so any aspect ratio fits; `layout()` re-frames it on a resize, a rotation or a browser zoom, and re-hangs the mobile when the composition changes. Models load with `Promise.allSettled`: one missing asset is skipped and the rest still hang, while fewer than two is treated as a failure.
 
-**Strings and anchors.** The 3D prints and the SVG wire are two renderers over one composition. Every frame `anchor(index, out)` projects the hanging point through the camera to CSS pixels, and `ObjetsCanvas` rewrites the wire, strings, clamps, tape ends and tags from those points, so they stay tied through the drop-in, the pendulum swing and the camera sway.
+**Strings and anchors.** The 3D prints and the SVG wire are two renderers over one composition. `rig.ts` lays out the wire, strings, clamps, tape ends and tags from the four points where the strings end. For the baked print these are noted (`BAKED_ENDS`; `bake_prints.mjs` tells them); after that `anchor(index, out)` projects each hanging point through the camera to CSS pixels on every frame, so the strings stay tied through the swinging and the sway of the camera.
 
-**Motion and lifecycle.** The factory makes a paused timeline of `from` tweens on additive offsets (`fall`, `swing`, `twirl`) that `update()` adds to the idle pose, so the entrance and the idle never fight; reverting the context leaves the mobile hung. A tap or click calls `gust()`, which pushes each object with a damped spring (stiffness 28, damping 3.4) and gives its turn a decaying kick. An `IntersectionObserver` stops the frame callback while the figure is off-screen; coarse pointers cap the loop at about 30 fps, and pointer parallax listens to mouse and pen only. Reduced motion renders one finished frame.
+**Motion and lifecycle.** Each object turns a little to either side of its known face and swings like a pendulum. `gust()`, once on arrival and at every tap or click, sets off two damped springs in each: the swing (stiffness 28, damping 3.4) and the twist of its string (2.2 and 0.9), which twirls it round and brings its known side back. An `IntersectionObserver` stops the frame callback while the figure is off-screen; coarse pointers cap the loop at about 30 fps, and pointer parallax listens to mouse and pen only. Under reduced motion the baked print stays.
 
-**Print options.** A finer screen and more ink than the big pieces, because these prints are smaller and their mid-tones must not silt up into red mud: `cell` 3, `margin` 5, a shadow plate at `[6, 8]` and 0.38 strength, `black` 0.13, `white` 0.8, `gamma` 1.3.
+**Print options.** These prints are smaller than the big pieces, so their paper margin is narrower (`margin` 5) and their shadow plate closer and thinner (`[6, 8]`, 0.38 strength).
 
 ---
 
@@ -385,10 +397,10 @@ It is ink at a sixth of its strength (`--line`, `--tone` on `.press`), outlines 
 
 | Route | Composition |
 |---|---|
-| `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, minibus plate, the job he is looking for as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
-| `/education` | Poster hero (institution, title at poster size, programme facts, Readymade № 1 on the square), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields, black, white, grey and white, with ticket-stub courses. |
-| `/projects` | Poster hero with Readymade № 2 on the circle, `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own, beside the stage for its emblem), the found-object mobile. A project without a video prints its poster in place of a photograph. |
-| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet`, the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories; the shorter of the two columns keeps pace with the longer), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
+| `/` | `CollageHero` (screen only, pinned: name, wedge, horse, chop, lead type, the plates to the projects and to the CV, the job he is looking for as a notice, the dictionary's entry), then the toolbar and `SheetIntro` → taped `article.cv-sheet` (identity + `dl` contacts with screen/print variants, two `Scatter` columns of `CvSection`s), then `CutUpPoem` (screen only). |
+| `/education` | Poster hero (institution, `Seesaw` with the title and Readymade № 1 on the square, programme facts), the results with the CGPA as large as the window allows beside `CourseTower`, then `SemesterTrack`: four torn fields, black, white, grey and white, with ticket-stub courses. |
+| `/projects` | Poster hero (`Seesaw` with the title and Readymade № 2 on the circle), `ProjectsGazette` (masthead, category sections, `paginateEdition`: three stories on the front, four on each inner page, 3D page turn), `EditionIndex` (every project with a link of its own, beside the stage for its emblem), the found-object mobile. A project without a video prints its poster in place of a photograph. |
+| `/projects/[id]` | Title fitted on the server to a wide sheet and to a phone (`titleFit.ts`), lead photograph or poster (`DetailPhoto`; Pour Rice shows its app icon), actions, `FactSheet` (one low strip: the first figure in red on torn newsprint, the others on black), the overview set round `CaseEmblem` (larger when the story is short), the animated abstract beside the imprint (role, technology, courses, repositories; the shorter of the two columns keeps pace with the longer), then contributions, platforms (`OrbitDiagram`), `CaseFlow`, `CaseExhibits`, `CaseDispatches` where the case file has them, `DevTimeline` by month and the neighbouring stories. `dynamicParams = false`. |
 | 404 | "4 ○ 4": two painted figures round a hole torn in the paper with Readymade № 3 in it, the message in ransom letters and a way home. |
 
 Every page ends in the same **footer**: the paper is torn away and there is only ink behind it. On it stand the job he is looking for, the e-mail address set large, the other contacts, a link to the plain-text version of the page, and `FooterName`.
@@ -400,6 +412,7 @@ Every page ends in the same **footer**: the paper is torn away and there is only
 - `@import "tailwindcss"`, `@custom-variant dark (&:where(.dark, .dark *))`, `@theme` font and colour tokens.
 - Design tokens are CSS custom properties on `:root` (light) and `:root.dark`; component CSS lives in `@layer components` and uses only tokens, so both themes and print are a matter of redefining variables.
 - **Two grounds.** The CV lies on old paper; the other pages have a clean, cooler sheet (`.bg-stage[data-ground]`). `:root:has(…)` turns `--bg`, `--header-bg` and `--shape` over with it. The attribute is in the server's HTML, so the right ground is there at the first paint.
+- **One design pixel.** `--px` is 1 px in a window of 1440 × 900 and grows with the window's width and height to 1.4 px. Sizes of type, and of the boxes that are measured by their text (the page, the header, notices, tickets), are multiples of it, so a page keeps its proportions on a large screen instead of shrinking to a strip of small print. In print it is 1 px.
 - Papers and fields differ. The scraps (`--scrap`, `--newsprint`, `--kraft`) are dimmed at night to the grey of the newspaper, with deeper inks on them, and so are the cut-outs and the live prints (a filter). Whole fields (`--field-news`, `--field-white`, `--field-grey`) would still glare, so they turn dark and `--on-paper` turns pale.
 - Cream is a paper and an ink. `--scrap` is the paper; what is lettered on black or on red takes `--pale`, which is the same in both themes. The drawn posters and abstracts use the same tokens through `PRESS`.
 - Red comes in three strengths: `--shape` for the page's shape, `--red-ink` for large figures on fields, and `--red` / `--accent-text` for words, which is darker by day and lighter at night so that small print reaches 4.5:1. The newspaper sets its own.
@@ -443,7 +456,7 @@ From `next/font/google` come only the two small collage faces:
 ## Accessibility and reduced motion
 
 - Decorative layers (background, cover, cursor, cuts, scraps, diagrams, glitch overlays) are `aria-hidden`; text effects keep the real text. A drawing has one sentence that says what it shows.
-- `prefers-reduced-motion: reduce` → no pinning, no displacement, fades only, a still sky, a still press, the page's shape printed once, the sign in the margin still, and CSS loops stopped.
+- `prefers-reduced-motion: reduce` → no pinning, no gliding, no displacement, fades only, a still sky, a still press, the page's shape printed once, the sign in the margin still, and CSS loops stopped.
 - Contrast is held to 4.5:1 for small text and 3:1 for large, against what is really behind it, in both themes.
 - Skip link, visible focus rings, `aria-current` in navigation, `aria-pressed` on the newspaper's sections, a live region for the story count, a video dialog with everything behind it inert, and a "Read the CV" plate that takes the focus along.
 
@@ -461,6 +474,8 @@ From `next/font/google` come only the two small collage faces:
 | `structured-data.test.ts` | Every graph typed and complete, links in full, co-authors credited, no birth date, age, telephone number or private link |
 | `proxy.test.ts` | Which addresses get a language, `.md` and `Accept: text/markdown`, renamed addresses |
 | `shapes.test.ts` · `tower.test.ts` · `titleFit.test.ts` | Outlines, pairing and tearing; every pose finite and behind its object; red a small accent beside the reading; the tower's rows; every title inside the page |
+| `passages.test.ts` · `useGlide.test.tsx` | Where a visitor who stops between two views is taken, who is left alone, that nobody is ever pulled back, and that any press takes the page over |
+| `detail.test.ts` | Which screens get the full scans, and how finely a stage is drawn |
 | `press.test.ts` | The press beside the text and never in it; neighbours turning opposite ways, with the paper threaded between them; a speed that stays calm and always dies away |
 | `signs.test.ts` | A sign for every project, in one line and in one language; clear of the text in every window; its last letter shown by the foot of the page |
 | `abstracts/drawings.test.tsx` | Drawings send one sentence and no loose words, and are complete in the browser |
@@ -480,7 +495,7 @@ From `next/font/google` come only the two small collage faces:
 - **New Chinese character**: when `fonts.test.ts` names one, run `python src/fonts/build_site_fonts.py <folder for the originals>` (needs fonttools and brotli; it fetches the originals itself).
 - **New printers' cut**: add the picture's recipe to `scripts/print_cuts.py`, run it, list the result in `src/lib/cuts.ts` and credit the source in `public/images/cuts/CREDITS.txt` (public domain or CC0 only).
 - **New emblem**: print its cut with the `EMBLEM` settings, copy the outline that the script prints into `src/lib/emblems.ts`, and give the object one gesture in `components/emblem/gestures.ts` (small, little of it to the left, where the text stands, and ending where it began).
-- **New found object**: drop the model folder in `public/models/<name>/`, add an entry to `FOUND_OBJECTS` in `src/components/objets/objects.ts` and a spot in both `WIDE` and `NARROW`, credit it in `CREDITS.txt`, and add it to `MODELS` in `data.test.ts`.
+- **New found object**: prepare the model as under *Adding a model*, add an entry to `FOUND_OBJECTS` in `src/components/objets/objects.ts` and a spot in both `WIDE` and `NARROW`, add it to `MODELS` in `data.test.ts`, and bake both prints of the mobile.
 - **New pose for the page's shape**: add it to `POSES` in `src/lib/shapes.ts`, sized from its object, and mark the section with `data-shape`.
 - **New effect**: build it in `components/fx/` following the component pattern above.
 
