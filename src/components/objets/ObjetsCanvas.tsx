@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useGSAP, gsap, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
-import { onPageReveal } from '@/lib/reveal';
+import { isCovered, onPageReveal } from '@/lib/reveal';
 import { createStage, type Stage } from '../readymade/stage';
 import { buildObjets, type ObjetsPiece } from './scene';
 
@@ -109,8 +109,9 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         stage.render();
       };
 
+      // As with the readymades, a page change has the graphics card to itself.
       const frame = (_t: number, deltaMs: number) => {
-        if (!visible || !piece) return;
+        if (!visible || !piece || isCovered()) return;
         pending += Math.min(deltaMs, 50) / 1000;
         if (pending < minFrame) return;
         const dt = Math.min(pending, 0.05);
@@ -143,6 +144,10 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       ro.observe(host);
 
       buildObjets(stage)
+        .then(async (animate) => {
+          if (!disposed) await stage.prepare();
+          return animate;
+        })
         .then((animate) => {
           if (disposed) return;
           const run = () => {

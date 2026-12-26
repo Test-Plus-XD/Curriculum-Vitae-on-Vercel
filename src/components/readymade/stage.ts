@@ -3,7 +3,6 @@ import {
   Group,
   HemisphereLight,
   PerspectiveCamera,
-  PMREMGenerator,
   Scene,
   SRGBColorSpace,
   WebGLRenderer,
@@ -11,8 +10,8 @@ import {
   type Mesh,
   type Texture,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createPrintPass, type PrintOptions } from './print';
+import { roomReflection } from './room';
 
 export interface StageOptions {
   fov?: number;
@@ -29,6 +28,9 @@ export interface Stage {
   root: Group;
   width: number;
   height: number;
+  // Hangs the reflected room in the scene and has all its shaders built in the background, once the work has added everything to it. The
+  // first frame drawn after this does not hold up the page.
+  prepare(): Promise<void>;
   // Render one frame through the print pass.
   render(): void;
   // Measure the host again; returns true if the size changed.
@@ -60,22 +62,13 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
   rim.position.set(5, 3, -6);
   scene.add(hemi, key, rim);
 
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment: Texture = pmrem.fromScene(room, 0.04).texture;
-  scene.environment = environment;
   scene.environmentIntensity = 0.55;
-  room.traverse((o) => {
-    const mesh = o as Mesh;
-    mesh.geometry?.dispose();
-    (mesh.material as Material | undefined)?.dispose?.();
-  });
-  pmrem.dispose();
 
   const root = new Group();
   scene.add(root);
 
   const print = createPrintPass(renderer, options.print);
+  let disposed = false;
   const stage: Stage = {
     renderer,
     scene,
@@ -83,6 +76,16 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
     root,
     width: 0,
     height: 0,
+    async prepare() {
+      const reflection = await roomReflection();
+      // The page may have been left while the file was on its way.
+      if (disposed) {
+        reflection.dispose();
+        return;
+      }
+      scene.environment = reflection;
+      await print.prepare(scene, camera);
+    },
     render() {
       print.render(scene, camera);
     },
@@ -99,6 +102,7 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
       return true;
     },
     dispose() {
+      disposed = true;
       root.traverse((o) => {
         const mesh = o as Mesh;
         mesh.geometry?.dispose();
@@ -109,7 +113,7 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
           m.dispose();
         }
       });
-      environment.dispose();
+      scene.environment?.dispose();
       print.dispose();
       renderer.dispose();
     },

@@ -179,12 +179,13 @@ export default function OpeningSequence() {
         // three.js loads straight away. The low-poly layer needs no assets, so it is usually in time for the
         // solids; the hand (and its model) is due at 3.95 s.
         import('./poly')
-          .then(({ buildPoly }) => {
+          .then(async ({ buildPoly }) => {
             if (disposed) return;
-            const factory = buildPoly(canvasIn(polyHost), polyHost, { tall, coarse });
-            safe(() => {
-              poly = opening.attachPoly(factory);
-            })();
+            const factory = await buildPoly(canvasIn(polyHost), polyHost, { tall, coarse });
+            if (!disposed)
+              safe(() => {
+                poly = opening.attachPoly(factory);
+              })();
             if (!poly) factory(gsap.timeline({ paused: true }), opening.cam, LABELS).dispose();
           })
           .catch(() => {
@@ -201,6 +202,8 @@ export default function OpeningSequence() {
             });
             stage = created;
             const factory = await buildHand(created, { narrow: tall });
+            if (disposed) return;
+            await created.prepare();
             if (disposed) return;
             safe(() => {
               piece = opening.attachHand(factory, host);

@@ -164,6 +164,8 @@ const fragmentShader = /* glsl */ `
 
 export interface PrintPass {
   setSize(width: number, height: number, pixelRatio: number): void;
+  // Has the shaders of both passes built in the background.
+  prepare(scene: Object3D, camera: Camera): Promise<void>;
   render(scene: Object3D, camera: Camera): void;
   dispose(): void;
 }
@@ -212,6 +214,13 @@ export function createPrintPass(renderer: WebGLRenderer, options: Partial<PrintO
       target.setSize(w, h);
       material.uniforms.uTexel.value.set(1 / w, 1 / h);
       material.uniforms.uPx.value = pixelRatio;
+    },
+    async prepare(scene, camera) {
+      // A shader depends on where it draws to, so each pass is prepared with its own target in place.
+      renderer.setRenderTarget(target);
+      const subject = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await Promise.all([subject, renderer.compileAsync(quadScene, quadCamera)]);
     },
     render(scene, camera) {
       renderer.setRenderTarget(target);

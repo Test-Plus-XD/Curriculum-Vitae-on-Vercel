@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, ScrollTrigger, Draggable, prefersReducedMotion } from '@/lib/gsap';
-import { onPageReveal } from '@/lib/reveal';
+import { isCovered, onPageReveal } from '@/lib/reveal';
 import { createStage, type Stage } from './stage';
 import { WORKS, type WorkName } from './works';
 import type { Piece } from './works/types';
@@ -55,8 +55,9 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       piece.update(time, 0);
       stage.render();
     };
+    // Nothing is drawn while a page change has the window: it needs the graphics card more, and nobody would see it.
     const frame = (_t: number, deltaMs: number) => {
-      if (!visible || !piece) return;
+      if (!visible || !piece || isCovered()) return;
       pending += Math.min(deltaMs, 50) / 1000;
       if (pending < minFrame) return;
       const dt = Math.min(pending, 0.05);
@@ -83,6 +84,10 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
 
     entry
       .build(stage, { locale })
+      .then(async (animate) => {
+        if (!disposed) await stage.prepare();
+        return animate;
+      })
       .then((animate) => {
         if (disposed) return;
         ctx.add(() => {

@@ -15,7 +15,6 @@ import {
   Mesh,
   MeshStandardMaterial,
   OctahedronGeometry,
-  PMREMGenerator,
   PerspectiveCamera,
   Plane,
   Raycaster,
@@ -26,8 +25,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { gsap } from '@/lib/gsap';
+import { roomReflection } from '../readymade/room';
 import { makeSolids, type SolidShape } from './solids';
 
 // The opening's low-poly layer: one full-screen, transparent Three.js canvas over the printed poster. It holds
@@ -102,12 +101,19 @@ function solidGeometry(shape: SolidShape, radius: number): BufferGeometry {
   }
 }
 
-// Creates the layer; returns a factory that adds its tweens to the master timeline. Throws without WebGL.
-export function buildPoly(
+// How long the solids take to drift in, in seconds.
+const DRIFT = 1.1;
+
+// Creates the layer and has its shaders built in the background; resolves to a factory that adds its tweens to the master timeline.
+// Rejects without WebGL.
+export async function buildPoly(
   canvas: HTMLCanvasElement,
   host: HTMLElement,
   { tall, coarse }: { tall: boolean; coarse: boolean },
-): (master: gsap.core.Timeline, cam: Camera2D, labels: { lamp: number; whip: number; collage: number; launch: number }) => PolyPiece {
+): Promise<(master: gsap.core.Timeline, cam: Camera2D, labels: { lamp: number; whip: number; collage: number; launch: number }) => PolyPiece> {
+  // The readymades' studio reflection, so enamel and steel catch light instead of falling black. It comes first: if it cannot be had,
+  // no renderer is left behind.
+  const environment = await roomReflection();
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.25 : 1.5));
@@ -125,19 +131,8 @@ export function buildPoly(
   rim.position.set(5, 3, -6);
   scene.add(hemi, key, rim);
 
-  // Borrow the readymade stage's small studio reflection so enamel and steel catch light instead of falling black.
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment = pmrem.fromScene(room, 0.04).texture;
   scene.environment = environment;
   scene.environmentIntensity = 0.57;
-  room.traverse((object) => {
-    const mesh = object as Mesh;
-    mesh.geometry?.dispose();
-    const materials = ([] as (Material | undefined)[]).concat(mesh.material as Material | Material[] | undefined);
-    for (const material of materials) material?.dispose();
-  });
-  pmrem.dispose();
 
   const edges = new LineBasicMaterial({ color: '#17120f', transparent: true, opacity: 0.85 });
   const spread = tall ? 0.5 : 1;
@@ -186,12 +181,16 @@ export function buildPoly(
   const ground = new Plane(new Vector3(0, 0, 1), 0);
   const ndc = new Vector2();
   const hit = new Vector3();
+  await renderer.compileAsync(scene, camera);
 
   return (master, cam, labels) => {
     const state = { solids: 0, away: 0, sputnik: 0 };
-    // The solids drift in as the lamp comes up, are swept off with the poster, then Sputnik takes the stage.
+    // The solids drift in as the lamp comes up, or as soon as they are here. If that is too late for them to arrive before the whip they
+    // stay away, because a drift that ran on would bring them back over the next scenes.
+    const arrival = Math.max(labels.lamp + 0.45, master.time() + 0.05);
+    if (arrival + DRIFT <= labels.whip) master.to(state, { solids: 1, duration: DRIFT, ease: 'expo.out' }, arrival);
+    // They are swept off with the poster, then Sputnik takes the stage.
     master
-      .to(state, { solids: 1, duration: 1.1, ease: 'expo.out' }, labels.lamp + 0.45)
       .to(state, { away: 1, duration: 0.34, ease: 'power3.in' }, labels.whip)
       .set(state, { solids: 0 }, labels.collage + 0.1)
       .set(state, { sputnik: 1 }, labels.launch);

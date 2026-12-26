@@ -47,6 +47,10 @@ generic_hand          WebXR Input Profiles, "generic-hand" right hand
   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
+room.bin              The room that the 3D objects reflect: RoomEnvironment from three.js (https://threejs.org), MIT, after
+                      model-viewer's EnvironmentScene (https://github.com/google/model-viewer), Apache 2.0. Filtered and
+                      stored by scripts/bake_room.mjs.
+
 Textures outside public/models:
 
 public/images/opening/paper-crease.webp
