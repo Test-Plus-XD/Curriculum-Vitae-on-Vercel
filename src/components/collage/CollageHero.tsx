@@ -10,6 +10,7 @@ import { MinibusPlates } from './HongKong';
 import { Seal, Torn } from './Paper';
 import RockingHorse, { KICK_EVENT } from './RockingHorse';
 import { PRESS_EVENT } from './press';
+import useGlide, { scrollTo } from '../fx/useGlide';
 
 // One strip of the name. `fit` is how wide its letters are in their own type size, which sets how large it can be, and
 // `seed` picks the papers and faces they are cut from.
@@ -232,12 +233,19 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
     { scope: rootRef },
   );
 
+  // Where the CV is read from: its buttons stand just below the header.
+  const sheetPlace = () => {
+    const toolbar = document.querySelector('.cv-toolbar');
+    return toolbar ? scrollTo(toolbar, 18) : 0;
+  };
+  // Once the wedge has begun to move there is nothing to read before the CV, so the scene plays to its end by itself.
+  const glide = useGlide(() => [{ from: 0, to: sheetPlace(), leave: 24, back: window.innerHeight * 0.25 }]);
+
   const scrollToSheet = (event: MouseEvent) => {
     event.preventDefault();
-    const sheet = document.getElementById('cv-sheet');
-    sheet?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    glide(sheetPlace());
     // The keyboard and a screen reader go along, instead of being left behind on the poster.
-    sheet?.focus({ preventScroll: true });
+    document.getElementById('cv-sheet')?.focus({ preventScroll: true });
   };
 
   // One half of the name; its strips share the width in proportion to how wide their letters are.

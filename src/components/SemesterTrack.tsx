@@ -6,6 +6,8 @@ import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, STILL_EDITION, prefersReduce
 import { markReady, playOnReveal } from '@/lib/reveal';
 import { pick } from '@/lib/i18n-text';
 import type { Semester } from '@/lib/education';
+import type { Passage } from '@/lib/passages';
+import useGlide, { lastView, scrollTo } from './fx/useGlide';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const TRAVEL = `(min-width: 1024px) and ${FULL_MOTION}`;
@@ -18,6 +20,32 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
   const locale = useLocale();
   const t = useTranslations('education');
   const rootRef = useRef<HTMLDivElement>(null);
+  // The scroll that carries the fields sideways, while there is one.
+  const travelRef = useRef<ScrollTrigger | null>(null);
+
+  // Nothing is left to read between the title and the results, between the results and the first field, or between two fields: a field is
+  // narrower than the window, so it can be read whole from its own place.
+  useGlide(() => {
+    const root = rootRef.current;
+    const report = document.querySelector('.report');
+    if (!root || !report) return [];
+    const height = window.innerHeight;
+    const travel = travelRef.current;
+    const heading = root.previousElementSibling ?? root;
+    const results = scrollTo(report);
+    const courses = travel ? travel.start : scrollTo(heading, 18);
+    const passages: Passage[] = [{ from: lastView(report), to: courses, leave: height * 0.3, back: height * 0.2 }];
+    const hero = report.previousElementSibling;
+    if (hero) passages.push({ from: lastView(hero), to: results, leave: height * 0.12, back: height * 0.25 });
+    if (travel) {
+      const places = Array.from(root.querySelectorAll<HTMLElement>('[data-panel]'), (panel) => Math.min(travel.end, travel.start + panel.offsetLeft));
+      places.slice(1).forEach((place, index) => {
+        const slack = (place - places[index]) * 0.12;
+        passages.push({ from: places[index], to: place, leave: slack, back: slack });
+      });
+    }
+    return passages;
+  });
 
   useGSAP(
     () => {
@@ -63,6 +91,7 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
               onRefresh: (self) => fill(self.progress),
             },
           });
+          travelRef.current = tween.scrollTrigger ?? null;
           // The great numerals run a little slower than their fields, so they seem to stand further back.
           panels.forEach((panel, index) => {
             gsap.fromTo(
@@ -79,7 +108,7 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
           gsap.set(q('[data-numeral-ink]'), { yPercent: 70 });
           markReady(root);
 
-          return playOnReveal(contextSafe, () => {
+          const unwatch = playOnReveal(contextSafe, () => {
             panels.forEach((panel, index) => {
               gsap
                 .timeline({
@@ -92,6 +121,10 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
                 .to(panel.querySelectorAll('[data-course]'), { opacity: 1, x: 0, y: 0, rotation: 0, duration: 0.8, stagger: 0.06, ease: 'back.out(1.5)' }, 0.12);
             });
           });
+          return () => {
+            travelRef.current = null;
+            unwatch();
+          };
         }
 
         // Stacked layout: narrow screens, or reduced motion on wide screens.

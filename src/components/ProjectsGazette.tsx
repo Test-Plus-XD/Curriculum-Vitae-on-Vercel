@@ -30,6 +30,7 @@ import TransitionLink from './transition/TransitionLink';
 import { REPO_POSTERS } from './posters';
 import KeepCompounds from './KeepCompounds';
 import { NAMEPLATE } from '@/lib/outlines';
+import useGlide, { lastView, scrollTo } from './fx/useGlide';
 import { TURN_PERSPECTIVE, dropHand, poseHand, takeHand, type HandRig, type Hold } from './gazetteHand';
 
 type Section = 'all' | Category;
@@ -747,6 +748,14 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
     },
     { scope: rootRef },
   );
+
+  // Between the title of the page and the newspaper there is nothing to read.
+  useGlide(() => {
+    const root = rootRef.current;
+    const hero = root?.previousElementSibling;
+    if (!root || !hero) return [];
+    return [{ from: lastView(hero), to: scrollTo(root, 14), leave: window.innerHeight * 0.1, back: window.innerHeight * 0.25 }];
+  });
 
   const go = (next: View, clickY: number | null = null) => {
     if (next.section === view.section && next.page === page) return;
