@@ -59,14 +59,6 @@ export function steps(items: string[]): Block[] {
   return lines.length > 0 ? [lines.join('\n')] : [];
 }
 
-// A code sample, unchanged except for Windows line endings and empty lines at the end. The fence is always longer than any run of
-// backticks in the code, so nothing inside can close it.
-export function fence(code: string, language: string): string {
-  const longest = Math.max(2, ...Array.from(code.matchAll(/`+/g), (run) => run[0].length));
-  const marks = '`'.repeat(longest + 1);
-  return `${marks}${language}\n${code.replace(/\r\n?/g, '\n').trimEnd()}\n${marks}`;
-}
-
 // A section under its heading, or nothing at all when it has no content, so that no page carries an empty heading.
 export function section(text: string, content: Block[], level = 2): Block[] {
   return content.length > 0 ? [{ level, text }, ...content] : [];

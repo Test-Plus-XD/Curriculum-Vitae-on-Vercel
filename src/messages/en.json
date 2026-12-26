@@ -140,8 +140,6 @@
     "problem": "The problem",
     "decision": "The decision",
     "result": "The result",
-    "excerpts": "From the source",
-    "excerptLabel": "Source excerpt",
     "role": "My role",
     "primary": "Primary",
     "timeline": "Development timeline",

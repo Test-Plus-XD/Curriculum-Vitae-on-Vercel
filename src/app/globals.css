@@ -3501,10 +3501,9 @@
   }
 
   /* -------------------------------------------------- case studies: the evidence sections */
-  /* Dispatches, exhibits and excerpts are paper in both themes, so they re-scope the ink tokens. */
+  /* Dispatches and exhibits are paper in both themes, so they re-scope the ink tokens. */
   .dispatch,
   .exhibit,
-  .excerpt,
   .flow-step,
   .timeline-note {
     --ink: var(--ink-black);
@@ -3726,100 +3725,6 @@
     font-size: 14px;
     line-height: 1.5;
     color: var(--ink-2);
-  }
-
-  /* Source excerpts: verbatim code on paper with its note beside it; the block scrolls by itself rather than the page. */
-  .case-excerpts {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 34px;
-  }
-
-  .excerpt-wrap {
-    position: relative;
-    min-width: 0;
-    rotate: -0.2deg;
-  }
-
-  .excerpt-wrap:nth-child(even) {
-    rotate: 0.25deg;
-  }
-
-  .excerpt-sheet {
-    padding: 28px 18px 34px;
-    background: var(--scrap);
-  }
-
-  .excerpt {
-    /* Paper in both themes, so the code block's scrollbar stays a light one at night. */
-    color-scheme: light;
-    min-width: 0;
-  }
-
-  .excerpt-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 6px 24px;
-    margin-bottom: 16px;
-  }
-
-  .excerpt-title {
-    font-size: clamp(26px, 2.6vw, 36px);
-    line-height: 1.05;
-  }
-
-  .excerpt-path {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    min-width: 0;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--accent-text);
-    overflow-wrap: anywhere;
-  }
-
-  .excerpt-path .icon {
-    flex: none;
-  }
-
-  .excerpt-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px 32px;
-  }
-
-  @media (min-width: 1024px) {
-    .excerpt-sheet {
-      padding: 34px 40px 46px;
-    }
-
-    .excerpt-body {
-      grid-template-columns: minmax(0, 1fr) 250px;
-      align-items: end;
-    }
-  }
-
-  .excerpt pre {
-    overflow-x: auto;
-    padding: 18px 20px;
-    background: #ebe2cf;
-    border-left: 8px solid var(--ink-black);
-    font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
-    font-size: 13.5px;
-    line-height: 1.6;
-  }
-
-  .excerpt pre:focus-visible {
-    outline: 3px solid var(--red);
-    outline-offset: 2px;
-  }
-
-  .excerpt-note {
-    font-size: 16px;
-    line-height: 1.55;
   }
 
   /* Animated abstracts: a taped print of one looping SVG, paper in both themes. */
@@ -7741,7 +7646,6 @@
   .gazette-sheet,
   .dispatch,
   .exhibit,
-  .excerpt,
   .course-card {
     break-inside: avoid;
     border: 1px solid #bbb !important;
@@ -7752,7 +7656,6 @@
   /* The case-study papers re-scope their inks for dark mode, which would otherwise keep them vermilion here. */
   .dispatch,
   .exhibit,
-  .excerpt,
   .flow-step,
   .timeline-note {
     --ink: #000;
@@ -7763,16 +7666,8 @@
     --line: #c8c8c8;
   }
 
-  /* Paper cannot scroll: long source lines wrap instead of being cut off at the margin. */
-  .excerpt pre {
-    overflow: visible;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
   /* The collage comes unstuck for print: straight, on white, with black type in place of colour. */
   .dispatch-sheet,
-  .excerpt-sheet,
   .flow-step,
   .timeline-note {
     background: #fff !important;
@@ -7781,7 +7676,6 @@
   }
 
   .dispatch,
-  .excerpt-wrap,
   .exhibit {
     rotate: 0deg !important;
   }

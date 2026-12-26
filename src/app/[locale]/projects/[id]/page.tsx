@@ -20,7 +20,7 @@ import DevTimeline from '@/components/DevTimeline';
 import DetailPhoto from '@/components/DetailPhoto';
 import CaseEmblem from '@/components/emblem/CaseEmblem';
 import FactSheet from '@/components/FactSheet';
-import { CaseDispatches, CaseExcerpts, CaseExhibits, CaseFlow } from '@/components/CaseSections';
+import { CaseDispatches, CaseExhibits, CaseFlow } from '@/components/CaseSections';
 import RevealHeading from '@/components/fx/RevealHeading';
 import ProjectAbstract from '@/components/abstracts';
 import { REPO_POSTERS } from '@/components/posters';
@@ -341,13 +341,6 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           <section className="section" aria-labelledby="dispatches-heading">
             <RevealHeading id="dispatches-heading" text={t('dispatches')} />
             <CaseDispatches dispatches={caseFile.dispatches} />
-          </section>
-        )}
-
-        {caseFile?.excerpts && (
-          <section className="section" aria-labelledby="excerpts-heading">
-            <RevealHeading id="excerpts-heading" text={t('excerpts')} />
-            <CaseExcerpts excerpts={caseFile.excerpts} />
           </section>
         )}
 

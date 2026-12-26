@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import type { CaseFile, Dispatch, Excerpt, Exhibit, FlowStep } from '../casefile';
+import type { CaseFile, Dispatch, Exhibit, FlowStep } from '../casefile';
 import { getCaseFile } from '../casefiles';
 import { getCourse } from '../education';
 import { COUNTS } from '../glance';
@@ -8,7 +8,7 @@ import { SITE } from '../profile';
 import { PROJECTS, buildTimeline, type Highlight, type Platform, type Project, type TimelineEntry } from '../projects';
 import { pageUrl, plainUrl } from '../seo';
 import { nameLink } from './cv';
-import { escapeText, fence, image, link, list, section, steps, type Block, type PlainPage } from './markdown';
+import { escapeText, image, link, list, section, steps, type Block, type PlainPage } from './markdown';
 import { voice } from './voice';
 
 /// The project list and the project pages as plain text. Both print only what the records hold: a project without a course, a
@@ -132,12 +132,6 @@ function exhibitBlocks(exhibit: Exhibit, locale: Locale): Block[] {
   return [image(pick(exhibit.alt, locale), `${SITE.url}${exhibit.src}`), voice(locale).say(exhibit.caption)];
 }
 
-// A source excerpt: where it comes from, the code itself and what to notice in it.
-function excerptBlocks(excerpt: Excerpt, locale: Locale): Block[] {
-  const { say } = voice(locale);
-  return section(say(excerpt.title), [link(excerpt.path, excerpt.url), fence(excerpt.code, excerpt.language), say(excerpt.note)], 3);
-}
-
 // One dated entry of the timeline. A video says that it is one, and of what kind.
 function timelineLine(entry: TimelineEntry, locale: Locale): string {
   const { words, say, linkTo, either, label, aside } = voice(locale);
@@ -167,7 +161,7 @@ export function projectPage(project: Project, locale: Locale): PlainPage {
   const { words, say, either } = voice(locale);
   const { project: labels } = words;
   const caseFile: Partial<CaseFile> = getCaseFile(project.id) ?? {};
-  const { facts = project.highlights ?? [], role, contributions = [], flow = [], dispatches = [], exhibits = [], excerpts = [] } = caseFile;
+  const { facts = project.highlights ?? [], role, contributions = [], flow = [], dispatches = [], exhibits = [] } = caseFile;
   return {
     title: say(project.title),
     what: either(
@@ -186,7 +180,6 @@ export function projectPage(project: Project, locale: Locale): PlainPage {
       ...section(labels.howItWorks, steps(flow.map((step, index) => flowLine(step, index + 1, locale)))),
       ...section(labels.dispatches, dispatches.flatMap((dispatch) => dispatchBlocks(dispatch, locale))),
       ...section(labels.exhibits, exhibits.flatMap((exhibit) => exhibitBlocks(exhibit, locale))),
-      ...section(labels.excerpts, excerpts.flatMap((excerpt) => excerptBlocks(excerpt, locale))),
       ...section(
         either(`${labels.timeline}, newest first`, `${labels.timeline}（由新至舊）`),
         list(buildTimeline(project).map((entry) => timelineLine(entry, locale))),

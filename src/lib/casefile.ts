@@ -3,7 +3,8 @@ import type { Highlight } from './projects';
 
 /// A case file is the evidence behind one project page. It lives apart from `projects.ts`, which stays the
 /// short record used by the gazette and the CV sheet. Every figure here comes from the repository's own history:
-/// nothing is estimated, and private repositories contribute prose and counts only, never source or links.
+/// nothing is estimated, and private repositories contribute prose and counts only, never links. The source itself stays in the
+/// repositories that the page links to; the dispatches say in words what is worth knowing about it.
 
 // One engineering story, told as a problem met, a decision taken and the result it had.
 export interface Dispatch {
@@ -29,16 +30,6 @@ export interface Exhibit {
   caption: Bilingual;
 }
 
-// A verbatim source excerpt from a public repository; `url` is a commit permalink so it cannot drift.
-export interface Excerpt {
-  title: Bilingual;
-  path: string;
-  language: string;
-  url: string;
-  code: string;
-  note: Bilingual;
-}
-
 // The full evidence for a project page. Only `role` and `dispatches` are required.
 export interface CaseFile {
   role: Bilingual;
@@ -47,5 +38,4 @@ export interface CaseFile {
   flow?: FlowStep[];
   dispatches: Dispatch[];
   exhibits?: Exhibit[];
-  excerpts?: Excerpt[];
 }

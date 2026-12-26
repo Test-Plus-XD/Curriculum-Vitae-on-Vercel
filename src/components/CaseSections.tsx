@@ -1,13 +1,13 @@
-import { ArrowRight, ArrowUpRight } from '@/components/icons';
+import { ArrowRight } from '@/components/icons';
 import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
-import type { Dispatch, Excerpt, Exhibit, FlowStep } from '@/lib/casefile';
+import type { Dispatch, Exhibit, FlowStep } from '@/lib/casefile';
 import { pick } from '@/lib/i18n-text';
 import { LabelTape, Tape, Torn } from './collage/Paper';
 import Stamp from './collage/Stamp';
 import Scatter from './fx/Scatter';
 
-/// The evidence sections of a case study. All four are server components with plain text in the DOM, so the
+/// The evidence sections of a case study. All three are server components with plain text in the DOM, so the
 /// facts stay readable without JavaScript and under reduced motion; only their entrance uses `Scatter`.
 
 // How it works: a strip of numbered frames, read like film. The black band along each frame's foot carries what is handed to
@@ -91,39 +91,5 @@ export async function CaseExhibits({ exhibits }: { exhibits: Exhibit[] }) {
         </figure>
       ))}
     </Scatter>
-  );
-}
-
-// Real source, shown verbatim on a torn sheet taped to the page, with a permalink to the commit it came from. The block takes keyboard
-// focus because a focusable scroll area is the only way a keyboard reader can reach its overflow, and it is a
-// named group because a bare `pre` is generic, a role that may not carry an `aria-label`.
-export async function CaseExcerpts({ excerpts }: { excerpts: Excerpt[] }) {
-  const locale = await getLocale();
-  const t = await getTranslations('project');
-  return (
-    <div className="case-excerpts">
-      {excerpts.map((excerpt) => (
-        <div key={excerpt.url} className="excerpt-wrap">
-          <Tape className="tape-top no-print" />
-          <Torn as="figure" seed={excerpt.url} sides={['bottom']} depth={8} className="excerpt" innerClassName="excerpt-sheet">
-            <figcaption className="excerpt-head">
-              <span className="excerpt-title font-title">{pick(excerpt.title, locale)}</span>{' '}
-              <a href={excerpt.url} target="_blank" rel="noopener noreferrer" className="excerpt-path">
-                <span>{excerpt.path}</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
-            </figcaption>
-            <div className="excerpt-body">
-              <pre role="group" tabIndex={0} aria-label={`${t('excerptLabel')}: ${excerpt.path}`}>
-                <code lang="en" data-language={excerpt.language}>
-                  {excerpt.code}
-                </code>
-              </pre>
-              <p className="excerpt-note">{pick(excerpt.note, locale)}</p>
-            </div>
-          </Torn>
-        </div>
-      ))}
-    </div>
   );
 }

@@ -119,60 +119,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('Line of sight as a puzzle rule', '以視線判定作為解謎規則'),
-      path: 'Assets/Script/Logic.cs',
-      language: 'csharp',
-      url: 'https://github.com/Test-Plus-XD/2D-Puzzle-Game-Assignment/blob/23bdf28e693e432ae890a787a0b97c7ecd30fc62/Assets/Script/Logic.cs#L278-L293',
-      code: `        Vector2 direction = (end - start).normalized;
-        float distance = Vector2.Distance(start, end);
-        // Raycast between the two toppings to detect any others in the path
-        RaycastHit2D[] raycastHits = Physics2D.RaycastAll(start, direction, distance, toppingLayerMask);
-        foreach(var raycastHit in raycastHits)
-        {
-            if(raycastHit.collider == null) continue;
-            GameObject raycastHitObject = raycastHit.collider.gameObject;
-            // Ignore the start and end toppings themselves
-            if(raycastHitObject == fromTopping || raycastHitObject == toTopping) continue;
-            // Special toppings don't block the connection
-            if(IsSpecialTopping(raycastHitObject)) continue;
-            // Normal blocker check: if it doesn't match our chain type, it blocks
-            if(!string.IsNullOrEmpty(storedToppingTag) && raycastHitObject.tag != storedToppingTag) return true;
-        }
-        return false;`,
-      note: bi(
-        'A physics query decides whether a link is legal: only a different flavour in the path blocks it, so the moving board changes which chains are possible.',
-        '由物理查詢判斷連結是否成立：路徑上只有不同口味的配料才會阻擋，因此棋盤一動，可連的路線亦隨之改變。',
-      ),
-    },
-    {
-      title: bi('Handing a body to the animation', '把物理物體交給動畫'),
-      path: 'Assets/Script/Topping.cs',
-      language: 'csharp',
-      url: 'https://github.com/Test-Plus-XD/2D-Puzzle-Game-Assignment/blob/23bdf28e693e432ae890a787a0b97c7ecd30fc62/Assets/Script/Topping.cs#L169-L184',
-      code: `        if(rigidBody != null)
-        {
-            // Stop physics simulation so the topping follows the ladle cleanly
-            rigidBody.simulated = false;
-            // Clear any velocity to avoid visual jitter
-            rigidBody.linearVelocity = Vector2.zero;
-            rigidBody.angularVelocity = 0f;
-        }
-
-        // Parent to ladle transform so topping moves with ladle animation
-        if(Spawner.Instance != null)
-        {
-            transform.SetParent(Spawner.Instance.transform, worldPositionStays: true);
-        }
-
-        isStuck = true;`,
-      note: bi(
-        'Turning simulation off and reparenting is what lets a keyframed ladle carry a physics object without the two fighting.',
-        '停用物理模擬並更換父物件，湯勺動畫才能帶動物理物體，兩者互不干擾。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

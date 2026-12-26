@@ -133,56 +133,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('A stock rule inside the database', '寫在數據庫內的庫存規則'),
-      path: 'sql/mydb.sql',
-      language: 'sql',
-      url: 'https://github.com/Test-Plus-XD/Web-Assignment/blob/afcf26862fda74410dea108897cfbb32ea3bcce1/sql/mydb.sql#L86-L98',
-      code: [
-        "CREATE TRIGGER `reduce_stock` AFTER INSERT ON `tb_owned_products` FOR EACH ROW BEGIN",
-        "    -- Prevent stock from reducing below 0 and ignore digital products",
-        "    IF (SELECT stock FROM tb_products WHERE product_id = NEW.product_id) IS NOT NULL ",
-        "       AND (SELECT stock FROM tb_products WHERE product_id = NEW.product_id) > 0",
-        "       AND (SELECT isDigital FROM tb_products WHERE product_id = NEW.product_id) = 0 THEN",
-        "        UPDATE tb_products ",
-        "        SET stock = stock - 1 ",
-        "        WHERE product_id = NEW.product_id;",
-        "    ELSEIF (SELECT stock FROM tb_products WHERE product_id = NEW.product_id) <= 0 THEN",
-        "        SIGNAL SQLSTATE '45000' ",
-        "        SET MESSAGE_TEXT = 'Stock cannot go below zero';",
-        "    END IF;",
-        "END",
-      ].join('\n'),
-      note: bi(
-        'From the MySQL phase: it reduces stock for physical goods only and rejects the insert once stock is at zero, whichever code wrote the row. The final Firestore store does not use it.',
-        '屬於 MySQL 階段：只扣減實體商品的庫存，庫存為零時則拒絕寫入，不論由哪段程式碼寫入都一樣。最終的 Firestore 版本並無使用。',
-      ),
-    },
-    {
-      title: bi('Asking Stripe whether a session was paid', '向 Stripe 查核工作階段是否已付款'),
-      path: 'src/js/stripe.js',
-      language: 'javascript',
-      url: 'https://github.com/Test-Plus-XD/Web-Assignment/blob/afcf26862fda74410dea108897cfbb32ea3bcce1/src/js/stripe.js#L64-L74',
-      code: [
-        "    try {\r",
-        "        const session = await stripe.checkout.sessions.retrieve(sessionId);\r",
-        "        if (session.payment_status === \"paid\") {\r",
-        "            res.json({ verified: true, session });\r",
-        "        } else {\r",
-        "            res.status(403).json({ verified: false, message: \"Payment not completed\" });\r",
-        "        }\r",
-        "    } catch (error) {\r",
-        "        console.error(\"Error verifying session:\", error);\r",
-        "        res.status(500).json({ error: \"Failed to verify session\" });\r",
-        "    }\r",
-      ].join('\n'),
-      note: bi(
-        'The check the confirmation page relies on: the session is fetched from Stripe rather than taken on trust from the return URL, and any status other than paid gets a 403.',
-        '確認頁面倚賴的查核：工作階段由 Stripe 取回，而非單憑返回網址判斷；狀態不是已付款便回應 403。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

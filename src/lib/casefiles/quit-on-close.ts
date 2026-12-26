@@ -103,58 +103,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('The whole decision', '整個決定'),
-      path: 'Sources/CloseDecision.swift',
-      language: 'swift',
-      url: 'https://github.com/Test-Plus-XD/QuitOnClose/blob/3fccac537c34b32e6aa8afc35487bec21fe33d78/Sources/CloseDecision.swift#L1-L16',
-      code: [
-        "// Describes what to do with an application after its red button has been pressed.",
-        "enum CloseDecision: Equatable {",
-        "    case wait",
-        "    case keepRunning",
-        "    case quit",
-        "",
-        "    // Chooses the next step from the application's current windows.",
-        "    // A window that is still open may be showing a save prompt, or the press may have been",
-        "    // abandoned, so the application is never quit until that window has actually closed.",
-        "    static func make(closingWindowIsOpen: Bool, otherWindowCount: Int) -> CloseDecision {",
-        "        if closingWindowIsOpen {",
-        "            return .wait",
-        "        }",
-        "        return otherWindowCount > 0 ? .keepRunning : .quit",
-        "    }",
-        "}",
-      ].join('\n'),
-      note: bi(
-        'The complete file. An open window always means wait, because it may be showing a save prompt, or the press may have been abandoned.',
-        '這是整個檔案。只要視窗仍然開啟，便一律等候，因為它可能正顯示儲存提示，用戶亦可能已放棄點按。',
-      ),
-    },
-    {
-      title: bi('If in doubt, quit nothing', '若有疑問，一律不結束'),
-      path: 'Sources/ExclusionList.swift',
-      language: 'swift',
-      url: 'https://github.com/Test-Plus-XD/QuitOnClose/blob/3fccac537c34b32e6aa8afc35487bec21fe33d78/Sources/ExclusionList.swift#L21-L30',
-      code: [
-        "    // Loads the first readable file, so the user's list takes priority over the bundled default.",
-        "    // Returns nil when nothing can be read; callers must then avoid quitting anything.",
-        "    static func load(from fileLocations: [URL]) -> ExclusionList? {",
-        "        for location in fileLocations {",
-        "            if let contents = try? String(contentsOf: location, encoding: .utf8) {",
-        "                return ExclusionList(contents: contents)",
-        "            }",
-        "        }",
-        "        return nil",
-        "    }",
-      ].join('\n'),
-      note: bi(
-        'A list that cannot be read is not treated as an empty one. An empty list would let every app be quit, so the caller stops instead.',
-        '無法讀取的名單，並不等同於空白名單。空白名單會容許結束任何程式，因此呼叫者會就此停止。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

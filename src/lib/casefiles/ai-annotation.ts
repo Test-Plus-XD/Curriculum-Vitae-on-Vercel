@@ -110,55 +110,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('A rule committed before its component', '元件未出現前已提交的規則'),
-      path: 'AI Annotation Tool v2/app/components/tests/ImageCard.property.test.jsx',
-      language: 'jsx',
-      url: 'https://github.com/Test-Plus-XD/Software-Engineering-Git-Assignment/blob/f4e003ae048c2cb76560a0e4c25f4eabb35adea6/AI%20Annotation%20Tool%20v2/app/components/tests/ImageCard.property.test.jsx#L34-L46',
-      code: [
-        "    test('Property 3: Label display completeness', () => {",
-        "        fc.assert(",
-        "            fc.property(imageDataGenerator(), (imageData) => {",
-        "                // Only test images that have labels",
-        "                fc.pre(imageData.labels.length > 0)",
-        "                fc.pre(imageData.confidences.length === imageData.labels.length)",
-        "",
-        "                render(<ImageCard image={imageData} />)",
-        "",
-        "                // Verify all labels are displayed",
-        "                imageData.labels.forEach((label) => {",
-        "                    expect(screen.getByText(label)).toBeInTheDocument()",
-        "                })",
-      ].join('\n'),
-      note: bi(
-        'From commit f4e003a, where ImageCard.jsx does not exist yet: this file imports it on line 10, and commit a53737c adds it about a minute later. The test states a rule over generated images, not a few fixed examples.',
-        '取自提交 f4e003a，當時 ImageCard.jsx 尚未存在：此檔案第 10 行已引入該元件，約一分鐘後才由提交 a53737c 加入。測試針對自動生成的圖片訂明規則，而非只驗證幾個固定例子。',
-      ),
-    },
-    {
-      title: bi('The label filter as a subquery', '以子查詢實現標籤篩選'),
-      path: 'AI Annotation Tool v2/app/api/images/route.js',
-      language: 'javascript',
-      url: 'https://github.com/Test-Plus-XD/Software-Engineering-Git-Assignment/blob/99085e4ef1e5729806108e4f1432f239233eb21b/AI%20Annotation%20Tool%20v2/app/api/images/route.js#L55-L64',
-      code: [
-        "    // Add label filter",
-        "    if (labelFilter.trim()) {",
-        "      whereConditions.push(`i.image_id IN (",
-        "        SELECT DISTINCT a2.image_id ",
-        "        FROM annotations a2 ",
-        "        JOIN labels l2 ON a2.label_id = l2.label_id ",
-        "        WHERE l2.label_name = ?",
-        "      )`);",
-        "      queryParams.push(labelFilter.trim());",
-        "    }",
-      ].join('\n'),
-      note: bi(
-        'The subquery has its own aliases, a2 and l2, so it narrows the images without touching the joined rows that GROUP_CONCAT reads. The label name is a bound parameter.',
-        '子查詢設有獨立別名 a2 及 l2，因此只收窄圖片範圍，不影響 GROUP_CONCAT 讀取的聯結資料列。標籤名稱以綁定參數傳入。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

@@ -1,7 +1,7 @@
 import { bi } from '../i18n-text';
 import type { CaseFile } from '../casefile';
 
-// Zuul's source sits unpublished in the owner's local NetBeans folder, so this file holds prose and counts only: no excerpts, exhibits or links.
+// Zuul's source sits unpublished in the owner's local NetBeans folder, so this file holds prose and counts only: no exhibits or links.
 const caseFile: CaseFile = {
   role: bi(
     'I extended World of Zuul, the teaching project from Barnes and Kölling’s Objects First with Java, into my own quest: its map, items and weights, back command, NPC and separate view class. The command parser keeps the textbook’s form, and my source is not published.',

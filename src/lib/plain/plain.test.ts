@@ -13,7 +13,7 @@ import { PROJECTS, buildTimeline } from '../projects';
 import { PAGE_PATHS, alternates, pageUrl, plainUrl } from '../seo';
 import { PLAIN_PAGES, plainPage } from './index';
 import { llmsFull, llmsIndex } from './llms';
-import { escapeText, fence, link } from './markdown';
+import { escapeText, link } from './markdown';
 
 /// Checks what a reader of the plain-text edition would trip over: a missing page, a dead link, a stray symbol, a doubled heading,
 /// a broken sentence, or anything that ought to stay private.
@@ -26,19 +26,14 @@ const FILES = [
   { locale: 'en' as const, name: '/llms-full.txt', text: llmsFull() },
 ];
 
-// A text without its code samples, which are quoted exactly and follow their own rules.
-function prose(text: string): string {
-  return text.replace(/^(`{3,}).*\n[\s\S]*?\n\1$/gm, '');
-}
-
 // The target of every link and picture. In prose a closing bracket is always escaped, so only a real link can match.
 function addresses(text: string): string[] {
-  return Array.from(prose(text).matchAll(/(?<!\\)\]\(([^)]*)\)/g), (match) => match[1]);
+  return Array.from(text.matchAll(/(?<!\\)\]\(([^)]*)\)/g), (match) => match[1]);
 }
 
 // The words that a reader sees, without the addresses behind the links.
 function words(text: string): string {
-  return prose(text).replace(/(?<!\\)\]\([^)]*\)/g, ']');
+  return text.replace(/(?<!\\)\]\([^)]*\)/g, ']');
 }
 
 // Every piece of a text that a pattern catches, so that a failing test names the piece and not the whole page.
@@ -48,7 +43,7 @@ function caught(text: string, pattern: RegExp): string[] {
 
 // Every heading with its level and the text beneath it, up to the next heading.
 function headings(text: string): { level: number; title: string; content: string }[] {
-  const parts = prose(text).split(/^(#{1,6}) (.+)$/m).slice(1);
+  const parts = text.split(/^(#{1,6}) (.+)$/m).slice(1);
   return parts.flatMap((marks, index) => (index % 3 === 0 ? [{ level: marks.length, title: parts[index + 1], content: parts[index + 2].trim() }] : []));
 }
 
@@ -95,7 +90,7 @@ describe('plain-text pages', () => {
     }
   });
 
-  it('link to every video, repository, picture and permalink of a project', () => {
+  it('link to every video, repository and picture of a project', () => {
     for (const { locale, path, name, text } of PAGES.filter((page) => page.path.startsWith('/projects/'))) {
       const project = PROJECTS.find(({ id }) => path === `/projects/${id}`)!;
       const file = CASE_FILES[project.id];
@@ -103,7 +98,6 @@ describe('plain-text pages', () => {
         ...project.videos.map((video) => video.url),
         ...project.repos.map((repository) => repository.url),
         ...(file?.exhibits ?? []).map((exhibit) => `${SITE.url}${exhibit.src}`),
-        ...(file?.excerpts ?? []).map((excerpt) => excerpt.url),
       ];
       for (const address of expected) expect(addresses(text), `${name} in ${locale}`).toContain(address);
     }
@@ -143,10 +137,10 @@ describe('plain-text copy', () => {
 
   it('has no leftover placeholder, broken sentence or HTML', () => {
     for (const { name, text } of FILES) {
-      expect(caught(prose(text), /\bundefined\b|\bnull\b|\bNaN\b|\[object \w+|\bN\/A\b|\{\w+\}/g), name).toEqual([]);
+      expect(caught(text, /\bundefined\b|\bnull\b|\bNaN\b|\[object \w+|\bN\/A\b|\{\w+\}/g), name).toEqual([]);
       // Two stops in a row, or a label with nothing after it that does not introduce a list.
-      expect(caught(prose(text), /.{0,20}(?:[.!?]\.(?=\s|$)|。。|[：:] *$(?!\n\n- ))/gm), name).toEqual([]);
-      expect(caught(prose(text), /(?<!\\)<.{0,20}|\r/g), name).toEqual([]);
+      expect(caught(text, /.{0,20}(?:[.!?]\.(?=\s|$)|。。|[：:] *$(?!\n\n- ))/gm), name).toEqual([]);
+      expect(caught(text, /(?<!\\)<.{0,20}|\r/g), name).toEqual([]);
     }
   });
 
@@ -157,14 +151,6 @@ describe('plain-text copy', () => {
       all.forEach(({ level, title, content }, index) => {
         if (!content) expect(all[index + 1]?.level, `${name}: ${title}`).toBeGreaterThan(level);
       });
-    }
-  });
-
-  it('quotes every excerpt exactly', () => {
-    for (const { path, name, text } of PAGES.filter((page) => page.path.startsWith('/projects/'))) {
-      for (const excerpt of CASE_FILES[path.slice('/projects/'.length)]?.excerpts ?? []) {
-        expect(text, name).toContain(`\n${excerpt.code.replace(/\r\n/g, '\n').trimEnd()}\n`);
-      }
     }
   });
 
@@ -307,18 +293,6 @@ describe('Markdown writer', () => {
     await fc.assert(
       fc.property(marks, (text) => {
         expect(escapeText(text).replace(/\\([!-/:-@[-`{-~])/g, '$1')).toBe(text.replace(/\s+/g, ' ').trim());
-      }),
-    );
-  });
-
-  it('never lets a code sample close its own fence', async () => {
-    const code = fc.string({ unit: fc.constantFrom('`', '\n', ' ', 'a'), maxLength: 60 });
-    await fc.assert(
-      fc.property(code, (sample) => {
-        const lines = fence(sample, 'text').split('\n');
-        const marks = lines[lines.length - 1];
-        expect(lines[0]).toBe(`${marks}text`);
-        for (const line of lines.slice(1, -1)) expect(line).not.toContain(marks);
       }),
     );
   });

@@ -92,56 +92,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('The flip state machine', '翻牌狀態機'),
-      path: 'CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardPanel.java',
-      language: 'java',
-      url: 'https://github.com/Test-Plus-XD/NetBeans-Projects/blob/ae7098a88f61bd9df0388ca139d31a7d0589cf94/CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardPanel.java#L62-L78',
-      code: `        timer.addActionListener(e -> {
-            if (animationStep > 0 && !isFlipped) {
-                // Shrink phase
-                animationStep -= 5; // Decrease width percentage
-            } else if (animationStep <= 0 && !isFlipped) {
-                // Flip to the front
-                isFlipped = true;
-                animationStep = 5; // Start expanding
-            } else if (animationStep < 100 && isFlipped) {
-                // Expand phase
-                animationStep += 5; // Increase width percentage
-            } else {
-                // Stop the animation when fully expanded
-                ((Timer) e.getSource()).stop();
-            }
-            repaint(); // Repaint the panel for the next animation frame
-        });`,
-      note: bi(
-        'One integer and one flag fake the turn: the face changes at zero width, where the player cannot see it.',
-        '只用一個整數及一個旗標模擬翻轉：牌面在寬度歸零時更換，玩家看不見這一刻。',
-      ),
-    },
-    {
-      title: bi('The odd-card check', '單數卡牌檢查'),
-      path: 'CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardMatchingGame.java',
-      language: 'java',
-      url: 'https://github.com/Test-Plus-XD/NetBeans-Projects/blob/ae7098a88f61bd9df0388ca139d31a7d0589cf94/CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardMatchingGame.java#L241-L251',
-      code: `        // Alternate between increasing ROWS and COLS
-        if (level % 2 == 1) {
-           COLS++;
-        } else {
-           ROWS++;
-        }
-        
-        // Ensure ROWS * COLS is always even
-        if ((ROWS * COLS) % 2 != 0) {
-            COLS++; // Increment COLS to make the total even
-        }`,
-      note: bi(
-        'The grid grows by one fixed step, and the second test keeps the card count even for a deck dealt in pairs.',
-        '棋盤按固定步驟擴大，第二項檢查則確保卡牌總數為雙數，配合成對發牌。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

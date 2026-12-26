@@ -156,46 +156,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('Reflecting an axial coordinate', '反射軸向座標'),
-      path: 'Assets/Script/Platform.cs',
-      language: 'csharp',
-      url: 'https://github.com/Test-Plus-XD/2D-Chess-Project/blob/fcd28da0c3b77fae2dd1a0f682dfa0da405d2897/Assets/Script/Platform.cs#L434-L440',
-      code: `            // Calculate mirrored axial coordinates.
-            // For FlatTop: x = SQRT_3/2 * tileSize * q, y = tileSize * (r + q/2)
-            // To mirror x -> -x, we need: -q for q, but y must remain the same.
-            // y' = tileSize * (r' + q'/2) = tileSize * (r + q/2)
-            // With q' = -q: r' + (-q)/2 = r + q/2 -> r' = r + q
-            int mirrorQ = -tile.axialQ;
-            int mirrorR = tile.axialR + tile.axialQ;`,
-      note: bi(
-        'The reflection is derived in the comment, then applied in two lines. It arrived on a Claude agent branch, merged as pull request 10.',
-        '註解先推導反射公式，再以兩行程式碼套用。此段來自 Claude 代理分支，並以第 10 號拉取請求合併。',
-      ),
-    },
-    {
-      title: bi('Walking one axial ray', '沿一條軸線逐格檢查'),
-      path: 'Assets/Script/Weapon System.cs',
-      language: 'csharp',
-      url: 'https://github.com/Test-Plus-XD/2D-Chess-Project/blob/fcd28da0c3b77fae2dd1a0f682dfa0da405d2897/Assets/Script/Weapon%20System.cs#L730-L740',
-      code: `            for (int step = 1; step <= 999; step++)
-            {
-                currentQ += PlayerController.HEX_DIR_Q[dirIndex];
-                currentR += PlayerController.HEX_DIR_R[dirIndex];
-                Vector2Int currentTile = new Vector2Int(currentQ, currentR);
-
-                if (playerArea.Contains(currentTile))
-                {
-                    score += (1000 - step);
-                }
-            }`,
-      note: bi(
-        'Board aim is integer arithmetic with no physics query. This loop runs once for each of the six directions, and each tile in the player’s area adds to that direction’s score.',
-        '棋盤瞄準只用整數運算，毋須物理查詢。六個方向各執行一次此循環，玩家範圍內的每個格位都會為該方向加分。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

@@ -1,7 +1,7 @@
 import { bi } from '../i18n-text';
 import type { CaseFile } from '../casefile';
 
-// NØXELIA lives in keithku321's private repository, so this file holds prose and counts only: no excerpts, exhibits, paths or links.
+// NØXELIA lives in keithku321's private repository, so this file holds prose and counts only: no exhibits, paths or links.
 // Counted on 25 December 2026 at the head of the main branch: lines with git blame, test functions by the author of each `def`.
 const caseFile: CaseFile = {
   role: bi(

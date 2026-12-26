@@ -101,7 +101,6 @@ describe('projects', () => {
       expect(project.repos).toHaveLength(0);
       expect(project.live).toBeUndefined();
       const file = getCaseFile(project.id);
-      expect(file?.excerpts ?? []).toHaveLength(0);
       expect(file?.exhibits ?? []).toHaveLength(0);
       // The prose may describe the work, but never point into the repository: no links, no file paths, no
       // commit hashes (hexadecimal runs that contain a letter and a digit, so plain counts still pass) and no slug.
@@ -238,12 +237,6 @@ describe('case files', () => {
   it('only show exhibits that exist on disk', () => {
     for (const file of Object.values(CASE_FILES)) {
       for (const exhibit of file.exhibits ?? []) expect(existsSync(join(process.cwd(), 'public', exhibit.src)), exhibit.src).toBe(true);
-    }
-  });
-
-  it('pin every excerpt to a commit', () => {
-    for (const file of Object.values(CASE_FILES)) {
-      for (const excerpt of file.excerpts ?? []) expect(excerpt.url).toMatch(/^https:\/\/github\.com\/.+\/blob\/[0-9a-f]{40}\//);
     }
   });
 
