@@ -11,6 +11,7 @@ import {
   FULL_MOTION,
   REDUCED_MOTION,
   FINE_POINTER,
+  STILL_EDITION,
   prefersReducedMotion,
 } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
@@ -390,12 +391,16 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
 
-  // First view: the paper drops onto the desk and the stories settle.
+  // First view: the paper drops onto the desk and the stories settle. For a machine it lies there already.
   useGSAP(
     () => {
       const root = rootRef.current;
       const stage = stageRef.current;
       if (!root || !stage) return;
+      if (STILL_EDITION) {
+        markReady(root);
+        return;
+      }
       const mm = gsap.matchMedia();
       mm.add({ full: FULL_MOTION, reduced: REDUCED_MOTION }, (ctx, contextSafe) => {
         const { full } = ctx.conditions as { full: boolean };

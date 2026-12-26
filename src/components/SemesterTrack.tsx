@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, STILL_EDITION, prefersReducedMotion } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import { pick } from '@/lib/i18n-text';
 import type { Semester } from '@/lib/education';
@@ -14,7 +14,7 @@ const TRAVEL = `(min-width: 1024px) and ${FULL_MOTION}`;
 // the squares in the tower.
 // On wide screens with full motion the section pins and the fields travel across the window as one long slanted poster,
 // while the row of squares along the foot, one for each course, fills up. Elsewhere the fields stack. The CSS uses the same
-// media query, so layout and animation always agree.
+// media query, so layout and animation always agree. A machine gets the stacked fields with every course in place.
 export default function SemesterTrack({ semesters }: { semesters: Semester[] }) {
   const locale = useLocale();
   const t = useTranslations('education');
@@ -24,6 +24,10 @@ export default function SemesterTrack({ semesters }: { semesters: Semester[] }) 
     () => {
       const root = rootRef.current;
       if (!root) return;
+      if (STILL_EDITION) {
+        markReady(root);
+        return;
+      }
       const mm = gsap.matchMedia();
 
       mm.add({ travel: TRAVEL, stacked: `not all and ${TRAVEL}` }, (ctx, contextSafe) => {

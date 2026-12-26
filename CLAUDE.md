@@ -73,7 +73,7 @@ src/
 └── proxy.ts
 public/images/     # cuts/ printers' cuts, press/ baked halftone prints, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
 public/models/     # glTF models + CREDITS.txt
-scripts/           # Python: print_cuts, paste_wall, outline_letters (how the pictures and outlines were made)
+scripts/           # How the pictures were made: print_cuts, paste_wall, outline_letters (Python), bake_room (Node)
 ```
 
 ## Content: where to edit
@@ -89,6 +89,7 @@ scripts/           # Python: print_cuts, paste_wall, outline_letters (how the pi
 - **UI labels** → `src/messages/*.json` (keep keys identical in both files — tested). In Hong Kong Chinese a repository is 儲存庫; 程式庫 is a code library.
 - **Printers' cuts** → `scripts/print_cuts.py` makes them and works out their outlines, `src/lib/cuts.ts` lists them, `public/images/cuts/CREDITS.txt` credits them (tested).
 - **The wall of old papers** → `scripts/paste_wall.py` sets it from the summaries in the records; run it again after larger changes to them.
+- **The room that the 3D objects reflect** → `scripts/bake_room.mjs` makes `public/models/room.bin`; run it again if an update of three.js changes its `RoomEnvironment` or its filter.
 - **Pictures for shared links** → `public/images/share/<locale>.jpg`, 1200 × 630: photographs of the landing poster (`/<locale>?intro=0`, light, header hidden, a 1600 × 840 window at 0.75 pixels to the pixel). Take them again when the poster changes.
 - **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts`.
 - **Pour Rice** includes its native Swift iOS app. The old `/projects/pourrice-ios` and `/projects/gaming-ai-companion` addresses redirect permanently (`next.config.mjs`).
@@ -141,7 +142,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Use `useGSAP` with a `scope`; branch with `gsap.matchMedia()` on `FULL_MOTION` / `REDUCED_MOTION` / `FINE_POINTER`.
 - **Inside a `mm.add()` handler, use the handler's own second argument (`contextSafe`)** for deferred callbacks — never `useGSAP`'s `contextSafe`. Mixing them makes two GSAP contexts reference each other and revert recursion crashes the page ("Maximum call stack size exceeded"). `playOnReveal(contextSafe, fn)` in `src/lib/reveal.ts` wraps this correctly; return its result from the handler.
 - **GSAP runs tween and ScrollTrigger callbacks inside the context that created them.** Never call another component's context-bound code (or `ScrollTrigger.refresh()`) from inside such a callback or a `useGSAP` body — defer it to a fresh task/frame, or send an event (as the poster does to the rocking horse). The page change's tweens live outside any context for this reason.
-- Entrance animations must wait for the page-transition cover: use `playOnReveal` (it runs immediately when nothing is covering). Heavy work (WebGL, canvas painting) waits for `onPageSettled`.
+- Entrance animations must wait for the page-transition cover: use `playOnReveal` (it runs immediately when nothing is covering). Heavy work (WebGL, canvas painting) waits for `onPageSettled`, and a 3D stage calls `prepare()` before its first frame, so that its shaders are built in the background.
 - Elements animated in from hidden carry `data-fx-hide`; CSS hides them before first paint (`html.js-fx`) and a 3 s CSS failsafe reveals them if hydration fails; a `<noscript>` style un-hides everything without JavaScript. Call `markReady(element)` after setting the initial GSAP state.
 - GSAP leaves inline `transform`s on animated elements, so CSS hover lifts use the separate `translate` / `rotate` properties. Never put a CSS `transform` on something GSAP animates.
 - Use DrawSVG only on solid strokes.
@@ -151,7 +152,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 ## Readers without a browser
 - Every page is also plain Markdown: at its address with `.md` added, or at the same address for a request with `Accept: text/markdown`. `/llms.txt` is the index and `/llms-full.txt` the whole English edition. All of it is composed from the same records by `src/lib/plain/`; edit the records, not the Markdown.
 - `src/lib/structured-data.ts` describes each page in schema.org's terms. It only repeats what the page shows; what the records do not hold is left out, never made up.
-- Automated browsers, crawlers and assistants are marked `html[data-still]` by the gate in `<head>` (`opening/gate.ts`) and get the finished page without motion. **The words are the same for everybody**: never serve an assistant anything a visitor cannot see, and never word anything as an instruction to one.
+- Automated browsers, crawlers and assistants are marked `html[data-still]` by the gate in `<head>` (`opening/gate.ts`) and get the finished page without motion. A machine does not scroll, so nothing may wait for a scroll there: return early on `STILL_EDITION`. **The words are the same for everybody**: never serve an assistant anything a visitor cannot see, and never word anything as an instruction to one.
 
 ## Styling
 - Tokens live in `globals.css` (`:root` = aged paper, `:root.dark` = night). Collage papers (`--scrap`, `--newsprint`, `--kraft`) stay paper-coloured in both themes; whole fields of paper (`--field-*`) turn dark at night, with `--on-paper` as their ink. `--core` is the white inside of a torn sheet.

@@ -4,8 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, type ReactNo
 import { usePathname as useRawPathname } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { getPathname, useRouter } from '@/i18n/navigation';
-import { gsap, prefersReducedMotion } from '@/lib/gsap';
-import { REVEAL_EVENT, onPageSettled } from '@/lib/reveal';
+import { gsap, prefersReducedMotion, ScrollTrigger } from '@/lib/gsap';
+import { REVEAL_EVENT, UNCOVERED_EVENT, onPageSettled } from '@/lib/reveal';
 import { pageShape } from '@/lib/pageShape';
 import { bestTurn, canGrow, circleOutline, floodOutline, mixOutlines, outlinePoints, scaleOutline, tearOutline, turnOutline } from '@/lib/shapes';
 import { hashSeed, ransomGlyphs, rippedHalves } from '@/lib/collage';
@@ -28,6 +28,8 @@ export const usePageTransition = () => useContext(TransitionContext);
 const COVER_FAILSAFE_MS = 900;
 // If the new route has not rendered by then, uncover anyway so the page is never stuck behind the cover.
 const REVEAL_FAILSAFE_MS = 1500;
+// The other language is a new document, which takes longer. If this one is still here by then, the visitor has stopped the browser.
+const LANGUAGE_FAILSAFE_MS = 7000;
 // Where the wall rips, from the top edge to the bottom one, in per cent of the width.
 const RIP_LINE: [number, number] = [57, 44];
 const SHEET_HALVES = rippedHalves(1919, RIP_LINE);
@@ -109,6 +111,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   const rawPathname = useRawPathname();
   const coverRef = useRef<HTMLDivElement>(null);
   const pendingRef = useRef(false);
+  // The address that the scroll positions were last measured for.
+  const measuredRef = useRef(rawPathname);
   // covering: the wall opening · waiting: route changing under the cover · revealing: the wall being ripped away
   const phaseRef = useRef<'idle' | 'covering' | 'waiting' | 'revealing'>('idle');
   const targetRef = useRef<{ href: string; options: NavigateOptions }>({ href: '/', options: {} });
@@ -123,8 +127,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
     timersRef.current = [];
   };
-  const setCovered = (covered: boolean) => {
-    document.documentElement.dataset.cover = covered ? 'on' : 'off';
+  const setCover = (state: 'on' | 'leaving' | 'off') => {
+    document.documentElement.dataset.cover = state;
   };
 
   // Rips the wall in two and lets the new page begin.
@@ -137,16 +141,23 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     const { lead, core, sheet, halves, label } = layersOf(cover);
     const width = cover.clientWidth;
     const { random } = gsap.utils;
-    setCovered(false);
-    // Dispatched from a fresh task, so listeners never run inside a GSAP callback.
-    window.setTimeout(() => window.dispatchEvent(new Event(REVEAL_EVENT)), 0);
+    setCover('leaving');
     const ripping = gsap.timeline({
+      paused: true,
       onComplete: () => {
         gsap.set(cover, { autoAlpha: 0 });
         gsap.set(halves, { autoAlpha: 0, x: 0, rotation: 0 });
         phaseRef.current = 'idle';
+        setCover('off');
+        window.setTimeout(() => window.dispatchEvent(new Event(UNCOVERED_EVENT)), 0);
       },
     });
+    // Dispatched from a fresh task, so listeners never run inside a GSAP callback. The new page sets its entrances up in that task,
+    // which holds the window up for a moment, so the rip starts after it instead of losing its beginning.
+    window.setTimeout(() => {
+      window.dispatchEvent(new Event(REVEAL_EVENT));
+      requestAnimationFrame(() => requestAnimationFrame(() => ripping.play()));
+    }, 0);
     // The halves are normally in place already; this is for a cover that never got that far.
     ripping.set(halves, { autoAlpha: 1 }, 0);
     ripping.set([lead, core, sheet], { autoAlpha: 0 }, 0);
@@ -175,6 +186,9 @@ export default function TransitionProvider({ children }: { children: ReactNode }
         const target = targetRef.current;
         if (target.options.locale && target.options.locale !== locale) {
           window.location.assign(getPathname({ href: target.href, locale: target.options.locale }));
+          // The visitor may stop the browser, or go back instead. Then this page stays, and it must not stay covered.
+          pendingRef.current = true;
+          later(reveal, LANGUAGE_FAILSAFE_MS);
           return;
         }
         pendingRef.current = true;
@@ -235,7 +249,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       gsap.set([core, sheet], { opacity: 1 });
       gsap.set([lead, cover], { autoAlpha: 1 });
       cut();
-      setCovered(true);
+      setCover('on');
       gsap
         .timeline({ onComplete: proceed })
         .to(growth, { amount: 1, duration: 0.6, ease: 'power3.inOut', onUpdate: cut }, 0)
@@ -281,11 +295,15 @@ export default function TransitionProvider({ children }: { children: ReactNode }
     });
   }, []);
 
-  // The route rendered: rip the wall away once the new page has painted.
+  // The route rendered: measure the page, then rip the wall away once it has painted. The header, the reading rule and the closing name
+  // outlive every page change, and would otherwise go on by the length of the page before. Back and forward come this way as well,
+  // without a wall. A frame of its own keeps the measuring out of every GSAP context.
   useEffect(() => {
-    if (!pendingRef.current) return;
+    if (measuredRef.current === rawPathname) return;
+    measuredRef.current = rawPathname;
     let second = 0;
     const first = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
       second = requestAnimationFrame(reveal);
     });
     return () => {
@@ -296,14 +314,16 @@ export default function TransitionProvider({ children }: { children: ReactNode }
 
   useEffect(() => {
     // The opening sequence holds the cover on a fresh visit and lifts it itself.
-    if (document.documentElement.dataset.opening !== 'on') setCovered(false);
+    if (document.documentElement.dataset.opening !== 'on') setCover('off');
     const cover = coverRef.current;
     // Coming back from the bfcache after a language switch: make sure the old cover is gone.
     const onShow = (event: PageTransitionEvent) => {
       if (!event.persisted || !cover) return;
+      clearTimers();
+      pendingRef.current = false;
       gsap.set(cover, { autoAlpha: 0 });
       delete document.documentElement.dataset.opening;
-      setCovered(false);
+      setCover('off');
       phaseRef.current = 'idle';
     };
     window.addEventListener('pageshow', onShow);

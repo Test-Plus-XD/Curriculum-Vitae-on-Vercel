@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, type ElementType, type ReactNode } from 'react';
-import { gsap, useGSAP, ScrollTrigger, REDUCED_MOTION, FULL_MOTION } from '@/lib/gsap';
+import { gsap, useGSAP, ScrollTrigger, REDUCED_MOTION, FULL_MOTION, STILL_EDITION } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
 }
 
 // Animates its direct children into place, staggered, as they scroll into view. Visitors who prefer
-// reduced motion get a plain fade.
+// reduced motion get a plain fade, and a machine gets them in place from the start.
 export default function Scatter({ children, as: Tag = 'div', className, variant = 'scatter', stagger = 0.07, id }: Props) {
   const ref = useRef<HTMLElement>(null);
 
@@ -25,6 +25,10 @@ export default function Scatter({ children, as: Tag = 'div', className, variant 
     () => {
       const root = ref.current;
       if (!root) return;
+      if (STILL_EDITION) {
+        markReady(root);
+        return;
+      }
       const items = Array.from(root.children) as HTMLElement[];
       const mm = gsap.matchMedia();
 

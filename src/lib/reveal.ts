@@ -2,8 +2,10 @@
 
 // Coordination between the page-transition cover and entrance animations. While the cover is on screen
 // (`<html data-cover="on">`), entrance animations wait for the `fx:reveal` event so they play in view
-// instead of behind the cover.
+// instead of behind the cover. While its two halves are being pulled away the attribute says `leaving`, and
+// `fx:uncovered` follows once they have left the window.
 export const REVEAL_EVENT = 'fx:reveal';
+export const UNCOVERED_EVENT = 'fx:uncovered';
 
 export function isCovered(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.cover === 'on';
@@ -35,19 +37,21 @@ export function isOpening(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.opening === 'on';
 }
 
-// Run `callback` once the page is revealed and no opening sequence is playing. For heavy work — mounting a
-// WebGL scene, painting canvas textures — that would otherwise compete with the opening's last frames, when
-// its window onto the page is already showing the entrances. Returns a cleanup function.
+// Run `callback` once the page is revealed and whatever revealed it has left the window. For heavy work — mounting
+// a WebGL scene, painting canvas textures — that would otherwise compete with the opening's last frames, or with
+// the wall being ripped away, while the entrances are already showing. Returns a cleanup function.
 export function onPageSettled(callback: () => void): () => void {
   let offEnd = () => {};
   const offReveal = onPageReveal(() => {
-    if (!isOpening()) {
+    const leaving = document.documentElement.dataset.cover === 'leaving';
+    const end = isOpening() ? OPENING_END_EVENT : leaving ? UNCOVERED_EVENT : null;
+    if (!end) {
       callback();
       return;
     }
     const handler = () => callback();
-    window.addEventListener(OPENING_END_EVENT, handler, { once: true });
-    offEnd = () => window.removeEventListener(OPENING_END_EVENT, handler);
+    window.addEventListener(end, handler, { once: true });
+    offEnd = () => window.removeEventListener(end, handler);
   });
   return () => {
     offReveal();

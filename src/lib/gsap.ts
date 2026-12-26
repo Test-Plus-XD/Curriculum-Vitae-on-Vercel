@@ -27,12 +27,13 @@ gsap.defaults({ ease: 'soviet', duration: 0.8 });
 gsap.ticker.lagSmoothing(0);
 
 // Set before the first paint by the gate in <head> for automated browsers, crawlers and assistants: they get the finished page.
-const still = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-still');
+// An entrance that waits for the scroll must not hide anything from them, because a machine does not scroll.
+export const STILL_EDITION = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-still');
 
 // The two motion queries every effect branches on. For a machine the first always matches and the second never does; both stay
 // single media features, so they can still be joined to others with "and" or turned round with "not all and".
-export const REDUCED_MOTION = still ? '(min-width: 0px)' : '(prefers-reduced-motion: reduce)';
-export const FULL_MOTION = still ? '(max-width: 0px)' : '(prefers-reduced-motion: no-preference)';
+export const REDUCED_MOTION = STILL_EDITION ? '(min-width: 0px)' : '(prefers-reduced-motion: reduce)';
+export const FULL_MOTION = STILL_EDITION ? '(max-width: 0px)' : '(prefers-reduced-motion: no-preference)';
 export const FINE_POINTER = '(pointer: fine)';
 
 // Whether this visit should see things in their final state instead of moving into it.

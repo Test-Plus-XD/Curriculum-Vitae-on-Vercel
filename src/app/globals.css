@@ -853,6 +853,19 @@
     width: max-content;
   }
 
+  /* The line stands on the tape twice, so half the tape's length brings it back to where it began. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html:not([data-still])) .morse-track {
+      animation: morse-run 90s linear infinite;
+    }
+  }
+
+  @keyframes morse-run {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   .footer-inner {
     display: grid;
     gap: 52px;

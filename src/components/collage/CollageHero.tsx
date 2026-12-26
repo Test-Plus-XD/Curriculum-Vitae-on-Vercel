@@ -198,6 +198,8 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
         });
         return () => draggables.forEach((draggable) => draggable.kill());
       });
+      // Without full motion there is no entrance to wait for.
+      markReady(root);
 
       // The lead type has met the paper: leave its character exactly where it stood.
       const onPress = (event: Event) => {
