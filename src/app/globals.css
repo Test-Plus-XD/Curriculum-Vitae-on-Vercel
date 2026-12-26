@@ -2223,6 +2223,76 @@
     color: var(--muted);
   }
 
+  /* On a computer the courses are set as headlines, and the tickets grow with the window: `--name` is the size of a course's name, held
+     by the window's width and by its height, since three rows of them have to stand in one window. */
+  @media (min-width: 1024px) {
+    .course-grid {
+      --name: clamp(23px, min(2.05vw, 3.45vh), 46px);
+      grid-auto-rows: 1fr;
+      gap: clamp(12px, 1.9vh, 24px) clamp(16px, 1.2vw, 28px);
+    }
+
+    .course-card {
+      --stub: calc(var(--name) * 0.5 + 16px);
+      justify-content: center;
+      gap: calc(var(--name) * 0.14);
+      padding: calc(var(--name) * 0.52) calc(var(--name) * 0.7) calc(var(--name) * 0.56) calc(var(--stub) + var(--name) * 0.5);
+      -webkit-mask:
+        radial-gradient(circle 7px at 0 50%, transparent 97%, #000) 0 0 / 16px 24px repeat-y,
+        linear-gradient(#000, #000) 16px 0 / calc(100% - 16px) 100% no-repeat;
+      mask:
+        radial-gradient(circle 7px at 0 50%, transparent 97%, #000) 0 0 / 16px 24px repeat-y,
+        linear-gradient(#000, #000) 16px 0 / calc(100% - 16px) 100% no-repeat;
+    }
+
+    .course-card::before {
+      left: var(--stub);
+      border-left-width: 3px;
+    }
+
+    .course-card:has(.course-grade) {
+      padding-right: calc(var(--name) * 3.3);
+    }
+
+    .course-code {
+      font-size: max(14px, calc(var(--name) * 0.42));
+    }
+
+    .course-name {
+      font-family: var(--font-title);
+      font-size: var(--name);
+      font-weight: 900;
+      font-stretch: 66%;
+      font-variant-numeric: lining-nums;
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    /* A Chinese name turns over only where it has a space, so no word is split in two. */
+    .locale-zh .course-name {
+      line-height: 1.2;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .course-alt {
+      font-size: max(15px, calc(var(--name) * 0.48));
+      line-height: 1.35;
+    }
+
+    .course-grade {
+      right: calc(var(--name) * 0.6);
+    }
+
+    .course-grade-value {
+      font-size: calc(var(--name) * 2.3);
+    }
+
+    .course-credits {
+      font-size: max(13px, calc(var(--name) * 0.36));
+    }
+  }
+
   /* Pinned horizontal track: keep in step with TRAVEL in SemesterTrack.tsx. */
   @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
     :where(html:not([data-still])) {
@@ -2257,7 +2327,7 @@
       }
 
       .semester-panel:last-child {
-        padding-right: var(--gutter);
+        padding-right: calc(var(--gutter) * 0.55);
       }
 
       .panel-numeral {
@@ -2277,7 +2347,7 @@
         display: flex;
         flex-direction: column;
         height: 100%;
-        max-width: 860px;
+        max-width: 1320px;
       }
 
       .panel-title {
@@ -2357,10 +2427,6 @@
 
       .panel-title {
         font-size: 46px;
-      }
-
-      .course-card {
-        padding-block: 9px;
       }
     }
   }
