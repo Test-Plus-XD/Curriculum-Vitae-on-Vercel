@@ -5,6 +5,7 @@ import CosmosCanvas from './CosmosCanvas';
 import InkMisregistration from './InkMisregistration';
 import PageShape from './PageShape';
 import PressLamp from './PressLamp';
+import RotaryPress from './RotaryPress';
 
 // One corner of the press sheet: a registration cross and its ring.
 function RegistrationMark({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
@@ -16,10 +17,10 @@ function RegistrationMark({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-// Fixed, decorative layers behind every page: a folded sheet of paper, the page's one torn shape and the wall of old papers
-// it opens, two faint halftone screens just out of register, the corner marks, a reading lamp and grain. The stars come out
-// at night, and by day only through the hole in the 404 page. The shape and the stars are client-only, so nothing unposed
-// flashes before hydration; all of it is hidden from print and assistive technology.
+// Fixed, decorative layers behind every page: a folded sheet of paper, a printing press as pale as a watermark in its margins, the
+// page's one torn shape and the wall of old papers it opens, two faint halftone screens just out of register, the corner marks, a
+// reading lamp and grain. The stars come out at night, and by day only through the hole in the 404 page. The press, the shape and
+// the stars are client-only, so nothing unposed flashes before hydration; all of it is hidden from print and assistive technology.
 export default function BackgroundStage() {
   const [mounted, setMounted] = useState(false);
 
@@ -30,6 +31,7 @@ export default function BackgroundStage() {
       {mounted && (
         <>
           <CosmosCanvas />
+          <RotaryPress />
           <PageShape />
         </>
       )}
