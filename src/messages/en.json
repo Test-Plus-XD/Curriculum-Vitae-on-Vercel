@@ -181,6 +181,7 @@
     "label": "Collage introduction",
     "typed": "{descriptor} · HKCT · CGPA {cgpa}",
     "cue": "Read the CV",
+    "cueProjects": "See the projects",
     "drag": "Every scrap can be picked up and moved.",
     "numGrad": "Graduated",
     "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ ",

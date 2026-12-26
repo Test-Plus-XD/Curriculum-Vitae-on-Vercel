@@ -5,7 +5,6 @@ import { pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
 import { educationData } from '@/lib/structured-data';
 import { CLEAN_SHEET } from '@/lib/theme-colour';
-import DadaTypography from '@/components/fx/DadaTypography';
 import GlitchRevealText from '@/components/fx/GlitchRevealText';
 import RevealHeading from '@/components/fx/RevealHeading';
 import Counter from '@/components/fx/Counter';
@@ -14,6 +13,7 @@ import CourseTower from '@/components/CourseTower';
 import SemesterTrack from '@/components/SemesterTrack';
 import StructuredData from '@/components/StructuredData';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
+import Seesaw from '@/components/Seesaw';
 
 // The year in the footer is derived from the current date, so regenerate the page daily.
 export const revalidate = 86400;
@@ -59,7 +59,9 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
           <GlitchRevealText as="p" text={L(PROGRAMME.institution)} className="hero-subtitle" />
           <p className="hero-lede">{L(PROGRAMME.title)}</p>
         </div>
-        <DadaTypography as="h1" text={t('title')} className="hero-title font-title" colorShift intensity={1} />
+        <Seesaw title={t('title')}>
+          <ReadymadeFigure work="hausmann" number={1} />
+        </Seesaw>
         <dl className="edu-facts">
           {facts.map((fact) => (
             <div key={fact.label}>
@@ -69,7 +71,6 @@ export default async function EducationPage({ params }: { params: Promise<{ loca
           ))}
         </dl>
         <p className="edu-graduated">{L(PROGRAMME.graduated)}</p>
-        <ReadymadeFigure work="hausmann" number={1} />
       </section>
 
       <section className="report" aria-label={t('report')} data-shape="capstone">

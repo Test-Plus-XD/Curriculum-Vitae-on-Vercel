@@ -6,7 +6,7 @@ import { markReady, playOnReveal } from '@/lib/reveal';
 import RansomText from './RansomText';
 import Cut from './Cut';
 import LeadType from './LeadType';
-import { MinibusPlate } from './HongKong';
+import { MinibusPlates } from './HongKong';
 import { Seal, Torn } from './Paper';
 import RockingHorse, { KICK_EVENT } from './RockingHorse';
 import { PRESS_EVENT } from './press';
@@ -41,7 +41,9 @@ export interface CollageHeroProps {
   seal: [string, string, string] | null;
   title: string;
   typed: string;
+  // The labels of the two ways on from the poster: down to the CV, and over to the page of projects, with that page's name.
   cue: string;
+  projects: { label: string; page: string };
   dragHint: string;
   // What the owner is looking for, set like a small notice in a newspaper.
   notice: { label: string; text: string };
@@ -61,6 +63,9 @@ interface Impression {
 // The paper only holds so many impressions; after that the oldest fades.
 const IMPRESSIONS = 4;
 
+// How high the papers of the ransom letters stand, in type sizes (measured).
+const PAPER_HEIGHT = 1.13;
+
 // A scrap that can be picked up: placed by its class name, pasted on at the entrance and thrown out by the wedge.
 function Scrap({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -79,7 +84,7 @@ function Scrap({ name, children }: { name: string; children: ReactNode }) {
 // down. Scrolling drives it on: the letters are thrown out of its way, the sheet is torn open, and a printer's hand as large as a
 // poster reaches in and puts its finger on the CV, which slides in over the wall behind. Under reduced motion the poster simply
 // stands still and scrolls away.
-export default function CollageHero({ label, name, above, below, seal, title, typed, cue, dragHint, notice, entry, beat }: CollageHeroProps) {
+export default function CollageHero({ label, name, above, below, seal, title, typed, cue, projects, dragHint, notice, entry, beat }: CollageHeroProps) {
   const rootRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
   const [impressions, setImpressions] = useState<Impression[]>([]);
@@ -246,9 +251,12 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
     </div>
   );
 
+  // The height of all the strips one below another, as a share of the width they fill: each is as high as its own type, plus the paper round it.
+  const strips = [...above, ...below].reduce((sum, piece) => sum + PAPER_HEIGHT / piece.fit, 0);
+
   return (
     <section ref={rootRef} className="collage-hero no-print" data-shape="wedge" aria-label={label} data-fx-hide="">
-      <div ref={pinRef} className="hero-pin" data-shape-pin="">
+      <div ref={pinRef} className="hero-pin" data-shape-pin="" style={{ '--strips': strips.toFixed(3) } as CSSProperties}>
         <p className="sr-only">{name}</p>
         {half(above, 'above')}
         <div className="hero-channel">
@@ -289,7 +297,7 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
         </div>
 
         <div className="hero-foot">
-          <MinibusPlate label={cue} href="#cv-sheet" onClick={scrollToSheet} />
+          <MinibusPlates projects={projects} cv={{ label: cue, onClick: scrollToSheet }} />
           <Torn as="aside" seed="notice" sides={['top', 'right', 'bottom', 'left']} depth={4} className="hero-notice">
             <p className="hero-notice-label">{notice.label}</p>
             <p>{notice.text}</p>

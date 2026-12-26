@@ -7,12 +7,12 @@ import { COUNTS } from '@/lib/glance';
 import { alternates } from '@/lib/seo';
 import { projectsData } from '@/lib/structured-data';
 import { CLEAN_SHEET } from '@/lib/theme-colour';
-import DadaTypography from '@/components/fx/DadaTypography';
 import Scramble from '@/components/fx/Scramble';
 import EditionIndex from '@/components/EditionIndex';
 import ProjectsGazette from '@/components/ProjectsGazette';
 import StructuredData from '@/components/StructuredData';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
+import Seesaw from '@/components/Seesaw';
 import ObjetsFigure from '@/components/objets/ObjetsFigure';
 
 // Regenerate the issue date daily, following the CV page's date-sensitive content.
@@ -66,8 +66,9 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
           </p>
           <p className="hero-lede">{t('intro', COUNTS)}</p>
         </div>
-        <DadaTypography as="h1" text={t('title')} className="hero-title font-title" colorShift intensity={1} />
-        <ReadymadeFigure work="duchamp" number={2} />
+        <Seesaw title={t('title')}>
+          <ReadymadeFigure work="duchamp" number={2} />
+        </Seesaw>
       </section>
 
       <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={issueDate} />

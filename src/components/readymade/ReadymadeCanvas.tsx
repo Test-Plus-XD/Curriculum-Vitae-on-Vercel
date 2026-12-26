@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, ScrollTrigger, Draggable, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
-import { isCovered, onPageReveal } from '@/lib/reveal';
+import { isCovered } from '@/lib/reveal';
 import { createStage, type Stage } from './stage';
 import { WORKS, type WorkName } from './works';
 import type { Piece } from './works/types';
@@ -15,9 +15,9 @@ interface Props {
   onFail: () => void;
 }
 
-// The WebGL side of a readymade: creates the stage, builds the piece, plays its entrance once the page is
-// revealed and the figure is in view, and drives it every frame while visible. All GSAP work lives in one
-// context, reverted on unmount; the stage disposes every geometry, material and texture.
+// The WebGL side of a readymade: creates the stage, builds the piece and drives it every frame while it is visible. The piece takes over from
+// its own baked print, so it is there at once, with its entrance already behind it. All GSAP work lives in one context, reverted on
+// unmount; the stage disposes every geometry, material and texture.
 export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const locale = useLocale();
@@ -43,11 +43,8 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
     let piece: Piece | null = null;
     let disposed = false;
     let visible = false;
-    let revealed = false;
-    let started = false;
     let time = 0;
     let pending = 0;
-    let offReveal = () => {};
     const cleanups: (() => void)[] = [];
 
     const draw = () => {
@@ -66,15 +63,9 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       piece.update(time, dt);
       stage.render();
     };
-    const start = () => {
-      if (started || !piece || !revealed || !visible) return;
-      started = true;
-      piece.intro.play();
-    };
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      start();
     });
     io.observe(host);
     const ro = new ResizeObserver(() => {
@@ -133,17 +124,10 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
             cleanups.push(() => host.removeEventListener('click', act));
           }
 
-          if (reduced) {
-            // One still frame of the finished piece.
-            piece.intro.progress(1);
-            draw();
-          } else {
-            gsap.ticker.add(frame);
-            offReveal = onPageReveal(() => {
-              revealed = true;
-              start();
-            });
-          }
+          // The first frame is drawn before the print steps aside. Under reduced motion it is the only one.
+          piece.intro.progress(1, true);
+          draw();
+          if (!reduced) gsap.ticker.add(frame);
           onReady(act);
         });
       })
@@ -154,7 +138,6 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
     return () => {
       disposed = true;
       onReady(null);
-      offReveal();
       gsap.ticker.remove(frame);
       io.disconnect();
       ro.disconnect();

@@ -181,6 +181,7 @@
     "label": "拼貼介紹",
     "typed": "{descriptor} · 港專 · 累積平均績點 {cgpa}",
     "cue": "閱讀履歷",
+    "cueProjects": "瀏覽項目",
     "drag": "每張紙片都可以拿起移動。",
     "numGrad": "畢業",
     "sheetRing": "港專 ★ 香港 ★ 港專 ★ ",

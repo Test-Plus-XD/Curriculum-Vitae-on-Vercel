@@ -1,66 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { onPageSettled } from '@/lib/reveal';
+import { useLive } from '../readymade/useLive';
 import Stamp from '../collage/Stamp';
 import { TAG_NUMBERS } from '@/lib/outlines';
 import { FOUND_OBJECTS } from './objects';
 
 const ObjetsCanvas = dynamic(() => import('./ObjetsCanvas'), { ssr: false });
 
-type State = 'waiting' | 'loading' | 'ready' | 'failed';
-
 interface Props {
   className?: string;
 }
 
-// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. The WebGL code (and
-// three.js) is only fetched once the page is idle and the figure is near the viewport; until then baked prints of the same four
-// hang in their place, and stay for good if WebGL is unavailable. Screen only.
+// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. Baked prints of the four hang there
+// until somebody reaches for them, and stay for good if WebGL is unavailable (see useLive). Screen only.
 export default function ObjetsFigure({ className = '' }: Props) {
   const t = useTranslations('objets');
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<State>('waiting');
-
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idle = 0;
-    let timer = 0;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const go = () => setState((s) => (s === 'waiting' ? 'loading' : s));
-        if (w.requestIdleCallback) idle = w.requestIdleCallback(go, { timeout: 1200 });
-        else timer = window.setTimeout(go, 400);
-      },
-      { rootMargin: '400px 0px' },
-    );
-    // Not while a page transition covers the page, nor until the opening has finished: one WebGL scene at a time.
-    const offReveal = onPageSettled(() => io.observe(el));
-    return () => {
-      offReveal();
-      io.disconnect();
-      if (idle) w.cancelIdleCallback?.(idle);
-      clearTimeout(timer);
-    };
-  }, []);
-
-  const onReady = useCallback(() => setState((s) => (s === 'loading' ? 'ready' : s)), []);
-  const onFail = useCallback(() => setState('failed'), []);
-
+  const { state, live, reach, leave, touch, onReady, onFail } = useLive();
   const catalogue = FOUND_OBJECTS.map((o, i) => `№ ${i + 1} ${t(`names.${o.key}`)}`).join(' · ');
 
   return (
     <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')} data-shape="sun">
-      <div ref={stageRef} className="objets-stage" data-shape-anchor="">
+      <div className="objets-stage" data-shape-anchor="" onPointerEnter={reach} onPointerLeave={leave} onClick={state === 'ready' ? undefined : touch}>
         <svg className="objets-rig" viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true">
           <path className="objets-arm" d="M -20 26 C 220 16, 560 34, 820 20" />
           <rect className="objets-tape" data-tape="" x={-8} y={19} width={30} height={15} transform="rotate(-4 7 27)" />
@@ -80,7 +42,7 @@ export default function ObjetsFigure({ className = '' }: Props) {
             );
           })}
         </svg>
-        {(state === 'loading' || state === 'ready') && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
+        {live && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
         <div className="objets-prints" aria-hidden="true">
           {FOUND_OBJECTS.map((object) => (
             // eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size

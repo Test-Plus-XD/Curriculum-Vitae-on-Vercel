@@ -6,8 +6,8 @@ export interface WorkEnv {
 
 // A readymade once its assets are loaded and its scene graph built (in its finished, assembled state).
 export interface Piece {
-  // Paused entrance timeline (built from `from` tweens, so reverting it leaves the piece assembled). Played
-  // once the page is revealed and the figure is in view.
+  // Paused timeline that assembles the piece (built from `from` tweens, so reverting it leaves the piece assembled). The figure starts at
+  // its end, because the baked print has been standing there already; some actions take the piece apart and play it again.
   intro: gsap.core.Timeline;
   // Every frame while visible: elapsed seconds and the frame's delta in seconds.
   update(time: number, dt: number): void;

@@ -68,6 +68,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
     title: L(PROFILE.title),
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
     cue: th('cue'),
+    projects: { label: th('cueProjects'), page: tn('projects') },
     dragHint: th('drag'),
     notice: { label: th('notice'), text: L(WISH.sentence) },
     entry: {

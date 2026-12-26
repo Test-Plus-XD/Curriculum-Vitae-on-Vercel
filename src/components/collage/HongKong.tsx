@@ -1,6 +1,8 @@
 import type { MouseEvent } from 'react';
+import { ArrowRight } from '../icons';
+import TransitionLink from '../transition/TransitionLink';
 
-/// Two scraps of Hong Kong street print, drawn for this page: no operator's name, logo or livery is copied. Their lettering is
+/// Scraps of Hong Kong street print, drawn for this page: no operator's name, logo or livery is copied. Their lettering is
 /// painted from attributes, because it is scenery and says nothing about the owner.
 
 // Stage numbers down the two edges of the ticket; the conductor's punch has gone through one of them.
@@ -23,16 +25,32 @@ export function TramTicket() {
   );
 }
 
-// The way to the CV, painted like the plate in a minibus windscreen: the destination in big red characters and, at the side in
-// blue, 有落 ("getting off"), which is what one calls out for the driver to stop. A real link with a plain label.
-export function MinibusPlate({ label, href, onClick }: { label: string; href: string; onClick: (event: MouseEvent) => void }) {
+// What is painted on a minibus plate: the destination in big characters, the driver's cue at the side, and a plain label underneath, which is
+// the only part that is text.
+function Painted({ main, side, label }: { main: string; side: string; label: string }) {
   return (
-    <a href={href} className="minibus-plate" onClick={onClick}>
-      <span className="minibus-side" lang="zh-HK" aria-hidden="true" data-glyphs="有落" />
-      <span className="minibus-main" lang="zh-HK" aria-hidden="true" data-glyphs="履歷" />
+    <>
+      <span className="minibus-side" lang="zh-HK" aria-hidden="true" data-glyphs={side} />
+      <span className="minibus-main" lang="zh-HK" aria-hidden="true" data-glyphs={main} />
       <span className="minibus-label">
-        {label} <span aria-hidden="true" data-glyphs="↓" />
+        {label} <ArrowRight className="minibus-arrow" />
       </span>
-    </a>
+    </>
+  );
+}
+
+// The two ways on from the poster, painted like the plates in a minibus windscreen. The projects have the red board of an express, with 直達
+// ("direct to") at its side, because a visitor to a portfolio may never look up at the navigation. The CV lies on this very page, so its plate
+// says 有落 ("getting off"), which is what one calls out for the driver to stop. Both are real links.
+export function MinibusPlates({ projects, cv }: { projects: { label: string; page: string }; cv: { label: string; onClick: (event: MouseEvent) => void } }) {
+  return (
+    <div className="minibus-plates">
+      <TransitionLink href="/projects" label={projects.page} className="minibus-plate is-express">
+        <Painted main="項目" side="直達" label={projects.label} />
+      </TransitionLink>
+      <a href="#cv-sheet" className="minibus-plate" onClick={cv.onClick}>
+        <Painted main="履歷" side="有落" label={cv.label} />
+      </a>
+    </div>
   );
 }

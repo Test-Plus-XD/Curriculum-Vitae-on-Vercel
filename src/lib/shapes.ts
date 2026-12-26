@@ -347,8 +347,8 @@ function thread(x: number, end: number, height: number, thickness: number): Outl
   return sampleOutline([...side(thickness / -2), ...side(thickness / 2).reverse()]);
 }
 
-/// The poses. Each one is sized from the object it stands behind, so the composition holds from a phone to a wide window,
-/// and is deliberately larger than its place, so the window crops it.
+/// The poses. Each one is sized from the object it stands behind, so the composition holds from a phone to a wide window. The CV's wedge and
+/// the case studies' line are deliberately larger than their places, so the window crops them.
 export const POSES: Record<PoseName, Pose> = {
   wedge: {
     drift: 0,
@@ -356,12 +356,13 @@ export const POSES: Record<PoseName, Pose> = {
     entrance: (stage) => shiftOutline(wedge(stage, 0), stage.width * 1.1, 0),
     wake: wedgeWake,
   },
+  // The square and the circle are thrown into the air with their objects (see the seesaw): each is smaller than the object that hides part of it.
   square: {
     drift: 1,
     outline: (stage) => {
-      const { width, height, box } = stage;
-      const side = Math.max(box.width * 1.42, Math.min(width, height) * 0.7);
-      return keepOff(sampleOutline(slab(box.x + box.width * 0.54, box.y + box.height * 0.46, side, side, -8)), stage, side * 0.2);
+      const { box } = stage;
+      const side = box.width * 0.77;
+      return keepOff(sampleOutline(slab(box.x + box.width * 0.24, box.y + box.height * 0.42, side, side, 17)), stage, box.width * 0.17);
     },
     entrance: ({ width, height, box }) => sampleOutline(slab(width * 1.3, -height * 0.5, box.width, box.width, -74)),
   },
@@ -373,11 +374,11 @@ export const POSES: Record<PoseName, Pose> = {
   circle: {
     drift: 1,
     outline: (stage) => {
-      const { width, height, box } = stage;
-      const radius = Math.max(box.width * 0.96, Math.min(width, height) * 0.44);
-      return keepOff(circleOutline(box.x + box.width * 0.56, box.y + box.height * 0.5, radius), stage, radius * 0.3);
+      const { box } = stage;
+      const radius = box.width * 0.385;
+      return keepOff(circleOutline(box.x + box.width * 0.23, box.y + box.height * 0.37, radius), stage, box.width * 0.17);
     },
-    entrance: ({ width, height, box }) => circleOutline(box.x + box.width * 0.5, height * 1.7, Math.min(width, height) * 0.4),
+    entrance: ({ height, box }) => circleOutline(box.x + box.width * 0.5, height * 1.3, box.width * 0.5),
   },
   // The circle again, a wheel now, rolling down the edge of the newspaper as it is read and mostly hidden behind it.
   wheel: {

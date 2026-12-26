@@ -2,12 +2,13 @@
 
 import { useRef } from 'react';
 import { useGSAP, gsap, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
-import { isCovered, onPageReveal } from '@/lib/reveal';
+import { isCovered } from '@/lib/reveal';
 import { createStage, type Stage } from '../readymade/stage';
 import { buildObjets, type ObjetsPiece } from './scene';
 
 interface Props {
-  onReady: () => void;
+  // Receives the mobile's action, a gust of wind, once it is running (null again on unmount).
+  onReady: (act: (() => void) | null) => void;
   onFail: () => void;
 }
 
@@ -16,10 +17,9 @@ interface Anchor {
   y: number;
 }
 
-// The WebGL side of the found-object mobile: creates the readymade stage, hangs the prints where the baked ones hung, sets them
-// swinging once the page is revealed and the figure is in view, and drives the mobile every frame while visible. The
-// strings and catalogue tags live in the figure's SVG; every frame their ends are moved to the projected
-// hanging points, so the wire and the prints stay tied together through the swing and the pointer parallax.
+// The WebGL side of the found-object mobile: creates the readymade stage, hangs the prints where the baked ones hung and drives the mobile
+// every frame while it is visible. The strings and catalogue tags live in the figure's SVG; every frame their ends are moved to the
+// projected hanging points, so the wire and the prints stay tied together through the swing and the pointer parallax.
 //
 // All GSAP work lives in the useGSAP context (reverted on unmount); the stage disposes every geometry,
 // material and texture.
@@ -59,11 +59,8 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       let piece: ObjetsPiece | null = null;
       let disposed = false;
       let visible = false;
-      let revealed = false;
-      let started = false;
       let time = 0;
       let pending = 0;
-      let offReveal = () => {};
       const cleanups: (() => void)[] = [];
 
       // Move the wire, strings and tags onto the object anchors (CSS px in the stage).
@@ -122,15 +119,8 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         stage.render();
       };
 
-      const start = () => {
-        if (started || !piece || !revealed || !visible) return;
-        started = true;
-        piece.gust();
-      };
-
       const io = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        start();
       });
       io.observe(host);
       const ro = new ResizeObserver(() => {
@@ -183,19 +173,10 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
               onUpdate: (self) => piece!.scroll(self.progress),
             });
 
-            if (reduced) {
-              // One still frame of the finished mobile.
-              piece.update(0, 0);
-              syncRig();
-              stage.render();
-            } else {
-              gsap.ticker.add(frame);
-              offReveal = onPageReveal(() => {
-                revealed = true;
-                start();
-              });
-            }
-            onReady();
+            // The first frame is drawn before the prints step aside. Under reduced motion it is the only one, and there is no wind.
+            draw();
+            if (!reduced) gsap.ticker.add(frame);
+            onReady(reduced ? () => {} : onTap);
           };
           const safe = contextSafe ? contextSafe(run) : run;
           safe();
@@ -206,7 +187,7 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
 
       return () => {
         disposed = true;
-        offReveal();
+        onReady(null);
         gsap.ticker.remove(frame);
         io.disconnect();
         ro.disconnect();
