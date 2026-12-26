@@ -24,7 +24,13 @@ const nextConfig = {
         })),
       ),
     );
-    return [...renamed, { source: '/plain/:path(.*)', destination: '/:path.md', permanent: true }];
+    return [
+      ...renamed,
+      { source: '/plain/:path(.*)', destination: '/:path.md', permanent: true },
+      // Markdown asked for without saying in which language is the English one.
+      { source: '/index.md', destination: '/en.md', permanent: false },
+      { source: '/:page(education|projects|projects/[\\w-]+).md', destination: '/en/:page.md', permanent: false },
+    ];
   },
   // Every page is also written as Markdown, in src/app/plain. It answers at the page's address with .md added, and at the page's own
   // address when the request asks for Markdown, which browsers never do.

@@ -1,7 +1,17 @@
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import RansomText from '@/components/collage/RansomText';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 import TransitionLink from '@/components/transition/TransitionLink';
+import { pageUrl } from '@/lib/seo';
+
+// Next sends the body of this page to scripts only: a reader without them gets the status 404, this title and this description. So the
+// description holds the message and the way home.
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'notFound' });
+  return { title: t('title'), description: `${t('body')} ${t('home')}: ${pageUrl(locale, '')}` };
+}
 
 // The page for addresses that lead nowhere. It is a sum with a hole in it: the nought of the 404 has been torn out of the paper, and
 // all that is left there is Man Ray's iron, which ruins whatever it touches. The figures are painted; the message is real text.

@@ -16,20 +16,23 @@ export default function InkMisregistration() {
   const pathname = usePathname();
   const firstRef = useRef(true);
 
+  // The knock on every navigation: the black plate jumps and settles back (never under reduced motion).
   useGSAP(
     () => {
-      const ink = inkRef.current;
+      if (!firstRef.current && !prefersReducedMotion()) {
+        gsap.fromTo(inkRef.current, { x: -13, y: 8 }, { x: 0, y: 0, duration: 1.05, ease: 'expo.out', overwrite: 'auto' });
+      }
+      firstRef.current = false;
+    },
+    { dependencies: [pathname] },
+  );
+
+  // The scroll and the pointer. These layers outlive every page, so both are set up once.
+  useGSAP(
+    () => {
       const plate = plateRef.current;
       const slip = slipRef.current;
-      if (!ink || !plate || !slip) return;
-
-      // Registration knock on navigation: the black plate jumps and settles back (never under reduced motion).
-      if (firstRef.current) {
-        firstRef.current = false;
-      } else if (!prefersReducedMotion()) {
-        gsap.fromTo(ink, { x: -13, y: 8 }, { x: 0, y: 0, duration: 1.05, ease: 'expo.out', overwrite: 'auto' });
-      }
-
+      if (!plate || !slip) return;
       const mm = gsap.matchMedia();
 
       mm.add(FULL_MOTION, () => {
@@ -56,7 +59,7 @@ export default function InkMisregistration() {
         return () => window.removeEventListener('pointermove', move);
       });
     },
-    { dependencies: [pathname], scope: plateRef },
+    { scope: plateRef },
   );
 
   return (

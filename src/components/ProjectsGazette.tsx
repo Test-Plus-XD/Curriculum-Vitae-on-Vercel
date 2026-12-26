@@ -27,7 +27,6 @@ import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
 import { parseYouTube } from '@/lib/youtube';
 import InlineVideo from './InlineVideo';
 import TransitionLink from './transition/TransitionLink';
-import PosterArt from './PosterArt';
 import { REPO_POSTERS } from './posters';
 import KeepCompounds from './KeepCompounds';
 import { NAMEPLATE } from '@/lib/outlines';
@@ -163,13 +162,8 @@ function Story({ project, role, facts }: { project: Project; role: Role; facts?:
   const photo = (
       <figure className="story-photo">
         <div className="story-plate">
-          {video && yt ? (
-            <InlineVideo video={video} variant="press" />
-          ) : Poster ? (
-            <Poster locale={locale} />
-          ) : (
-            <PosterArt seed={project.id} label="" />
-          )}
+          {/* Every project has one or the other (tested). */}
+          {video && yt ? <InlineVideo video={video} variant="press" /> : Poster && <Poster locale={locale} />}
         </div>
         {!video && Poster && <figcaption>{t('gazette.poster')}</figcaption>}
         {video && (

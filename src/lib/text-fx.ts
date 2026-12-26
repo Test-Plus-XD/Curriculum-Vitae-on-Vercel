@@ -43,11 +43,6 @@ export function segmentText(text: string): Segment[] {
   return segments;
 }
 
-// Reassemble segments; used by tests to prove segmentation is lossless.
-export function joinSegments(segments: Segment[]): string {
-  return segments.map((s) => (s.type === 'word' ? s.chars.join('') : s.type === 'space' ? ' ' : s.char)).join('');
-}
-
 // Number of animated glyphs (spaces excluded).
 export function glyphCount(segments: Segment[]): number {
   return segments.reduce((n, s) => n + (s.type === 'word' ? s.chars.length : s.type === 'char' ? 1 : 0), 0);

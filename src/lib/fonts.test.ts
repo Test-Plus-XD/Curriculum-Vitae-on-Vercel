@@ -21,22 +21,34 @@ function held() {
   return families;
 }
 
-// Every Chinese character in the sources, outside the tests and the comments that stand on lines of their own.
-function used() {
+const CHINESE = /[\u2e80-\u9ffe\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/g;
+// Everything between plain typewriter characters and Chinese: accents, dashes, arrows, stars, raised figures.
+const SIGNS = /[\u0080-\u2e7f]/g;
+
+// Every character of one kind in the sources, outside the tests and the comments that stand on lines of their own. The noise of the
+// scrambled letters is left out, because it is only painted and any font will do for it.
+function used(kind: RegExp) {
   const characters = new Set<string>();
   for (const name of readdirSync(join(ROOT, 'src'), { recursive: true, encoding: 'utf8' })) {
-    if (!/\.(ts|tsx|json)$/.test(name) || name.includes('.test.')) continue;
+    if (!/\.(ts|tsx|json)$/.test(name) || name.includes('.test.') || name.endsWith('text-fx.ts')) continue;
     const text = readFileSync(join(ROOT, 'src', name), 'utf8').replace(/^\s*(?:\/\/|\{?\/\*).*$/gm, '');
-    for (const character of text.match(/[\u2e80-\u9ffe\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/g) ?? []) characters.add(character);
+    for (const character of text.match(kind) ?? []) characters.add(character);
   }
   return characters;
 }
 
 describe('the site’s own font files', () => {
   it('hold every Chinese character that the site uses; if not, run src/fonts/build_site_fonts.py again', () => {
-    const characters = [...used()];
+    const characters = [...used(CHINESE)];
     expect(characters.length).toBeGreaterThan(900);
     for (const [family, codes] of held()) expect({ family, missing: characters.filter((character) => !codes.has(character.codePointAt(0)!)).join('') }).toEqual({ family, missing: '' });
+  });
+
+  it('hold every other sign too, because Iansui stands behind every other face', () => {
+    const codes = held().get('Merz Iansui')!;
+    const signs = [...used(SIGNS)];
+    expect(signs.length).toBeGreaterThan(20);
+    expect(signs.filter((sign) => !codes.has(sign.codePointAt(0)!)).join(' ')).toBe('');
   });
 
   it('are all there, and small enough for a phone', () => {

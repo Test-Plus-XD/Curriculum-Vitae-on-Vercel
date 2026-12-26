@@ -19,6 +19,17 @@ describe('fitting a title to the page', () => {
     expect(fitTitle('Pour Rice', WIDE)).toBeLessThan(fitTitle('Discord Auto-Reply for DeepSeek Harness', WIDE));
   });
 
+  // Sizes in pixels that have been looked at on the page, in a wide window and on a telephone. A change here is a change of a headline.
+  it.each([
+    ['Pour Rice', 252, 130],
+    ['NØXELIA', 224, 69],
+    ['Steam-like E-Commerce Platform', 113, 59],
+    ['計算機倫理專題簡報', 116, 105],
+  ])('sets %s in %i and %i pixels', (title, wide, phone) => {
+    const size = (box: typeof WIDE) => Math.round(Math.min(box.largest, box.width / (fitTitle(title, box) * UNIT)));
+    expect([size(WIDE), size(PHONE)]).toEqual([wide, phone]);
+  });
+
   it('keeps every project title inside the page in both languages', () => {
     for (const project of PROJECTS) {
       for (const title of [project.title.en, project.title.zh]) {

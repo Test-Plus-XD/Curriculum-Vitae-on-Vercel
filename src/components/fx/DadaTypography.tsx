@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useMemo, useRef, useState, type ElementType } from 'react';
-import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import { glyphCount, initialDisplacement, makeDisplacements, segmentText, type Displacement } from '@/lib/text-fx';
 
 const INITIAL_SEED = 1999;
@@ -13,7 +13,6 @@ interface Props {
   className?: string;
   intensity?: number;
   deconstructOnHover?: boolean;
-  scatterOnView?: boolean;
   colorShift?: boolean;
   lang?: string;
 }
@@ -27,7 +26,6 @@ export default function DadaTypography({
   className,
   intensity = 0.7,
   deconstructOnHover = true,
-  scatterOnView = false,
   colorShift = false,
   lang,
 }: Props) {
@@ -37,7 +35,6 @@ export default function DadaTypography({
   const count = useMemo(() => glyphCount(segments), [segments]);
   const displacementsRef = useRef<Displacement[]>([]);
   const cleanupRef = useRef<() => void>(() => {});
-  const hasAlignedRef = useRef(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -46,7 +43,6 @@ export default function DadaTypography({
       if (!mounted || !rootRef.current) return;
       const chars = gsap.utils.toArray<HTMLElement>('[data-dada-char]', rootRef.current);
       displacementsRef.current = makeDisplacements(count, intensity, INITIAL_SEED);
-      hasAlignedRef.current = false;
 
       if (prefersReducedMotion()) {
         gsap.set(chars, { clearProps: 'all' });
@@ -58,19 +54,9 @@ export default function DadaTypography({
         gsap.set(el, scatteredVars(d, i, colorShift));
       });
 
-      const scheduleAlign = () => {
-        if (hasAlignedRef.current) return;
-        hasAlignedRef.current = true;
-        scheduleAlignment();
-      };
-
-      if (scatterOnView) {
-        ScrollTrigger.create({ trigger: rootRef.current, start: 'top bottom-=40', once: true, onEnter: scheduleAlign });
-      } else {
-        scheduleAlign();
-      }
+      scheduleAlignment();
     },
-    { scope: rootRef, dependencies: [mounted, text, intensity, colorShift, scatterOnView], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [mounted, text, intensity, colorShift], revertOnUpdate: true },
   );
 
   // Two animation frames let the scattered state paint before the alignment starts; the 10 ms timeout is a

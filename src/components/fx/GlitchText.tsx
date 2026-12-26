@@ -15,7 +15,6 @@ export interface GlitchTextProps {
   // Milliseconds each noise glyph holds before it changes; GLITCH_GLYPH_HOLD_MS in lib/text-fx.ts unless given.
   glyphHold?: number;
   glitchOnHover?: boolean;
-  glitchOnMount?: boolean;
   glitchOnView?: boolean;
   // Load-in: the text starts as glyph noise and resolves once the page is revealed and the element is in view.
   loadIn?: boolean;
@@ -36,7 +35,6 @@ export default function GlitchText({
   speed,
   glyphHold = GLITCH_GLYPH_HOLD_MS,
   glitchOnHover = true,
-  glitchOnMount = false,
   glitchOnView = false,
   loadIn = false,
   delay = 0,
@@ -102,12 +100,6 @@ export default function GlitchText({
     overlay.style.display = 'block';
     overlay.dataset.glyphs = glitchFrame(textRef.current, 0, isChinese);
   }, [loadIn, isChinese]);
-
-  useEffect(() => {
-    if (!glitchOnMount) return;
-    const timer = window.setTimeout(run, 200 + delay);
-    return () => clearTimeout(timer);
-  }, [glitchOnMount, run, delay]);
 
   useEffect(() => {
     const root = rootRef.current;

@@ -11,7 +11,6 @@ import { PROJECT_IDS } from '@/lib/projects';
 import en from '@/messages/en.json';
 import zh from '@/messages/zh-hk.json';
 import OrbitDiagram from '../OrbitDiagram';
-import PosterArt from '../PosterArt';
 import { REPO_POSTERS } from '../posters';
 import Label from './Label';
 import AbstractStage, { type AbstractSelector } from './stage';
@@ -111,12 +110,9 @@ describe.each(LOCALES)('drawings as text (%s)', (locale) => {
 describe('labels', () => {
   const system = <OrbitDiagram core="Core" services={[{ label: 'Service' }]} clients={[{ label: 'Client', sub: 'Language' }]} />;
 
-  it('are missing from the server’s orbit diagram and generated poster, and drawn in the browser', () => {
+  it('are missing from the server’s orbit diagram, and drawn in the browser', () => {
     expect(words(serverPage(system))).toBe('');
-    expect(words(serverPage(<PosterArt seed="pourrice" label="" />))).toBe('');
-    expect(words(serverPage(<PosterArt seed="pourrice" label="A sun behind a wedge." />))).toBe('A sun behind a wedge.');
     expect(words(render(withMessages(system)).container)).toBe('CoreServiceClientLanguage');
-    expect(words(render(<PosterArt seed="pourrice" label="" />).container)).toBe('POURRICE');
   });
 
   it('are in place before a stage builds its loop, when React takes over the server’s HTML', async () => {
@@ -148,7 +144,7 @@ describe('labels', () => {
   it('are used for every word of every drawing', () => {
     const components = join(process.cwd(), 'src', 'components');
     const folders = [join('abstracts', 'works'), 'posters'];
-    const files = [...folders.flatMap((folder) => readdirSync(join(components, folder)).map((name) => join(folder, name))), 'PosterArt.tsx', 'OrbitDiagram.tsx'];
+    const files = [...folders.flatMap((folder) => readdirSync(join(components, folder)).map((name) => join(folder, name))), 'OrbitDiagram.tsx'];
     for (const file of files) expect(readFileSync(join(components, file), 'utf8'), file).not.toMatch(/<text[\s>]/);
   });
 });

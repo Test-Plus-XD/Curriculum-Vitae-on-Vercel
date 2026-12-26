@@ -101,8 +101,10 @@ export default function OpeningSequence() {
           document.removeEventListener('visibilitychange', onVisible);
           root.removeEventListener('pointerdown', skip);
         };
-        // Free both WebGL contexts: the expensive part, kept off the frame that hands over to the page.
+        // Free both WebGL contexts: the expensive part, kept off the frame that hands over to the page. Their canvases were made for this
+        // one run, so they leave the page first, which lets go of the contexts at once.
         const disposeGl = () => {
+          root.querySelectorAll('canvas').forEach((canvas) => canvas.remove());
           stage?.dispose();
           stage = null;
           poly?.dispose();

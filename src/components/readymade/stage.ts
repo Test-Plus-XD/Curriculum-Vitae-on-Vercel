@@ -11,6 +11,7 @@ import {
   type Texture,
 } from 'three';
 import { createPrintPass, type PrintOptions } from './print';
+import { releaseRenderer } from './release';
 import { roomReflection } from './room';
 
 export interface StageOptions {
@@ -115,7 +116,7 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
       });
       scene.environment?.dispose();
       print.dispose();
-      renderer.dispose();
+      releaseRenderer(renderer);
     },
   };
   stage.resize();

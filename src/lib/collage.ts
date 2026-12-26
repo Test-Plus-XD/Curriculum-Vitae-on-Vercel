@@ -62,7 +62,7 @@ export function tornClipPath(seed: number, { sides = ['top', 'bottom'], depth = 
 }
 
 export type RansomPaper = 'paper' | 'red' | 'ink' | 'news' | 'kraft' | 'bare';
-export type RansomFont = 'title' | 'display' | 'type' | 'body';
+export type RansomFont = 'title' | 'display' | 'body';
 
 export interface RansomGlyph {
   char: string;

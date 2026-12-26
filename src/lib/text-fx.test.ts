@@ -10,10 +10,13 @@ import {
   glitchGlyph,
   glyphCount,
   initialDisplacement,
-  joinSegments,
   makeDisplacements,
   segmentText,
+  type Segment,
 } from './text-fx';
+
+// Puts the segments of a text back together.
+const joinSegments = (segments: Segment[]) => segments.map((part) => (part.type === 'word' ? part.chars.join('') : part.type === 'space' ? ' ' : part.char)).join('');
 
 describe('segmentText', () => {
   it('keeps English words whole and gives spaces their own segment', () => {

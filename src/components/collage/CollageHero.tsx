@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import RansomText from './RansomText';
 import Cut from './Cut';
@@ -196,7 +196,7 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
             this.target.classList.remove('is-lifted');
           },
         });
-        return () => draggables.forEach((draggable) => draggable.kill());
+        return () => draggables.forEach(removeDraggable);
       });
       // Without full motion there is no entrance to wait for.
       markReady(root);

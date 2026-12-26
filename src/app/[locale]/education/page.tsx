@@ -14,6 +14,9 @@ import SemesterTrack from '@/components/SemesterTrack';
 import StructuredData from '@/components/StructuredData';
 import ReadymadeFigure from '@/components/readymade/ReadymadeFigure';
 
+// The year in the footer is derived from the current date, so regenerate the page daily.
+export const revalidate = 86400;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
@@ -21,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 // Education is the square's page. It stands behind the statue in the hero, then shrinks to become the last of nineteen
-// squares, one for each course, and the four semesters follow as four solid fields of colour.
+// squares, one for each course, and the four semesters follow as four torn fields, one of ink and three of paper.
 export default async function EducationPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

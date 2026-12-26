@@ -28,7 +28,11 @@ describe('the course tower', () => {
   it('keeps the capstone inside the drawing, resting on the top row', () => {
     const top = Math.min(...towerBricks(counts).map((brick) => brick.y)) - TOWER.side / 2;
     const cap = capstone(counts);
-    expect(cap.y + TOWER.cap / 2).toBeGreaterThan(top - 14);
+    // It stands tilted, so what touches the row is a corner. The corner sinks in a little, or it would seem to hover.
+    const tilt = (Math.abs(TOWER.capAngle) * Math.PI) / 180;
+    const corner = cap.y + (TOWER.cap / 2) * (Math.cos(tilt) + Math.sin(tilt));
+    expect(corner).toBeGreaterThanOrEqual(top);
+    expect(corner).toBeLessThan(top + 14);
     expect(cap.y - TOWER.cap * 0.6).toBeGreaterThan(0);
     expect(cap.x + TOWER.cap * 0.6).toBeLessThan(TOWER.width);
   });

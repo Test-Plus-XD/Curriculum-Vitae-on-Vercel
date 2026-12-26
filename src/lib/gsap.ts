@@ -41,4 +41,11 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches;
 }
 
+// Takes a draggable off its element for good. GSAP also records how fast every dragged element moves, and `kill` leaves that record
+// in place, where it would keep the whole page that the element stood in from being cleared away.
+export function removeDraggable(draggable: Draggable) {
+  draggable.kill();
+  InertiaPlugin.getByTarget(draggable.target)?.kill();
+}
+
 export { gsap, useGSAP, ScrollTrigger, Flip, DrawSVGPlugin, MotionPathPlugin, Draggable, InertiaPlugin };

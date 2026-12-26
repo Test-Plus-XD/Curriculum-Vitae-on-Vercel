@@ -8,9 +8,10 @@ import { PAGE_PATHS } from './lib/seo';
 
 /// Where an address leads before any page is involved: the language redirect, the plain-text addresses and the old names.
 
-// The rule is read from the file, because importing the proxy would start next-intl.
+// The rule is read from the file, because importing the proxy would start next-intl. It is then read as JavaScript reads it, so that a
+// backslash too few fails here and not on the live site.
 const [, written] = readFileSync(join(process.cwd(), 'src', 'proxy.ts'), 'utf8').match(/matcher: \['(.+)'\]/) ?? [];
-const matcher = [written.replace(/\\\\/g, '\\')];
+const matcher = [JSON.parse(`"${written}"`) as string];
 
 // Whether an address goes through the language redirect.
 const isRedirected = (url: string) => unstable_doesMiddlewareMatch({ config: { matcher }, nextConfig, url });
@@ -49,5 +50,11 @@ describe('addresses', () => {
       expect(getRedirectUrl(await answer(`/zh-hk/projects/gaming-ai-companion${ending}`))).toBe(`https://www.test-plus.work/zh-hk/projects/vtuberx${ending}`);
     }
     expect(getRedirectUrl(await answer('/plain/en/education'))).toBe('https://www.test-plus.work/en/education.md');
+  });
+
+  it('of plain text without a language lead to the English edition', async () => {
+    expect(getRedirectUrl(await answer('/index.md'))).toBe('https://www.test-plus.work/en.md');
+    for (const path of PAGE_PATHS.filter(Boolean)) expect(getRedirectUrl(await answer(`${path}.md`)), path).toBe(`https://www.test-plus.work/en${path}.md`);
+    for (const path of ['/en.md', '/zh-hk.md', '/en/projects.md', '/zh-hk/projects/pourrice.md']) expect(getRedirectUrl(await answer(path)), path).toBeNull();
   });
 });

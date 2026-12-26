@@ -26,6 +26,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { gsap } from '@/lib/gsap';
+import { releaseRenderer } from '../readymade/release';
 import { roomReflection } from '../readymade/room';
 import { makeSolids, type SolidShape } from './solids';
 
@@ -238,7 +239,7 @@ export async function buildPoly(
           for (const mat of ([] as (Material | undefined)[]).concat(m.material as Material | Material[] | undefined)) mat?.dispose();
         });
         environment.dispose();
-        renderer.dispose();
+        releaseRenderer(renderer);
       },
     };
     return piece;

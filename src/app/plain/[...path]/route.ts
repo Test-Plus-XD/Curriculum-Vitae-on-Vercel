@@ -23,7 +23,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pat
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
       'Content-Language': languageTag(locale),
-      // The same address gives a browser the designed page, so a cache must not mix up the two.
+      // The same address gives a browser the designed page, so a cache must never hand it this answer. The designed page cannot carry the
+      // same line, because Next writes its own; there the worst that can happen is that a program gets the designed page.
       Vary: 'Accept',
       Link: `<${pageUrl(locale, path)}>; rel="canonical"`,
     },

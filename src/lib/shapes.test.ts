@@ -4,9 +4,11 @@ import {
   POSES,
   SHAPE_POINTS,
   bestTurn,
+  canGrow,
   circleOutline,
   entranceOutline,
   fillsWindow,
+  floodOutline,
   insideOutline,
   mixOutlines,
   outlinePoints,
@@ -173,6 +175,25 @@ describe('the strip behind a photograph', () => {
     const strip = POSES.bar.outline({ ...stage, floor }, 0);
     expect(Math.max(...strip.filter((_, index) => index % 2 === 1))).toBeLessThanOrEqual(floor + 0.001);
     expect(Math.min(...strip.filter((_, index) => index % 2 === 1))).toBeLessThan(stage.box.y);
+  });
+});
+
+describe('growing into the page cover', () => {
+  const { width, height } = DESKTOP;
+
+  it('starts from a shape that can be seen and still has paper round it', () => {
+    expect(canGrow(circleOutline(width / 2, height / 2, 200), width, height)).toBe(true);
+    // Half out of the window is still in sight.
+    expect(canGrow(circleOutline(width, height / 2, 200), width, height)).toBe(true);
+    expect(canGrow(POSES.square.outline(DESKTOP, 0), width, height)).toBe(true);
+  });
+
+  it('never starts from a shape that has left the window, on any side', () => {
+    for (const [x, y] of [[-300, 400], [width + 300, 400], [700, -300], [700, height + 300]]) expect(canGrow(circleOutline(x, y, 200), width, height), `${x},${y}`).toBe(false);
+  });
+
+  it('never starts from one that already covers the window', () => {
+    expect(canGrow(floodOutline(width, height), width, height)).toBe(false);
   });
 });
 

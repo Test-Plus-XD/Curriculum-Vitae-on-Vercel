@@ -29,6 +29,8 @@ import OrbitDiagram from '@/components/OrbitDiagram';
 import StructuredData from '@/components/StructuredData';
 
 export const dynamicParams = false;
+// The year in the footer is derived from the current date, so regenerate the pages daily.
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return PROJECT_IDS.map((id) => ({ id }));

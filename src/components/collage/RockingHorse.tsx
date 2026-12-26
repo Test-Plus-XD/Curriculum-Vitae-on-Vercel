@@ -43,6 +43,10 @@ export default function RockingHorse({ beat }: { beat: string }) {
         let swingSpeed = 0;
         let running = false;
         let next = 0;
+        let width = body.offsetWidth;
+        // Whether it can be seen, and whether it ever could: it starts beyond the edge of the window and is kicked before it rides in.
+        let visible = false;
+        let arrived = false;
         gsap.set(body, { transformOrigin: CENTRE });
 
         // Prints one beat where the rocker has just come down: beside the head when it tips forward, beside the tail when back.
@@ -65,7 +69,7 @@ export default function RockingHorse({ beat }: { beat: string }) {
           // The ticket hangs from the teeth and lags behind the head.
           swingSpeed += (-42 * (swing + angle * 1.6) - 2.6 * swingSpeed) * step;
           swing += swingSpeed * step;
-          gsap.set(body, { rotation: angle, x: ((RADIUS * angle * Math.PI) / 180) * body.offsetWidth });
+          gsap.set(body, { rotation: angle, x: ((RADIUS * angle * Math.PI) / 180) * width });
           gsap.set(ticket, { rotation: swing });
           if (before !== 0 && Math.sign(before) !== Math.sign(speed) && Math.abs(angle) > AUDIBLE) strike(angle < 0, Math.abs(angle));
           if (Math.abs(angle) < 0.04 && Math.abs(speed) < 0.3 && Math.abs(swing) < 0.2) {
@@ -74,7 +78,25 @@ export default function RockingHorse({ beat }: { beat: string }) {
           }
         };
 
+        // Out of sight it stops at once and stands upright, so nobody's processor rocks a horse that nobody sees.
+        const watched = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          arrived ||= visible;
+          if (visible || !arrived || !running) return;
+          running = false;
+          angle = speed = swing = swingSpeed = 0;
+          gsap.ticker.remove(rock);
+          gsap.set(body, { rotation: 0, x: 0 });
+          gsap.set(ticket, { rotation: 0 });
+        });
+        watched.observe(root);
+        const measured = new ResizeObserver(() => {
+          width = body.offsetWidth;
+        });
+        measured.observe(body);
+
         const kick = (event: Event) => {
+          if (arrived && !visible) return;
           const force = (event as CustomEvent<number>).detail ?? 7;
           // Push it the way it is already going, or it would be stopped as often as started.
           const way = speed === 0 ? -1 : Math.sign(speed);
@@ -90,6 +112,8 @@ export default function RockingHorse({ beat }: { beat: string }) {
         return () => {
           root.removeEventListener(KICK_EVENT, kick);
           root.removeEventListener('pointerdown', press);
+          watched.disconnect();
+          measured.disconnect();
           gsap.ticker.remove(rock);
           gsap.killTweensOf(beats);
         };

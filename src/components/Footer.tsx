@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { INVITATION } from '@/lib/glance';
 import { pick } from '@/lib/i18n-text';
 import { CONTACTS, SITE, contactLabel, type ContactKind } from '@/lib/profile';
+import { PAGE_PATHS } from '@/lib/seo';
 import FooterName from './FooterName';
 import PlainLink from './PlainLink';
 import { Rip } from './collage/Paper';
@@ -51,7 +52,7 @@ export default async function Footer() {
               </li>
             ))}
             <li>
-              <PlainLink />
+              <PlainLink pages={PAGE_PATHS} />
             </li>
           </ul>
         </section>

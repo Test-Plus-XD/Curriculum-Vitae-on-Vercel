@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
-import { gsap, ScrollTrigger, Draggable, prefersReducedMotion } from '@/lib/gsap';
+import { gsap, ScrollTrigger, Draggable, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
 import { isCovered, onPageReveal } from '@/lib/reveal';
 import { createStage, type Stage } from './stage';
 import { WORKS, type WorkName } from './works';
@@ -127,7 +127,7 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
               },
               onClick: act,
             });
-            cleanups.push(() => draggable.kill());
+            cleanups.push(() => removeDraggable(draggable));
           } else {
             host.addEventListener('click', act);
             cleanups.push(() => host.removeEventListener('click', act));
