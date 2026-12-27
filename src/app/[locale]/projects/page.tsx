@@ -4,6 +4,7 @@ import { paginateEdition, PROJECTS } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
 import { getCaseFile } from '@/lib/casefiles';
 import { COUNTS } from '@/lib/glance';
+import { getYesterday } from '@/lib/yesterday';
 import { alternates } from '@/lib/seo';
 import { projectsData } from '@/lib/structured-data';
 import { CLEAN_SHEET } from '@/lib/theme-colour';
@@ -19,19 +20,6 @@ import ObjetsFigure from '@/components/objets/ObjetsFigure';
 export const revalidate = 86400;
 export const viewport = CLEAN_SHEET;
 
-// Return yesterday in Hong Kong calendar time as an ISO date for the newspaper masthead.
-function getYesterdayDate(): string {
-  const todayParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Hong_Kong',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date());
-  const dateParts = Object.fromEntries(todayParts.map(({ type, value }) => [type, value])) as Record<string, string>;
-  const yesterday = new Date(Date.UTC(Number(dateParts.year), Number(dateParts.month) - 1, Number(dateParts.day) - 1));
-  return `${yesterday.getUTCFullYear()}-${String(yesterday.getUTCMonth() + 1).padStart(2, '0')}-${String(yesterday.getUTCDate()).padStart(2, '0')}`;
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
@@ -42,7 +30,6 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('projects');
-  const issueDate = getYesterdayDate();
   // Only the facts cross to the browser: the case files themselves stay on the server.
   const facts = Object.fromEntries(PROJECTS.map((p) => [p.id, (getCaseFile(p.id)?.facts ?? p.highlights ?? []).slice(0, 4)]));
 
@@ -71,7 +58,7 @@ export default async function ProjectsPage({ params }: { params: Promise<{ local
         </Seesaw>
       </section>
 
-      <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={issueDate} />
+      <ProjectsGazette projects={PROJECTS} facts={facts} issueDate={getYesterday()} />
 
       <EditionIndex heading={t('index')} stories={stories} />
 

@@ -7,6 +7,8 @@ import { COUNTS, WISH } from '@/lib/glance';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
 import { FEATURED_IDS, getProject, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
+import { CHINESE_NAME, LATIN_NAME, LATIN_UNDER } from '@/lib/name';
+import { getYesterday } from '@/lib/yesterday';
 import { alternates } from '@/lib/seo';
 import { cvData } from '@/lib/structured-data';
 import CvSection from '@/components/CvSection';
@@ -16,9 +18,9 @@ import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
 import SheetIntro from '@/components/SheetIntro';
 import StructuredData from '@/components/StructuredData';
+import Year, { YearStamp } from '@/components/Year';
 import CollageHero from '@/components/collage/CollageHero';
 import CutUpPoem from '@/components/collage/CutUpPoem';
-import Stamp from '@/components/collage/Stamp';
 import { Tape } from '@/components/collage/Paper';
 
 // The age is derived from the current date, so regenerate the page daily.
@@ -33,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function CvPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const currentYear = new Intl.DateTimeFormat('en-HK', { timeZone: 'Asia/Hong_Kong', year: 'numeric' }).format(new Date());
+  const yesterday = getYesterday();
   const t = await getTranslations('cv');
   const tn = await getTranslations('transition');
   const th = await getTranslations('hero');
@@ -53,17 +55,11 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
   // The landing poster: the name in the page's own language, the plain facts, what he is looking for and what the dictionary says.
   const inChinese = locale === 'zh-hk';
-  // `fit` is each strip's width in its own type size (measured), and `seed` picks which papers it is cut from.
-  const latinName = [
-    { text: 'NG YU', fit: 4.3, seed: 41 },
-    { text: 'HAM', fit: 3.2, seed: 314 },
-    { text: 'BALDWIN', fit: 6.6, seed: 4617 },
-  ];
   const hero = {
     label: th('label'),
     name: `${PROFILE.name.en} ${PROFILE.name.zh}`,
-    above: inChinese ? [{ text: PROFILE.name.zh, fit: 3.6, seed: 495 }] : latinName.slice(0, 2),
-    below: inChinese ? [{ text: 'NG YU HAM', fit: 7.7, seed: 41 }, latinName[2]] : latinName.slice(2),
+    above: inChinese ? [CHINESE_NAME] : LATIN_NAME.slice(0, 2),
+    below: inChinese ? LATIN_UNDER : LATIN_NAME.slice(2),
     seal: inChinese ? null : (['吳', '宇', '涵'] as [string, string, string]),
     title: L(PROFILE.title),
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
@@ -92,7 +88,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
         <div className="cv-toolbar no-print">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
-            {`${t('document')} · ${currentYear}`}
+            {t('document')} · <Year printed={yesterday} />
           </p>
           <PrintButton />
         </div>
@@ -106,7 +102,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
             <span className="sheet-mark sheet-mark-bl no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-br no-print" aria-hidden="true" />
             <span className="sheet-stamp no-print" aria-hidden="true">
-              <Stamp ring={th('sheetRing')} centre={currentYear} sub={upper(th('numGrad'))} size={118} rotate={0} slam={false} />
+              <YearStamp ring={th('sheetRing')} printed={yesterday} sub={upper(th('numGrad'))} size={118} rotate={0} slam={false} />
             </span>
 
             <header className="cv-head" data-sheet-part="">

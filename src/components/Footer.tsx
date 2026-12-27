@@ -3,8 +3,10 @@ import { WISH } from '@/lib/glance';
 import { pick } from '@/lib/i18n-text';
 import { CONTACTS, SITE, contactLabel, type ContactKind } from '@/lib/profile';
 import { PAGE_PATHS } from '@/lib/seo';
+import { getYesterday } from '@/lib/yesterday';
 import FooterName from './FooterName';
 import PlainLink from './PlainLink';
+import Year from './Year';
 import { Rip } from './collage/Paper';
 import MorseCodeTicker from './fx/MorseCodeTicker';
 import { Github, Linkedin, MessageCircle, Phone, Youtube } from './icons';
@@ -32,7 +34,6 @@ export default async function Footer() {
   const tn = await getTranslations('nav');
   const locale = await getLocale();
   const email = CONTACTS.find((contact) => contact.kind === 'email')!;
-  const year = new Date().getFullYear();
 
   return (
     <footer className="site-footer no-print">
@@ -82,7 +83,10 @@ export default async function Footer() {
       </div>
       <FooterName />
       <p className="footer-base">
-        <span>{`© ${year} NG Yu Ham Baldwin 吳宇涵`}</span> <span>{t('built')}</span>{' '}
+        <span>
+          © <Year printed={getYesterday()} /> NG Yu Ham Baldwin 吳宇涵
+        </span>{' '}
+        <span>{t('built')}</span>{' '}
         <a href={SITE.source} target="_blank" rel="noopener noreferrer">
           {t('source')}
         </a>

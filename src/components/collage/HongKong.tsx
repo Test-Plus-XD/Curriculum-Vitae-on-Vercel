@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { useYesterday } from '@/lib/useYesterday';
 import { ArrowRight } from '../icons';
 import TransitionLink from '../transition/TransitionLink';
 
@@ -19,19 +20,21 @@ const HOLE = Array.from({ length: 21 }, (_, cut) => {
 });
 const PUNCHED = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${HOLE.join(', ')})`;
 
-// A tram ticket: a slip of thin paper overprinted in red, with its fare stage punched out. Decorative.
-export function TramTicket() {
+// A bus ticket: a slip of thin paper overprinted in red, with its fare stage punched out. Its number is made of the year in which Dada was born and
+// the present one. Decorative.
+export function BusTicket() {
+  const year = useYesterday('').slice(0, 4);
   return (
-    <div className="tram-ticket" aria-hidden="true" style={{ clipPath: PUNCHED }}>
-      <span className="tram-ticket-edge">{STAGES.map((stage) => <i key={stage} data-glyphs={stage} />)}</span>
-      <span className="tram-ticket-body">
-        <b lang="zh-HK" data-glyphs="電車" />
-        <small data-glyphs="TRAM TICKET" />
+    <div className="bus-ticket" aria-hidden="true" style={{ clipPath: PUNCHED }}>
+      <span className="bus-ticket-edge">{STAGES.map((stage) => <i key={stage} data-glyphs={stage} />)}</span>
+      <span className="bus-ticket-body">
+        <b lang="zh-HK" data-glyphs="巴士" />
+        <small data-glyphs="BUS TICKET" />
         <strong lang="zh-HK" data-glyphs="單程" />
         <small data-glyphs="SINGLE" />
-        <em data-glyphs="№ 19162026" />
+        <em data-glyphs={`№ 1916${year}`} />
       </span>
-      <span className="tram-ticket-edge">{STAGES.map((stage) => <i key={stage} data-glyphs={stage + 8} />)}</span>
+      <span className="bus-ticket-edge">{STAGES.map((stage) => <i key={stage} data-glyphs={stage + 8} />)}</span>
     </div>
   );
 }

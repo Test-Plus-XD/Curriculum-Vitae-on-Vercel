@@ -23,8 +23,8 @@ export const ALIVE_MS = 10000;
 /// that hides something in favour of an entrance: the baked prints then stand in the places of the 3D pieces.
 ///
 /// When the title sequence plays, `<html>` gets `data-opening="on"` (CSS shows the overlay and locks the scroll) and `data-cover="on"`, so every
-/// entrance animation waits for the opening's `fx:reveal`. It also preloads the two images the overlay paints first. Any error
-/// leaves the page as it is: no opening. The body is a plain function body (it returns early) so tests can run it against stubs.
+/// entrance animation waits for the opening's `fx:reveal`. It also preloads the picture of the creased paper, which is due after a second. Any
+/// error leaves the page as it is: no opening. The body is a plain function body (it returns early) so tests can run it against stubs.
 export const OPENING_GATE_BODY = `
 var h = document.documentElement;
 var q = /[?&]intro=([01])(?:&|$)/.exec(location.search);
@@ -47,13 +47,11 @@ if (q) {
 if (!play) return;
 h.setAttribute('data-opening', 'on');
 h.setAttribute('data-cover', 'on');
-['/images/opening/paper-crease.webp', '/images/opening/hand.webp'].forEach(function (href) {
-  var link = document.createElement('link');
-  link.rel = 'preload';
-  link.as = 'image';
-  link.href = href;
-  document.head.appendChild(link);
-});
+var link = document.createElement('link');
+link.rel = 'preload';
+link.as = 'image';
+link.href = '/images/opening/paper-crease.webp';
+document.head.appendChild(link);
 `;
 
 export const OPENING_GATE = `(function(){try{${OPENING_GATE_BODY.replace(/\s*\n\s*/g, ' ')}}catch(e){}})();`;

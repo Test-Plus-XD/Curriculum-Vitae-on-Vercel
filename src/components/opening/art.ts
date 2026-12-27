@@ -1,189 +1,201 @@
-import { tornCirclePath, tornPolygonPath, tornSlab } from '@/lib/collage';
+import { rng, tornCirclePath, tornPolygonPath, tornSlab } from '@/lib/collage';
+import { BREADTH, type Frame, type Poster } from './layout';
 
-// Coordinates for the opening's two printed compositions. Scene A (the constructivist poster) is drawn in a
-// 1600 × 900 view box around the nucleus `N`; scene B (the collage the hand rises into) in its own 1600 × 900
-// box. Every scrap is torn by a fixed seed, so server and client draw the same paper.
+/// The flat paper of the opening's two scenes, as SVG paths. The poster is cut to fit the window it plays in (layout.ts); Kwun Tong is drawn once, on
+/// a baseline of its own, and set on the lower edge at the size that the layout gives it. Every tear has a fixed seed, so it is always the same one.
 
-export const VIEW_W = 1600;
-export const VIEW_H = 900;
-export const WIDE_VIEWBOX = `0 0 ${VIEW_W} ${VIEW_H}`;
-// Portrait screens see a narrower, taller window onto scene A, so the whole poster fits the width.
-export const TALL_VIEWBOX = '370 -430 860 1720';
+type Corner = [number, number];
 
-// The nucleus: every scene-A shape is placed relative to this point.
-export const N = { x: 800, y: 430 };
-
-type P = [number, number];
-const poly = (points: P[], seed: number, depth = 3.5, step = 18) => tornPolygonPath(points, seed, depth, step);
-
-// Rotate a list of points about the origin by `deg`.
-function turn(points: P[], deg: number): P[] {
-  const a = (deg * Math.PI) / 180;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return points.map(([x, y]) => [x * c - y * s, x * s + y * c]);
+// A torn scrap: its printed face, and the white core of the paper that shows here and there along the tear.
+export interface Scrap {
+  face: string;
+  core: string;
 }
 
-function shift(points: P[], dx: number, dy: number): P[] {
-  return points.map(([x, y]) => [x + dx, y + dy]);
+// A scrap of the poster, which begins as a clean shape in flat ink and is only paper once the pen has struck.
+export interface Twin extends Scrap {
+  clean: string;
 }
 
-// An annular arc (a thick C) of mid-radius r and thickness w, from a0 to a1 degrees.
-function arcBand(r: number, w: number, a0: number, a1: number, steps = 40): P[] {
-  const outer: P[] = [];
-  const inner: P[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = ((a0 + ((a1 - a0) * i) / steps) * Math.PI) / 180;
-    outer.push([Math.cos(a) * (r + w / 2), Math.sin(a) * (r + w / 2)]);
-    inner.push([Math.cos(a) * (r - w / 2), Math.sin(a) * (r - w / 2)]);
-  }
-  return [...outer, ...inner.reverse()];
+// A line, for whatever is drawn on the houses or stands before them.
+export interface Stroke {
+  d: string;
+  width: number;
+  dash?: string;
 }
 
-// A full ellipse as an SVG path (one stroke, so DrawSVG can draw it in).
-export function ellipse(rx: number, ry: number) {
-  return `M ${-rx},0 a ${rx},${ry} 0 1,0 ${rx * 2},0 a ${rx},${ry} 0 1,0 ${-rx * 2},0`;
+const torn = (corners: Corner[], seed: number, depth = 4, step = 18): Scrap => ({
+  face: tornPolygonPath(corners, seed, depth, step),
+  core: tornPolygonPath(corners, seed + 77, depth * 1.5, step * 1.4),
+});
+
+// The clean outlines: straight from corner to corner, and round.
+const outline = (corners: Corner[]) => `M${corners.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}Z`;
+const round = (radius: number) => `M${-radius} 0a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
+const twin = (corners: Corner[], seed: number, depth: number, step: number): Twin => ({ clean: outline(corners), ...torn(corners, seed, depth, step) });
+
+// Turns corners about the origin, by an angle in degrees.
+function turned(corners: Corner[], degrees: number): Corner[] {
+  const angle = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  return corners.map(([x, y]) => [x * cos - y * sin, x * sin + y * cos]);
 }
 
-// ------------------------------------------------------------------ scene A: the morph (hard cuts)
-export const MORPH = {
-  // The two discs that part as the lamp comes up.
-  inkDisc: tornCirclePath(30, 101, 2.5),
-  redDot: tornCirclePath(13, 102, 1.5),
-  // A red lightning bolt (zig-zag) beside the disc.
-  bolt: poly(shift([[-18, -70], [26, -10], [4, -6], [30, 64], [-22, -2], [0, -6]], 40, 4), 103, 2.5, 12),
-  sliver: poly([[-6, -60], [12, -4], [-2, 0], [10, 58], [-12, 2], [0, -2]], 104, 2, 12),
-  triangle: poly([[-70, 0], [46, -64], [46, 64]], 105, 3.5),
-  goldSliver: poly([[34, -26], [96, -42], [52, 4]], 106, 2.5, 12),
-  square: poly(turn([[-64, -64], [64, -64], [64, 64], [-64, 64]], -15), 107, 3.5),
-  goldTriangle: poly([[56, -18], [128, -10], [84, 22]], 108, 2.5, 12),
-  spike: poly([[-118, -132], [-70, -96], [-104, -150]], 109, 1.5, 10),
+const box = (width: number, height: number): Corner[] => [
+  [-width / 2, -height / 2],
+  [width / 2, -height / 2],
+  [width / 2, height / 2],
+  [-width / 2, height / 2],
+];
+
+// A thick C, from one angle to the other in degrees, clockwise as SVG counts them.
+function bow(inner: number, outer: number, from: number, to: number): Corner[] {
+  const steps = 44;
+  const along = (radius: number) =>
+    Array.from({ length: steps + 1 }, (_, step): Corner => {
+      const angle = ((from + ((to - from) * step) / steps) * Math.PI) / 180;
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius];
+    });
+  return [...along(outer), ...along(inner).reverse()];
+}
+
+/// What is flat on the poster, which in the first second is everything. All but the bar is drawn about the middle of the ball.
+export function posterArt(frame: Frame, { ball, ring, bar, wedge, hoops }: Poster) {
+  // The first shapes are cut for the smaller ring of a wide window, and grow with it.
+  const k = ring / 236;
+  const sized = (corners: Corner[]): Corner[] => corners.map(([x, y]) => [x * k, y * k]);
+  const length = Math.hypot(ball.x, ball.y) + 700;
+  const band = ring * BREADTH;
+  return {
+    // The shapes that follow each other from cut to cut: the elements of the site's own alphabet.
+    disc: round(212 * k),
+    dot: round(58 * k),
+    line: outline(turned(box(Math.max(frame.width, frame.height) * 1.7, 96 * k), -28)),
+    bead: round(74 * k),
+    triangle: outline(sized([[-262, 176], [236, 208], [26, -262]])),
+    square: outline(turned(sized(box(332, 332)), -11)),
+    // Lissitzky's wedge. It lies along +x with its point at the origin and is turned about it.
+    wedge: twin([[0, 0], [-length, -length * 0.235], [-length, length * 0.215]], 203, 6, 34),
+    wedgeTurn: wedge,
+    // Nib, ring, ball and hoops in the places in which the blow will make them solid.
+    nib: `M0 0 L${-ball.r * 1.05} ${-ball.r * 0.35} Q${-ball.r * 1.8} ${-ball.r * 0.42} ${-ball.r * 2.1} ${-ball.r * 0.28} V${ball.r * 0.28} Q${-ball.r * 1.8} ${ball.r * 0.42} ${-ball.r * 1.05} ${ball.r * 0.35} Z`,
+    ball: { clean: round(ball.r), face: tornCirclePath(ball.r, 201, 3, 72), core: tornCirclePath(ball.r * 1.012, 278, 3, 50) } as Twin,
+    ring: twin(bow(ring - band, ring, 26, 336), 202, 2.5, 22),
+    hoops,
+    bar: twin(box(bar.length, 17), 208, 2.4, 34),
+  };
+}
+
+// The sun that the hand rises in front of, about its own middle. It is torn like a straight edge, for on so large a circle even teeth would show.
+export const sunArt = (radius: number) =>
+  torn(Array.from({ length: 48 }, (_, step): Corner => [Math.cos((step / 24) * Math.PI) * radius, Math.sin((step / 24) * Math.PI) * radius]), 307, 4.5, 15);
+
+// The hole that Sputnik leaves in the sun, about its middle: the black behind the paper, the flaps that were torn open and stand out around it, each with
+// a fold in the shade, and the cracks that ran ahead while the paper still held.
+export function holeArt(radius: number) {
+  const random = rng(1957);
+  const count = 9;
+  const at = (angle: number, distance: number): Corner => [Math.cos(angle) * distance, Math.sin(angle) * distance];
+  const corners = Array.from({ length: count }, (_, step) => ({
+    angle: ((step + random() * 0.5) / count) * Math.PI * 2,
+    distance: radius * (0.84 + random() * 0.24),
+  }));
+  const flaps: string[] = [];
+  const folds: string[] = [];
+  const cracks: string[] = [];
+  corners.forEach(({ angle, distance }, index) => {
+    const next = corners[(index + 1) % count];
+    const until = next.angle > angle ? next.angle : next.angle + Math.PI * 2;
+    const [from, to] = [at(angle, distance), at(until, next.distance)];
+    // Every flap leans a little to one side, as paper does that is torn in a hurry.
+    const lean = angle + (until - angle) * (0.32 + random() * 0.36);
+    const tip = at(lean, radius * (1.26 + random() * 0.3));
+    const foot = at(lean, radius * 0.86);
+    flaps.push(outline([from, tip, to]));
+    folds.push(outline([foot, tip, to]));
+    if (index % 2) return;
+    const far = radius * (1.52 + random() * 0.24);
+    cracks.push(`M${[at(angle, distance * 0.5), at(angle + 0.09, distance * 0.95), at(angle - 0.05, (distance + far) / 2), at(angle + 0.03, far)].map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`);
+  });
+  return { face: torn(corners.map(({ angle, distance }) => at(angle, distance)), 1957, 4, 16).face, flaps: flaps.join(''), folds: folds.join(''), cracks: cracks.join('') };
+}
+
+const slab = (x: number, width: number, height: number): Corner[] => [[x - width / 2, 0], [x - width / 2, -height], [x + width / 2, -height], [x + width / 2, 0]];
+// A factory block with the tank on its roof.
+const factory = (x: number, width: number, height: number): Corner[] => {
+  const [left, right] = [x - width / 2, x + width / 2];
+  return [[left, 0], [left, -height], [left + width * 0.14, -height], [left + width * 0.14, -height - 24], [left + width * 0.4, -height - 24], [left + width * 0.4, -height], [right, -height], [right, 0]];
 };
+// Rows of windows, scratched out of the ink from `low` upwards.
+const windows = (x: number, width: number, low: number, rows: number, pitch: number, thick: number, dash: string): Stroke[] =>
+  Array.from({ length: rows }, (_, row) => ({ d: `M${x - width / 2} ${-low - row * pitch}H${x + width / 2}`, width: thick, dash }));
+// How high the railway runs, and how far apart its pillars stand.
+const RAILS = 62;
+const SPAN = 128;
 
-// ------------------------------------------------------------------ scene A: the poster
-export const POSTER = {
-  nucleusR: 62,
-  nucleus: tornCirclePath(62, 201, 3),
-  // The thick ink C-ring around the nucleus, open on the right.
-  ring: poly(arcBand(176, 40, 24, 334), 202, 2.5, 22),
-  orbits: [
-    { rx: 120, ry: 206, rotate: -28, draw: '0% 82%' },
-    { rx: 214, ry: 74, rotate: 18, draw: '0% 100%' },
-    { rx: 196, ry: 86, rotate: -52, draw: '0% 100%' },
+/// Kwun Tong from the harbour, about 1,800 units wide, with its middle at the origin and the water at zero. The arm comes up in the middle.
+export const TOWN = {
+  // Lion Rock on the left, with its steep face and its long back, and Kowloon Peak on the right.
+  ridge: torn(
+    [
+      [-1150, 40], [-1150, -140], [-960, -196], [-840, -232], [-700, -204], [-560, -196], [-470, -222], [-424, -262], [-408, -344], [-384, -372], [-330, -384], [-284, -372], [-262, -336], [-206, -322], [-120, -306],
+      [-52, -274], [10, -232], [96, -236], [190, -262], [270, -300], [340, -336], [408, -388], [462, -398], [520, -368], [612, -300], [740, -240], [880, -206], [1010, -160], [1150, -146], [1150, 40],
+    ],
+    401,
+    6,
+    24,
+  ),
+  // Housing blocks in the haze.
+  far: [slab(-742, 70, 292), slab(-660, 52, 262), slab(-186, 58, 262), slab(178, 62, 276), slab(252, 48, 238), slab(640, 78, 282), slab(812, 64, 312)].map((corners, index) => torn(corners, 410 + index, 3, 20)),
+  // The shore, in ink: offices with slanting tops, factory blocks, a housing estate. The houses are low where the arm comes up, and on the right,
+  // where a strip of lettering stands behind them.
+  near: [
+    factory(-880, 176, 172),
+    [[-782, 0], [-782, -318], [-706, -350], [-706, 0]] as Corner[],
+    [[-694, 0], [-694, -262], [-624, -292], [-624, 0]] as Corner[],
+    factory(-520, 182, 156),
+    slab(-388, 66, 214),
+    factory(-262, 164, 148),
+    slab(-128, 86, 112),
+    slab(-26, 118, 88),
+    slab(92, 108, 104),
+    factory(206, 116, 176),
+    slab(352, 158, 258),
+    [[438, 0], [438, -296], [506, -330], [506, 0]] as Corner[],
+    factory(592, 160, 158),
+    factory(766, 172, 180),
+    slab(908, 92, 206),
+  ].map((corners, index) => torn(corners, 430 + index, 2.6, 22)),
+  // The quay, and the harbour under it.
+  quay: torn([[-1300, 420], [-1300, -26], [1300, -24], [1300, 420]], 450, 3, 26),
+  // The derrick of a lighter, and the tower of paper bales on the promenade.
+  masts: ['M-420 -20V-262', 'M-420 -40L-566 -286', 'M-420 -262L-566 -286', 'M-420 -262L-384 -20'].map((d): Stroke => ({ d, width: 6 })),
+  bales: [0, 1, 2, 3, 4].map((level) => torn(turned(box(38, 34), [-7, 5, -3, 9, -5][level]).map(([x, y]): Corner => [x + 236 + [0, 7, -5, 6, -2][level], y - 45 - level * 36]), 460 + level, 1.4, 12)),
+  scratches: [
+    ...windows(-880, 150, 88, 4, 22, 7, '26 8'),
+    ...windows(-744, 56, 90, 10, 22, 3, '56 0'),
+    ...windows(-659, 50, 90, 7, 22, 3, '50 0'),
+    ...windows(-520, 152, 88, 3, 22, 7, '26 8'),
+    ...windows(-262, 136, 88, 3, 22, 7, '26 8'),
+    ...windows(352, 134, 88, 8, 20, 9, '9 11'),
+    ...windows(472, 50, 90, 9, 22, 3, '50 0'),
+    ...windows(592, 130, 88, 3, 22, 7, '26 8'),
+    ...windows(766, 142, 88, 4, 22, 7, '26 8'),
+    ...windows(908, 70, 88, 6, 20, 9, '9 11'),
   ],
-  // Lissitzky's wedge: from far off the top-left corner to a point at the nucleus.
-  wedge: poly([[-10, -12], [-520, -520], [-370, -610]], 203, 4, 26),
-  // The kraft strip inside the wedge, printed with dots.
-  wedgeStrip: poly([[-28, -34], [-200, -196], [-150, -250]], 204, 2.5, 18),
-  stripes: [0, 1, 2].map((i) => ({ x1: -470 + i * 16, y1: -470 + i * 12, x2: -270 + i * 16, y2: -330 + i * 12 })),
-  triangle: poly([[-420, -250], [-300, -196], [-386, -168]], 205, 2.5, 14),
-  goldDisc: tornCirclePath(30, 206, 2),
-  goldDiscAt: { x: 392, y: -118 },
-  goldSquare: poly(turn([[-26, -26], [26, -26], [26, 26], [-26, 26]], 22), 207, 2, 12),
-  // The long ink bar with its stepped block, and the short vermilion bar that crosses it.
-  bar: poly(turn([[-440, 84], [580, 84], [580, 104], [-440, 104]], -1.6), 208, 1.8, 30),
-  barStep: poly(turn([[-170, 68], [-100, 68], [-100, 86], [-170, 86]], -1.6), 209, 1.5, 12),
-  redBar: poly(turn([[330, 104], [520, 104], [520, 124], [330, 124]], -12), 210, 1.8, 16),
-  redSquare: poly(turn([[-22, -22], [22, -22], [22, 22], [-22, 22]], 12), 211, 1.6, 10),
-  redSquareAt: { x: 448, y: 150 },
-  // 3 × 3 dial grid, top right; one dial missing, three with hands.
-  dials: Array.from({ length: 9 }, (_, i) => ({ col: i % 3, row: Math.floor(i / 3) }))
-    .filter((d) => !(d.col === 0 && d.row === 2))
-    .map((d, i) => ({ x: 470 + d.col * 62, y: -320 + d.row * 62, hand: [2, 5, 7].includes(i) ? (i * 47) % 360 : null })),
-  slugAt: { x: 540, y: 62 },
-  // Where the caption starts (left, baseline), in view-box units, and its size.
-  captionAt: { x: -410, y: 172 },
-  captionSize: 40,
-  // The rising ink wedge with its label strip, from below.
-  riser: poly([[6, 12], [-250, 560], [-110, 600]], 212, 3.5, 24),
-  riserStrip: poly([[-178, 470], [-148, 474], [-196, 560], [-226, 556]], 213, 1.5, 12),
-  // Slabs that fan in round the nucleus as the poster tilts (red, ink, kraft).
-  slabs: [
-    { d: poly([[0, -20], [1300, -360], [1300, -80]], 214, 5, 40), cls: 'op-red' },
-    { d: poly([[0, 10], [1300, 40], [1300, 360]], 215, 5, 40), cls: 'op-ink' },
-    { d: poly([[0, -6], [1300, -90], [1300, 30]], 216, 4, 40), cls: 'op-gold' },
-  ],
+  // The elevated railway before the houses, with a train on it.
+  railway: {
+    deck: torn([[-1300, -RAILS - 6], [1300, -RAILS - 6], [1300, -RAILS + 9], [-1300, -RAILS + 9]], 470, 1.6, 40),
+    pillars: Array.from({ length: 19 }, (_, index) => torn(slab((index - 9) * SPAN + 40, 17, RAILS), 480 + index, 1.4, 20)),
+    cars: Array.from({ length: 5 }, (_, index) => torn([[index * 122, -RAILS - 6], [index * 122, -RAILS - 40], [index * 122 + 117, -RAILS - 40], [index * 122 + 117, -RAILS - 6]], 520 + index, 1.4, 24)),
+    panes: { d: `M7 ${-RAILS - 25}H606`, width: 11, dash: '15 6 15 6 15 6 15 6 15 23' } as Stroke,
+  },
 };
 
-// The steel pen nib at the wedge's point (drawn pointing along +x, then turned to the wedge).
-export const NIB = {
-  body: 'M0 0 L-46 -15 C-60 -16 -72 -9 -76 0 C-72 9 -60 16 -46 15 Z',
-  slit: 'M0 0 L-38 0',
-  hole: { cx: -40, cy: 0, r: 3.2 },
-  angle: 225 + 1.5,
+// The slab that the camera passes, torn along the edges that come first and last: the ink, and the white core of the paper under it. For an upright
+// window it is laid across, which only swaps the two numbers of every corner.
+const tearSlab = (seed: number) => {
+  const across = tornSlab(seed, [1.5, 3], [97, 98.5], 13, 34);
+  return { across, up: across.replace(/(calc\([^)]*\)) ([\d.]+%)/g, '$2 $1') };
 };
-
-// ------------------------------------------------------------------ scene B: the collage
-// Shukhov's hyperboloid radio tower as straight lattice lines (Moscow, 1922).
-export function shukhovLines(cx: number, top: number, bottom: number, rTop: number, rBottom: number, count = 18) {
-  const lines: { x1: number; y1: number; x2: number; y2: number }[] = [];
-  for (let k = 0; k < count; k++) {
-    const a = (k / count) * Math.PI * 2;
-    for (const dir of [1, -1]) {
-      lines.push({
-        x1: cx + Math.cos(a) * rBottom,
-        y1: bottom,
-        x2: cx + Math.cos(a + dir * 1.15) * rTop,
-        y2: top,
-      });
-    }
-  }
-  // Horizontal rings, seen edge-on.
-  for (let k = 1; k < 6; k++) {
-    const y = bottom + ((top - bottom) * k) / 6;
-    const r = rBottom + ((rTop - rBottom) * k) / 6 - Math.sin((k / 6) * Math.PI) * 6;
-    lines.push({ x1: cx - r, y1: y, x2: cx + r, y2: y });
-  }
-  return lines.map((l) => ({ x1: Math.round(l.x1 * 10) / 10, y1: l.y1, x2: Math.round(l.x2 * 10) / 10, y2: l.y2 }));
-}
-
-// A cog wheel outline with `teeth` teeth.
-export function cogPath(r: number, teeth: number, depth: number) {
-  const pts: string[] = [];
-  const steps = teeth * 4;
-  for (let i = 0; i < steps; i++) {
-    const a = (i / steps) * Math.PI * 2;
-    const rr = i % 4 < 2 ? r : r - depth;
-    pts.push(`${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)}`);
-  }
-  return `M${pts.join('L')}Z`;
-}
-
-export const COLLAGE = {
-  labelStrip: poly([[300, -80], [352, -80], [352, 980], [300, 980]], 301, 2, 30),
-  thinStrip: poly([[376, -80], [390, -80], [390, 980], [376, 980]], 302, 1.2, 40),
-  kraftTop: poly([[470, 28], [700, 28], [700, 96], [470, 96]], 303, 2.5, 20),
-  printPanel: poly([[460, 90], [744, 90], [744, 352], [460, 352]], 304, 3, 20),
-  kraftFrame: poly([[706, 78], [1028, 78], [1028, 470], [706, 470]], 305, 3, 22),
-  redPanel: poly([[748, 34], [1200, 34], [1200, 468], [748, 468]], 306, 3.5, 22),
-  sun: tornCirclePath(26, 307, 2),
-  sunAt: { x: 1030, y: 70 },
-  bigType: { x: 1150, y: 40 },
-  inkEdgeL: poly([[1188, -80], [1214, -80], [1214, 980], [1188, 980]], 308, 1, 40),
-  towerStrip: poly([[1214, -80], [1336, -80], [1336, 980], [1214, 980]], 309, 2, 30),
-  inkEdgeR: poly([[1336, -80], [1362, -80], [1362, 980], [1336, 980]], 310, 1, 40),
-  cogPanel: poly([[1360, -80], [1680, -80], [1680, 352], [1360, 352]], 311, 3, 24),
-  band: poly([[-80, 700], [1680, 330], [1680, 430], [-80, 812]], 312, 4, 34),
-  cloud:
-    'M478 622 C470 576 520 560 548 578 C556 532 618 524 640 562 C664 530 724 540 726 590 C760 588 774 630 746 652 L746 700 L478 700 Z',
-  swoosh: 'M548 412 C590 380 640 384 668 418 C640 404 600 404 548 412 Z',
-  // Hong Kong skyline in the cloud: Bank of China Tower facets, IFC, and the rest.
-  skyline: [
-    'M492 700 V660 H508 V700 Z',
-    'M512 700 V640 H526 V700 Z',
-    'M530 700 V600 L548 572 L566 600 V700 Z', // Bank of China Tower
-    'M548 572 L566 600 L530 600 Z',
-    'M572 700 V628 H590 V700 Z',
-    'M596 700 V556 Q606 540 616 556 V700 Z', // IFC
-    'M622 700 V650 H640 V700 Z',
-    'M646 700 V618 H662 V700 Z',
-    'M668 700 V664 H690 V700 Z',
-    'M696 700 V642 H712 V700 Z',
-  ],
-  tower: { cx: 760, top: 470, bottom: 920, rTop: 16, rBottom: 34 },
-  moon: { x: 1408, y: 720, r: 60 },
-  cog: { x: 236, y: 640, r: 190 },
-};
-
-// A wedge of paper in the whip band, torn along its long edges.
-export const WHIP_SLAB = tornSlab(1922, [0, 8], [96, 100], 10);
+export const SLAB = { ink: tearSlab(1922), core: tearSlab(1918) };

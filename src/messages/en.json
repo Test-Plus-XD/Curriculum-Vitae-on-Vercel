@@ -246,7 +246,7 @@
     "skip": "Skip intro",
     "caption": "NG YU HAM BALDWIN",
     "slugTop": "Curriculum vitae · Hong Kong SAR",
-    "slugBottom": "Software developer · 2026",
+    "slugBottom": "Software developer · {year}",
     "strip": "Curriculum vitae"
   }
 }

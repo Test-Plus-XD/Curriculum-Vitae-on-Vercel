@@ -1,24 +1,26 @@
 import { gsap } from '@/lib/gsap';
-import { createGlitchCycler } from '@/lib/text-fx';
-import { N, POSTER, TALL_VIEWBOX } from './art';
-import type { Camera2D, PolyPiece } from './poly';
-import { clipPathFor, pointAt, ribbonGeometry, sampleCurve, tearOffsets, type Pt } from './ribbon';
-import type { HandPiece } from './scene';
 import { LABELS } from './labels';
+import { READABLE, STRAIGHT, tableView, transformFor, type Collage, type Frame, type Passage, type Poster, type View } from './layout';
+import { RECOIL, recoil } from './recoil';
+import { clipPathFor, pointAt, ribbonGeometry, sampleCurve, tearOffsets, type Pt } from './ribbon';
+import type { Cast, OpeningSet, Views } from './set';
 
 export { LABELS };
 
-// The index fingertip in public/images/opening/hand.webp (fractions of the image), where Sputnik sat.
-const PRINT_TIP = { x: 0.454, y: 0.364 };
-
-// How long each shape of the morph holds before the next cut.
-const HOLD = 0.1;
+// The prints of the head and the hand, for whoever cannot have the solid ones.
+const PRINTS = { bust: '/images/press/hausmann.webp', print: '/images/opening/hand.webp' } as const;
+// How far the giant letters stand before the slab with the head, and the front row of houses before the hand, in units of the layout.
+const BEFORE = 300;
+const FRONT = 90;
 
 export interface OpeningEnv {
   root: HTMLElement;
-  tall: boolean;
-  zh: boolean;
-  slug: [string, string];
+  frame: Frame;
+  poster: Poster;
+  passage: Passage;
+  collage: Collage;
+  // The solid things, as soon as they are there.
+  set: () => OpeningSet | null;
   // Called once, shortly before the window opens: the page beneath may start its entrances.
   onReveal: () => void;
   // Called when the window has covered the screen.
@@ -27,386 +29,319 @@ export interface OpeningEnv {
 
 export interface Opening {
   master: gsap.core.Timeline;
-  // The virtual camera: pan (px), roll (deg), zoom. Read by the low-poly layer every frame.
-  cam: Camera2D;
-  // Attach the 3D hand if it loaded before `hand`; returns null if it is too late.
-  attachHand(factory: (master: gsap.core.Timeline) => HandPiece, host: HTMLElement): HandPiece | null;
-  // Attach the low-poly layer; its solids join if it is in time for them, Sputnik if it is before `launch`.
-  attachPoly(factory: (master: gsap.core.Timeline, cam: Camera2D, labels: typeof LABELS) => PolyPiece): PolyPiece | null;
-  // The 2D anchor for Sputnik when there is no 3D hand: a point in the fallback print's box.
-  fallbackAnchor(out: Pt): void;
+  // Draws everything as it stands at this moment, for a sequence that is held.
+  draw: () => void;
 }
 
-// The opening's master timeline: one paused, six-second timeline with labels, built against the
-// server-rendered stage. The beats follow the reference (lights up → shape morph → the poster snaps together
-// → it turns in depth → whip pan → the hand rises → Sputnik's ribbon opens a window onto the site), stretched to
-// six seconds so each beat can breathe. A virtual camera (`cam`) drifts, dollies and rolls through scene A the
-// whole time; the poster and the low-poly layer both follow it, so the flat print gains depth.
-export function buildOpening(env: OpeningEnv): Opening {
-  const { root, tall, zh } = env;
-  const L = LABELS;
-  const q = <T extends Element = Element>(name: string) => Array.from(root.querySelectorAll<T>(`[data-op="${name}"]`));
-  const one = <T extends Element = Element>(name: string) => root.querySelector<T>(`[data-op="${name}"]`)!;
-
-  // Portrait: a taller window onto scene A, so the whole poster fits the width.
-  const layers = Array.from(root.querySelectorAll<SVGSVGElement>('.op-a .op-layer'));
-  if (tall) layers.forEach((svg) => {
-    svg.setAttribute('viewBox', TALL_VIEWBOX);
-    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-  });
-
-  // Load the collage's prints only now that the opening is really playing.
-  root.querySelectorAll<SVGImageElement>('image[data-href]').forEach((img) => img.setAttribute('href', img.dataset.href!));
-  root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((img) => (img.src = img.dataset.src!));
-
-  // Map scene-A view-box points to px in the overlay (all layers share one mapping).
-  const box = root.getBoundingClientRect();
-  const ctm = layers[0].getScreenCTM();
-  const toPx = (x: number, y: number): Pt => {
-    if (!ctm) return { x: box.width / 2, y: box.height / 2 };
-    return { x: ctm.a * x + ctm.c * y + ctm.e - box.left, y: ctm.b * x + ctm.d * y + ctm.f - box.top };
-  };
-  const unit = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
-  const nucleus = toPx(N.x, N.y);
-  const origin = `${nucleus.x}px ${nucleus.y}px`;
-
-  // The caption is HTML (each letter must move on its own), laid over the poster at its view-box spot.
-  const caption = one<HTMLElement>('caption');
-  const captionAt = toPx(N.x + POSTER.captionAt.x, N.y + POSTER.captionAt.y);
-  // Portrait screens get a smaller caption, so the tracked name keeps a gutter on both sides.
-  const captionSize = POSTER.captionSize * unit * (zh ? 1.6 : 1) * (tall ? 0.82 : 1);
-  gsap.set(caption, { left: captionAt.x, top: captionAt.y - captionSize * 0.86, fontSize: captionSize });
-  const letters = q<HTMLElement>('letter');
-
-  const camEl = one<HTMLElement>('cam');
-  const sceneA = one<HTMLElement>('a');
-  const sceneB = one<HTMLElement>('b');
-  const band = one<HTMLElement>('band');
-  const plate = one<HTMLElement>('plate');
-  const ringLayer = one<SVGSVGElement>('a-ring');
-  const orbitLayer = one<SVGSVGElement>('a-orbits');
-  const orbits = q<SVGGElement>('orbit');
-  const orbitPaths = orbits.map((orbit) => Array.from(orbit.querySelectorAll<SVGPathElement>('path')));
-
-  // Initial states (before the first frame plays).
-  gsap.set([camEl, sceneA], { transformOrigin: origin });
-  gsap.set([ringLayer, orbitLayer], { transformOrigin: origin, transformPerspective: 900 });
-  gsap.set(orbitPaths.flat(), { drawSVG: '0% 0%' });
-  gsap.set(letters, { opacity: 0, y: captionSize * 0.6 });
-  gsap.set(caption, { rotation: -4, transformOrigin: '0% 100%' });
-  gsap.set(one('m-ink'), { x: -14, y: 4 });
-  gsap.set(one('m-red'), { x: 16, y: -4 });
+// The opening's master timeline: one paused timeline of five seconds with labels. The first second is a flat print: four shapes from cut to cut, and
+// then a poster with the name. A pen strikes it, the lamp goes on, and flat ink turns into solid things that throw shadows on creased paper. The sheet
+// tips back, the camera whips along a black slab, where a head looks out behind giant letters, and on to Kwun Tong, where a hand rises and tears
+// Sputnik out of the sun. It flies off, with a ribbon that opens a window onto the site.
+//
+// The timeline moves the paper by itself. For the solid things it only says from where they are looked at and what the time is; the set works out the
+// rest (set.ts). Whether paper or solid things are seen is settled at the beginning of each scene, so nothing ever changes places in view.
+export function buildOpening({ root, frame, poster, passage, collage, set, onReveal, onEnd }: OpeningEnv): Opening {
+  const beats = LABELS;
+  const { unit, tall } = frame;
+  const one = <T extends Element = HTMLElement>(name: string) => root.querySelector<T>(`[data-op="${name}"]`)!;
+  const all = <T extends Element = HTMLElement>(name: string) => Array.from(root.querySelectorAll<T>(`[data-op="${name}"]`));
+  const sheet = (name: string) => Array.from(root.querySelectorAll<HTMLElement>(`[data-sheet="${name}"]`));
+  const [sheetA, slab, lettering, sheetB, front] = ['a', 'slab', 'lettering', 'b', 'front'].map(sheet);
+  const [wide, high] = [frame.width * unit, frame.height * unit];
+  const cast: Cast = { instrument: false, head: false, hand: false };
 
   const master = gsap.timeline({ paused: true, defaults: { ease: 'soviet', duration: 0.3 } });
-  Object.entries(L).forEach(([name, at]) => master.addLabel(name, at));
-  const show = (targets: gsap.TweenTarget, at: number | string) => master.set(targets, { autoAlpha: 1 }, at);
-  const hide = (targets: gsap.TweenTarget, at: number | string) => master.set(targets, { autoAlpha: 0 }, at);
-  const revealOrbit = (index: number, at: number, duration: number) => {
-    const orbit = orbits[index];
-    if (!orbit) return;
-    show(orbit, at);
-    master.to(orbitPaths[index], { drawSVG: orbit.dataset.draw ?? '0% 100%', duration, ease: 'power2.inOut' }, at);
-  };
+  Object.entries(beats).forEach(([name, at]) => master.addLabel(name, at));
+  const show = (targets: gsap.TweenTarget, at: number) => master.set(targets, { autoAlpha: 1 }, at);
+  const hide = (targets: gsap.TweenTarget, at: number) => master.set(targets, { autoAlpha: 0 }, at);
 
   // ---------------------------------------------------------------- the camera
-  // One continuous move through scene A, so the cuts and snaps happen inside a moving shot: a slow dolly in
-  // from a wide, rolled frame while the lamp comes up, a jolt as the poster snaps together, then a long drift
-  // and roll until the whip pan takes over. Pan in px, roll in degrees, zoom as a scale.
-  const cam: Camera2D = { x: 70 * unit, y: -40 * unit, r: 4, z: 0.86 };
-  const span = Math.max(1, Math.min(box.width, box.height));
-  master
-    .to(cam, { x: -18 * unit, y: 14 * unit, r: -1.2, z: 1.02, duration: L.build - L.lamp, ease: 'sine.inOut' }, 'lamp')
-    .to(cam, { z: 1.07, duration: 0.07, ease: 'power2.out' }, 'build')
-    .to(cam, { z: 1.03, duration: 0.35, ease: 'power3.out' }, L.build + 0.07)
-    .to(cam, { x: 34 * unit, y: -12 * unit, r: 2.2, duration: L.tilt - L.build - 0.1, ease: 'sine.inOut' }, L.build + 0.1)
-    .to(cam, { z: 1.12, duration: L.tilt - L.build, ease: 'power1.in' }, L.build + 0.42)
-    .to(cam, { x: -span * 0.05, r: -3, duration: L.whip - L.tilt + 0.1, ease: 'power2.in' }, 'tilt');
-  const applyCam = () => gsap.set(camEl, { x: cam.x, y: cam.y, rotation: cam.r, scale: cam.z });
-  applyCam();
-
-  // ---------------------------------------------------------------- lights up, the discs part
-  master
-    .to([plate, sceneA], { opacity: 1, duration: 0.7, ease: 'power2.in' }, 'lamp')
-    .fromTo(one('lamp'), { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power2.out' }, 'lamp');
-  show([one('m-ink'), one('m-red')], 0.05);
-  master
-    .to(one('m-ink'), { x: -92, y: 72, duration: L.morph - L.lamp, ease: 'sine.inOut' }, 'lamp')
-    .to(one('m-red'), { x: 112, y: -62, scale: 2.3, transformOrigin: '50% 50%', duration: L.morph - L.lamp, ease: 'sine.inOut' }, 'lamp');
-
-  // ---------------------------------------------------------------- the morph: cut to cut, each shape moving
-  const cut = (at: number, off: string[], on: { name: string; x: number; y: number; r0: number; r1: number; hold?: number }[]) => {
-    off.forEach((name) => hide(one(name), at));
-    on.forEach((s) => {
-      const hold = s.hold ?? HOLD;
-      master.set(one(s.name), { autoAlpha: 1, x: s.x, y: s.y }, at);
-      master.fromTo(
-        one(s.name),
-        { rotation: s.r0, scale: 0.86 },
-        { rotation: s.r1, scale: 1, svgOrigin: `${s.x} ${s.y}`, duration: hold + 0.04, ease: 'power2.out' },
-        at,
-      );
-    });
+  // The three sheets lie on one strip. The camera goes along it, and sees each sheet from an angle of its own.
+  const camera = { at: 0 };
+  const length = tall ? frame.height : frame.width;
+  const views: Views = {
+    poster: { ...STRAIGHT },
+    head: { ...STRAIGHT, roll: tall ? 2 : 5, ...(tall ? { pitch: -9 } : { yaw: 12 }) },
+    collage: { ...STRAIGHT, roll: tall ? 0 : -5, yaw: tall ? 5 : 9 },
   };
-  const m = L.morph;
-  master.to(one('m-ink'), { x: -46, y: 48, scale: 0.6, duration: HOLD, ease: 'power2.out' }, m);
-  cut(m, [], [{ name: 'm-bolt', x: 64, y: -16, r0: -14, r1: 6 }]);
-  cut(m + HOLD, ['m-ink', 'm-red', 'm-bolt'], [{ name: 'm-sliver', x: 40, y: 8, r0: 2, r1: 22, hold: 0.07 }]);
-  cut(m + HOLD + 0.07, ['m-sliver'], [
-    { name: 'm-triangle', x: 0, y: 0, r0: -16, r1: 6 },
-    { name: 'm-gold-sliver', x: 0, y: 0, r0: -8, r1: 10 },
-  ]);
-  const sq = m + 2 * HOLD + 0.07;
-  cut(sq, ['m-triangle', 'm-gold-sliver'], [
-    { name: 'm-square', x: 54, y: 8, r0: -12, r1: 4, hold: L.build - sq },
-    { name: 'm-gold-triangle', x: 0, y: 0, r0: 0, r1: 12 },
-    { name: 'm-spike', x: 0, y: 0, r0: 0, r1: 0 },
-  ]);
-  hide([one('m-gold-triangle'), one('m-spike')], sq + HOLD);
-  // Lissitzky's wedge drives through the square.
-  show(one('wedge'), sq + HOLD);
-  master.from(one('wedge'), { x: -260, y: -260, duration: 0.14, ease: 'expo.out' }, sq + HOLD);
-
-  // ---------------------------------------------------------------- build: the poster snaps together
-  const b = L.build;
-  hide(one('m-square'), b);
-  show(one('nucleus'), b);
-  master.from(one('nucleus'), { scale: 1.7, transformOrigin: '50% 50%', duration: 0.2, ease: 'back.out(3)' }, b);
-  show(one('ring'), b);
-  master.from(one('ring'), { scale: 0.62, rotation: -40, svgOrigin: '0 0', duration: 0.26 }, b);
-  revealOrbit(0, b, 0.34);
-  show([one('bars'), one('triangle'), one('gold-disc'), one('stripes'), one('dials'), one('slug')], b);
+  const seen = (view: View, place: number): View => (tall ? { ...view, y: view.y + place - camera.at } : { ...view, x: view.x + place - camera.at });
   master
-    .from(one('bars'), { x: -320, duration: 0.22, ease: 'expo.out' }, b)
-    .from([one('triangle'), one('gold-disc')], { scale: 0.3, transformOrigin: '50% 50%', duration: 0.2, ease: 'back.out(2.5)' }, b)
-    .from(q('dial'), { scale: 0, transformOrigin: '50% 50%', duration: 0.22, ease: 'back.out(2)', stagger: { amount: 0.14, from: 'random' } }, b)
-    .from(one('stripes'), { x: -60, y: -40, duration: 0.24, ease: 'expo.out' }, b)
-    .from(one('slug'), { opacity: 0, x: 30, duration: 0.24 }, b + 0.05);
-  show(one('red-bar'), b + 0.1);
-  master.from(one('red-bar'), { x: 220, rotation: 18, transformOrigin: '50% 50%', duration: 0.22, ease: 'expo.out' }, b + 0.1);
-  // The caption tracks in, tilted, then straightens.
+    // The blow shakes the table, on which nothing had moved before.
+    .to(views.poster, { zoom: 1.035, y: 9, roll: 0.7, duration: 0.05, ease: 'power2.out' }, beats.build)
+    .to(views.poster, { zoom: 1, y: 0, roll: 0, duration: 0.11, ease: 'power2.out' }, beats.build + 0.05)
+    .to(views.poster, { ...tableView(frame, poster), duration: beats.whip - beats.turn, ease: 'sine.inOut' }, beats.turn)
+    .to(views.poster, { roll: tall ? 0 : -8, duration: beats.head - beats.whip, ease: 'power2.in' }, beats.whip)
+    .to(camera, { at: passage.stop, duration: beats.head - beats.whip + 0.1, ease: 'power3.inOut' }, beats.whip)
+    .to(views.head, { roll: tall ? -1 : -1.5, yaw: tall ? 0 : -5, pitch: tall ? 3 : 0, duration: beats.leave - beats.whip, ease: 'power3.out' }, beats.whip)
+    .to(camera, { at: passage.stop + length * (tall ? 0.024 : 0.05), duration: beats.leave - beats.head - 0.1, ease: 'none' }, beats.head + 0.1)
+    .to(views.head, { roll: tall ? 0 : -8, yaw: tall ? 0 : -12, duration: beats.hand - beats.leave, ease: 'power2.in' }, beats.leave)
+    .to(camera, { at: passage.end, duration: beats.hand - beats.leave + 0.16, ease: 'power3.inOut' }, beats.leave)
+    .to(views.collage, { roll: 0, duration: 0.36, ease: 'power3.out' }, beats.leave + 0.1)
+    .to(views.collage, { yaw: tall ? -3 : -5, pitch: -2, zoom: 1.07, duration: beats.end - beats.leave - 0.1, ease: 'sine.inOut' }, beats.leave + 0.1)
+    // The sheet gives a jerk when it tears.
+    .to(views.collage, { y: 12, duration: 0.05, ease: 'power2.out' }, beats.pull)
+    .to(views.collage, { y: 0, duration: 0.2, ease: 'power2.out' }, beats.pull + 0.05);
+
+  // ---------------------------------------------------------------- the first second: circle, line, triangle, square
+  const growth = poster.ring / 236;
+  // Cuts to a shape, which goes on moving for as long as it is seen.
+  const cut = (name: string, at: number, until: number, from: gsap.TweenVars, to: gsap.TweenVars) => {
+    show(one(name), at);
+    master.fromTo(one(name), { transformOrigin: '50% 50%', ...from }, { ...to, duration: until - at, ease: 'power2.out' }, at);
+    hide(one(name), until);
+  };
+  const [disc, line, triangle, square, over] = [0, 1, 2, 3, 4].map((beat) => beats.alphabet + ((beats.poster - beats.alphabet) / 4) * beat);
+  // The circle has been in the page since it was opened (`.op-first`), and begins to move from there.
+  hide(one('first'), disc);
+  cut('disc', disc, line, { scale: 0.86 }, { scale: 1.03 });
+  cut('dot', disc, line, { x: 420 * growth, y: -250 * growth }, { x: 214 * growth, y: -128 * growth });
+  cut('line', line, triangle, { rotation: -12 }, { rotation: 4 });
+  cut('bead', line, triangle, { x: -400 * growth, y: 20 * growth }, { x: -196 * growth, y: -86 * growth });
+  cut('triangle', triangle, square, { rotation: -18, scale: 0.88 }, { rotation: 5, scale: 1.02 });
+  cut('square', square, over, { rotation: -24, scale: 0.9 }, { rotation: 4, scale: 1 });
+
+  // ---------------------------------------------------------------- the poster, still flat
+  const wedge = one('wedge');
+  const blow = beats.build;
+  show([one('flat'), one('bar')], beats.poster);
   master
-    .to(letters, { opacity: 1, y: 0, duration: 0.28, ease: 'expo.out', stagger: gsap.utils.distribute({ amount: 0.16, from: 'start' }) }, b)
-    .to(caption, { rotation: 0, duration: 0.4, ease: 'power3.out' }, b + 0.12);
+    .fromTo(one('flat-ball'), { svgOrigin: '0 0', scale: 2.1 }, { scale: 1, duration: 0.18, ease: 'power3.out' }, beats.poster)
+    .fromTo(one('flat-ring'), { svgOrigin: '0 0', scale: 1.7, rotation: -210 }, { scale: 1, rotation: 0, duration: 0.28, ease: 'power3.out' }, beats.poster)
+    .fromTo(all('flat-hoop'), { svgOrigin: '0 0', scale: 0 }, { scale: 1, duration: 0.2, ease: 'back.out(1.7)', stagger: 0.03 }, beats.poster + 0.02)
+    .fromTo(one('bar'), { x: -frame.width }, { x: 0, duration: 0.22, ease: 'expo.out' }, beats.poster);
+  show(one('slug'), beats.poster + 0.08);
+  master.fromTo(one('slug'), { x: (poster.slug.anchor === 'end' ? 260 : -260) * unit }, { x: 0, duration: 0.2, ease: 'expo.out' }, beats.poster + 0.08);
 
-  // ---------------------------------------------------------------- breathe: the poster keeps moving
-  const br = L.breathe;
-  const breath = L.tilt - br;
-  // The shared relative turn preserves each ellipse's distinct angle from POSTER.orbits.
-  master
-    .to(one('wedge'), { rotation: -112, svgOrigin: '0 0', duration: L.scatter - br + 0.3, ease: 'sine.inOut' }, br)
-    .to(one('ring'), { rotation: 104, scale: 1.06, svgOrigin: '0 0', duration: breath, ease: 'sine.inOut' }, br)
-    .to(orbits, { rotation: '+=30', svgOrigin: '0 0', duration: breath, ease: 'none' }, br)
-    .to(one('stripes'), { x: -26, y: -18, duration: breath, ease: 'none' }, br);
-  orbits.slice(1).forEach((_orbit, index) => revealOrbit(index + 1, br + 0.3 + index * 0.2, 0.45));
-  // The gold disc and the red bar turn square (hard cuts).
-  hide(one('gold-disc'), br + 0.7);
-  show(one('gold-square'), br + 0.7);
-  master.fromTo(one('gold-square'), { rotation: 0 }, { rotation: 80, svgOrigin: '0 0', duration: breath, ease: 'none' }, br + 0.7);
-  hide(one('red-bar'), br + 0.76);
-  show(one('red-square'), br + 0.76);
-  master.fromTo(one('red-square'), { rotation: 0 }, { rotation: -60, svgOrigin: '0 0', duration: breath, ease: 'none' }, br + 0.76);
-
-  // ---------------------------------------------------------------- scatter: the name tears loose
-  const s = L.scatter;
-  master.call(() => caption.classList.add('is-torn'), undefined, s + 0.02);
-  const arc = gsap.utils.mapRange(0, Math.max(1, letters.length - 1), 214, 62);
-  const radius = 236 * unit;
-  master.to(
-    letters,
-    {
-      x: (i: number, el: HTMLElement) => nucleus.x + Math.cos((arc(i) * Math.PI) / 180) * radius - (captionAt.x + el.offsetLeft),
-      y: (i: number, el: HTMLElement) => nucleus.y + Math.sin((arc(i) * Math.PI) / 180) * radius - (captionAt.y - captionSize * 0.86 + el.offsetTop),
-      rotation: (i: number, el: HTMLElement) => arc(i) - 90 + Number(el.dataset.r ?? 0) * 3 + gsap.utils.random(-25, 25),
-      duration: 0.6,
-      ease: 'power3.out',
-      stagger: { each: 0.03, from: 'start' },
-    },
-    s,
-  );
-  // The typewritten slug scrambles into the site's glitch glyphs.
-  const slugLines = [one<SVGTSpanElement>('slug-top'), one<SVGTSpanElement>('slug-bottom')];
-  const cyclers = slugLines.map(() => createGlitchCycler(zh));
-  const scramble = { p: 1 };
-  master.to(
-    scramble,
-    {
-      p: 0,
-      duration: 0.55,
-      ease: 'none',
-      onUpdate: () => {
-        const now = performance.now();
-        slugLines.forEach((line, i) => {
-          const text = env.slug[i];
-          line.textContent = cyclers[i](text, Math.round(Array.from(text).length * scramble.p), now);
-        });
-      },
-    },
-    s,
-  );
-  show(one('riser'), s + 0.12);
-  master.from(one('riser'), { x: -260, y: 520, duration: 0.55, ease: 'expo.out' }, s + 0.12);
-
-  // ---------------------------------------------------------------- tilt: the poster turns in depth
-  const t = L.tilt;
-  // The C-band stays over the orbits for the whole tilt and drops behind them only once it has gone horizontal
-  // (the tilt below lasts 0.4 s).
-  master.set(ringLayer, { zIndex: 1 }, t + 0.4);
-  master
-    .to(ringLayer, { rotationX: 74, duration: 0.4, ease: 'power2.inOut' }, t)
-    .to(orbitLayer, { rotationY: 52, rotationX: 22, duration: 0.4, ease: 'power2.inOut' }, t)
-    .to(sceneA, { scale: 1.3, rotation: -9, duration: L.whip - t, ease: 'power2.in' }, t);
-  show(q('slab'), t + 0.06);
-  master.from(q('slab'), { rotation: 72, svgOrigin: '0 0', duration: 0.3, ease: 'expo.out', stagger: gsap.utils.distribute({ each: 0.04 }) }, t + 0.06);
-  show(one('sidebar'), t + 0.12);
-  master.from(one('sidebar'), { xPercent: -140, duration: 0.22, ease: 'expo.out' }, t + 0.12);
-  show(one('sphere-shade'), t + 0.16);
-  master.from(one('sphere-shade'), { opacity: 0, duration: 0.15, ease: 'none' }, t + 0.16);
-
-  // ---------------------------------------------------------------- whip pan to the collage
-  const w = L.whip;
-  master.to(sceneA, { xPercent: -130, duration: 0.28, ease: 'power3.in' }, w);
-  show(band, w - 0.02);
-  master.fromTo(band, { xPercent: 115, skewX: -10 }, { xPercent: -125, skewX: -4, duration: 0.36, ease: 'none' }, w - 0.02);
-  show(sceneB, w + 0.08);
-  master.fromTo(sceneB, { xPercent: 118, rotation: -9 }, { xPercent: 0, rotation: -4, duration: 0.32, ease: 'whip' }, w + 0.08);
-  hide([sceneA, band], L.collage + 0.1);
-  // Decode the page's on-screen images while the collage holds, so none of them decodes on the frame the
-  // window first shows it.
-  master.call(() => {
-    document.querySelectorAll<HTMLImageElement>('main img').forEach((img) => {
-      const r = img.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < window.innerHeight * 1.2 && img.complete) img.decode().catch(() => {});
+  // Letters differ in width, and chance picks some of the words, so whatever has to fill its place is measured: the lines of the name are as wide as the
+  // place and together no higher than that allows; the rows before the head are as wide as they may be without covering its eyes, and close together;
+  // and what the two strips beside the sun say ends above the houses.
+  const { name } = poster;
+  const lines = all('row');
+  const rows = all('giant');
+  const [sign, label] = [one('sign'), one('label')];
+  // How large the label can be if it says this, in units of the layout. Its type is 100 pixels high while it is measured.
+  const typeFor = (words: string) => {
+    label.dataset.glyphs = words;
+    return Math.min(collage.label.size, (collage.label.room * 100) / label.offsetHeight);
+  };
+  const fit = () => {
+    label.parentElement!.hidden = false;
+    gsap.set([...lines, ...rows, sign, label], { fontSize: 100 });
+    const sizes = lines.map((row) => (name.width * unit) / row.offsetWidth);
+    const pile = lines.reduce((sum, row, index) => sum + row.offsetHeight * sizes[index], 0);
+    const { width, height, y } = passage.letters;
+    // How tall a letter is, as a share of the size of its type.
+    const heights = rows.map((row) => (row.classList.contains('is-han') ? 0.92 : 0.72));
+    const types = rows.map((row, index) => Math.min((width * unit * 100) / row.offsetWidth, (height * unit) / heights[index]));
+    const length = sign.offsetHeight;
+    gsap.set(lines, { fontSize: (index: number) => 100 * sizes[index] * Math.min(1, (name.height * unit) / pile) });
+    let top = y * unit - (types[0] * heights[0]) / 2;
+    rows.forEach((row, index) => {
+      const tallness = types[index] * heights[index];
+      gsap.set(row, { fontSize: types[index], top: top + tallness / 2 });
+      // Some Cyrillic letters stand on feet, which reach below the line.
+      top += tallness + 34 * unit + (/[ДЦ]/.test(row.dataset.glyphs!) ? types[index] * 0.13 : 0);
     });
-  }, undefined, L.collage + 0.2);
+    gsap.set(sign, { fontSize: Math.min(collage.title.size * unit, (collage.title.room * unit * 100) / length) });
+    // The label says whose page this is, and what it is as well if that does not make it small.
+    let type = typeFor(label.dataset.long!);
+    if (type < collage.label.size * 0.7 || type * unit < READABLE - 0.1) type = typeFor(label.dataset.short!);
+    gsap.set(label, { fontSize: type * unit });
+    label.parentElement!.hidden = type * unit < READABLE - 0.1;
+  };
+  fit();
+  // Once more when the typefaces have come, if they are late.
+  document.fonts.ready.then(fit);
+  const letters = all('letter');
+  const own = (key: 'turn' | 'size', times = 1) => (_index: number, letter: HTMLElement) => Number(letter.dataset[key]) * times;
+  gsap.set(letters, { opacity: 0 });
+  const spread = { amount: 0.12, from: 'center' } as const;
   master
-    .fromTo(sceneB, { scale: 1 }, { scale: 1.07, duration: L.end - L.collage, ease: 'none', immediateRender: false }, 'collage')
-    .from(root.querySelectorAll('.op-tower'), { drawSVG: '50% 50%', duration: 0.5, ease: 'power2.out', stagger: { amount: 0.25 } }, 'collage');
+    .to(letters, { opacity: 1, duration: 0.001, stagger: spread }, beats.poster + 0.03)
+    .fromTo(
+      letters,
+      { y: (index: number) => (index % 2 ? -110 : 90) * unit, rotation: (index: number) => (index % 3 ? 34 : -46), scale: 1.7 },
+      { y: 0, rotation: own('turn'), scale: own('size'), duration: 0.17, ease: 'back.out(1.5)', stagger: spread },
+      beats.poster + 0.03,
+    );
 
-  // ---------------------------------------------------------------- hand: 3D if it is ready, else the print
-  const handHost = one<HTMLElement>('hand-host');
-  const handPrint = one<HTMLImageElement>('hand-print');
-  const marker = document.createElement('i');
-  marker.className = 'op-anchor';
-  handHost.appendChild(marker);
-  let attached: HandPiece | null = null;
-  let poly: PolyPiece | null = null;
-  master.call(() => {
-    if (attached) gsap.set(handHost, { autoAlpha: 1 });
-    else {
-      gsap.set(handHost, { autoAlpha: 0 });
-      gsap.set(handPrint, { autoAlpha: 1 });
-      gsap.fromTo(handPrint, { yPercent: 70 }, { yPercent: 0, duration: 0.7, ease: 'expo.out' });
-    }
-  }, undefined, 'hand');
+  // ---------------------------------------------------------------- the pen strikes, the lamp goes on, and ink becomes solid
+  show(wedge, beats.strike);
+  master
+    .fromTo(wedge, { x: -Math.hypot(poster.ball.x, poster.ball.y) }, { x: 0, duration: blow - beats.strike, ease: 'power1.in' }, beats.strike)
+    .to(wedge, { x: -poster.ball.r, duration: RECOIL, ease: recoil }, blow)
+    // From here on either the set plays, or paper stands in for it.
+    .call(() => {
+      cast.instrument = set() !== null;
+      root.dataset.scene = cast.instrument ? 'solid' : 'paper';
+      gsap.set([one('flat'), one('nib')], { autoAlpha: cast.instrument ? 0 : 1 });
+      if (!cast.instrument) gsap.fromTo(one('flat'), { svgOrigin: '0 0', scale: 0.9 }, { scale: 1, duration: 0.3, ease: 'back.out(3)' });
+    }, undefined, blow);
+  const lamp = one('lamp');
+  const paper = one('paper');
+  // Both are there from the beginning, too faint to be seen, so that the browser has painted them when they are due.
+  gsap.set([paper, lamp], { autoAlpha: 0.001 });
+  gsap.set(lamp, { xPercent: -9, yPercent: -9 });
+  master
+    .set(paper, { opacity: 1 }, blow)
+    .to(lamp, { opacity: 1, duration: 0.22, ease: 'power1.in' }, blow)
+    .to(lamp, { xPercent: 6, yPercent: 0, scale: 1.1, duration: beats.whip - blow, ease: 'sine.inOut' }, blow)
+    // The letters leap with the table.
+    .to(letters, { y: (index: number) => -(10 + (index % 3) * 9) * unit, rotation: own('turn', -1.4), duration: 0.07, ease: 'power2.out' }, blow)
+    .to(letters, { y: 0, rotation: own('turn'), duration: 0.12, ease: 'power2.in' }, blow + 0.07)
+    // Then the name tears loose, and the scraps fly past the camera.
+    .to(
+      letters,
+      {
+        x: (index: number) => (tall ? Math.sin(index * 2.4) * 260 : (index - letters.length / 2) * 34 + 180) * unit,
+        y: (index: number) => (tall ? -240 - (index % 4) * 90 : -120 - Math.sin(index * 1.9) * 190) * unit,
+        rotation: (index: number) => (index % 2 ? 1 : -1) * (50 + ((index * 37) % 90)),
+        scale: (index: number) => 1.35 + (index % 3) * 0.4,
+        duration: 0.32,
+        ease: 'power2.in',
+        stagger: { amount: 0.06, from: 'end' },
+      },
+      beats.scatter,
+    );
 
-  // ---------------------------------------------------------------- launch: Sputnik flies the ribbon
-  const sputnik = one<HTMLElement>('sputnik');
-  const rimA = one<SVGPathElement>('rim-a');
-  const rimB = one<SVGPathElement>('rim-b');
-  const rim = one<SVGSVGElement>('rim');
+  // ---------------------------------------------------------------- past the head
+  // Slab, letters and collage are shown while they still lie beyond the window, so that they are painted before they are due.
+  show([...slab, ...lettering], beats.turn);
+  show([...sheetB, ...front], beats.head);
+  hide([...sheetA], beats.head + 0.1);
+  hide([...slab, ...lettering], beats.hand + 0.16);
+  // Whoever has not arrived by the time the sheet tips back is sent for as a print; which of the two is seen is settled when the scene begins.
+  const settle = (who: 'head' | 'hand', stand: HTMLImageElement, at: number, without?: () => void) =>
+    master
+      .call(() => {
+        if (!set()?.here()[who]) stand.src = PRINTS[stand.dataset.op as keyof typeof PRINTS];
+      }, undefined, beats.turn)
+      .call(() => {
+        cast[who] = !!set()?.here()[who];
+        if (cast[who]) return;
+        gsap.set(stand, { autoAlpha: 1 });
+        without?.();
+      }, undefined, at);
+  settle('head', one<HTMLImageElement>('bust'), beats.whip);
+
+  // ---------------------------------------------------------------- Kwun Tong
+  master
+    .to(lamp, { opacity: 0.6, xPercent: 0, scale: 1, duration: 0.2 }, beats.head)
+    .fromTo(one('sun'), { y: collage.sun.r * 1.5, scale: 0.86, transformOrigin: '50% 50%' }, { y: 0, scale: 1, duration: 0.6, ease: 'expo.out' }, beats.leave + 0.12)
+    .fromTo(one('train'), { x: 330 }, { x: 40, duration: beats.end - beats.leave, ease: 'none' }, beats.leave)
+    // Decode the page's pictures while the collage holds, so that none of them does it on the frame in which the window first shows it.
+    .call(() => {
+      document.querySelectorAll<HTMLImageElement>('main img').forEach((picture) => {
+        const { top, bottom } = picture.getBoundingClientRect();
+        if (bottom > 0 && top < window.innerHeight * 1.2 && picture.complete) picture.decode().catch(() => {});
+      });
+    }, undefined, beats.hand + 0.2);
+  // The paper is dragged along until it tears, and then springs back.
+  gsap.set([one('hole'), one('crack')], { svgOrigin: '0 0' });
+  show(one('crack'), beats.pull - 0.09);
+  show(one('hole'), beats.pull);
+  master
+    .fromTo(one('crack'), { scale: 0.5 }, { scale: 1, duration: 0.09, ease: 'power2.in' }, beats.pull - 0.09)
+    .to(one('sun'), { scale: 1.03, duration: 0.09, ease: 'power2.in' }, beats.pull - 0.09)
+    .to(one('sun'), { scale: 1, duration: 0.45, ease: 'elastic.out(1, 0.4)' }, beats.pull)
+    .fromTo(one('hole'), { scale: 0.4 }, { scale: 1, duration: 0.24, ease: 'back.out(2.2)' }, beats.pull);
+  // Where there is no solid hand, its print does the same with a printed Sputnik.
+  const print = one<HTMLImageElement>('print');
+  const sputnik = one<SVGSVGElement>('sputnik');
+  const [stuck, shown] = [collage.hole, collage.world].map(({ x, y }): Pt => ({ x: x * unit, y: y * unit }));
+  settle('hand', print, beats.leave + 0.08, () => gsap.set(sputnik, { autoAlpha: 1 }));
+  const catching = { duration: 0.36, ease: 'back.out(1.9)' } as const;
+  gsap.set(print, { xPercent: -50, yPercent: -16 });
+  master
+    .fromTo(print, { x: stuck.x - shown.x, y: stuck.y - shown.y + high }, { y: stuck.y - shown.y, duration: beats.pull - beats.hand - 0.1, ease: 'expo.out' }, beats.hand)
+    .to(print, { x: 0, y: 0, ...catching }, beats.pull)
+    .fromTo(sputnik, { ...stuck, rotation: 90 }, { ...shown, rotation: 90, ...catching }, beats.pull)
+    .fromTo(one('rods'), { svgOrigin: '0 0', scale: 0 }, { scale: 1, ...catching }, beats.pull + 0.06);
+
+  // ---------------------------------------------------------------- the ball flies off, and its ribbon is a window
+  const [rimA, rimB] = [one<SVGPathElement>('rim-a'), one<SVGPathElement>('rim-b')];
+  one<SVGSVGElement>('rim').setAttribute('viewBox', `0 0 ${wide} ${high}`);
   const ribbon = { head: 0, open: 0, phase: 0 };
+  const flightWidth = Math.max(34, Math.min(wide, high) * 0.075);
   let centre: Pt[] = [];
   let tear: number[] = [];
   let focus: Pt = { x: 0, y: 0 };
-  const launchAt: Pt = { x: 0, y: 0 };
-  const W = root.clientWidth;
-  const H = root.clientHeight;
-  const flightWidth = Math.max(26, Math.min(W, H) * 0.045);
-  let toCentre = (_p: number): Pt => focus;
+  let toCentre = (_share: number): Pt => focus;
+  const place = (at: Pt, angle: number) => gsap.set(sputnik, { x: at.x, y: at.y, rotation: (angle * 180) / Math.PI });
+
+  master
+    .call(() => {
+      const from = (cast.hand && set()?.seat()) || shown;
+      // Up and away to the left, round in a wide hook, and out along the bottom past the hand.
+      centre = sampleCurve(
+        [
+          from,
+          { x: from.x - wide * 0.12, y: Math.max(high * 0.06, from.y - high * 0.18) },
+          { x: wide * (tall ? 0.24 : 0.3), y: high * 0.11 },
+          { x: wide * (tall ? 0.1 : 0.14), y: high * 0.46 },
+          { x: wide * 0.34, y: high * 0.8 },
+          { x: wide * 0.74, y: high * 0.91 },
+          { x: wide * 1.12, y: high * 0.76 },
+        ],
+        120,
+      );
+      tear = tearOffsets(centre.length, 1957, 9);
+      focus = pointAt(centre, 0.42);
+      toCentre = gsap.utils.interpolate({ x: focus.x, y: focus.y }, { x: wide / 2, y: high / 2 });
+    }, undefined, beats.launch)
+    .to(ribbon, { head: 0.62, duration: beats.window - beats.launch, ease: 'power1.in' }, beats.launch)
+    .to(ribbon, { phase: 2.2, duration: beats.end - beats.launch, ease: 'none' }, beats.launch)
+    .to(sputnik, { scale: 0.5, duration: 0.3 }, beats.launch)
+    .call(onReveal, undefined, beats.reveal)
+    .to(ribbon, { head: 1, duration: beats.end - beats.window, ease: 'power1.inOut' }, beats.window)
+    .to(ribbon, { open: 1, duration: beats.end - beats.window, ease: 'power1.in' }, beats.window)
+    // A last fade, in case a corner of the screen is still papered over.
+    .to(root, { opacity: 0, duration: 0.12, ease: 'none' }, beats.end - 0.12)
+    .call(onEnd, undefined, beats.end);
 
   const drawRibbon = () => {
-    if (!centre.length) return;
-    const open = ribbon.open;
-    const frame = ribbonGeometry(centre, {
+    const { open } = ribbon;
+    const drawn = ribbonGeometry(centre, {
       head: ribbon.head,
-      width: (u) => (flightWidth + open * open * flightWidth * 3) * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + u * 0.94)), 0.7),
+      width: (share) => (flightWidth + open * open * flightWidth * 3) * Math.sin(Math.PI * Math.min(1, 0.06 + share * 0.94)) ** 0.6,
       // The paper untwists as the camera moves in, so the window has no edge-on knots left to hide behind.
-      twist: (u) => Math.max(0, 1 - open * 3) * (u * 2.6 + ribbon.phase) * Math.PI,
-      rim: 9,
+      twist: (share) => Math.max(0, 1 - open * 3) * (share * 2.2 + ribbon.phase) * Math.PI,
+      rim: Math.max(7, flightWidth * 0.14),
       tear,
       focus,
       to: toCentre(Math.min(1, open * 1.6)),
-      scale: 1 + Math.pow(open, 1.2) * 15,
+      scale: 1 + open ** 1.2 * 15,
     });
-    root.style.clipPath = frame.hole ? clipPathFor(W, H, frame.hole) : '';
-    rimA.setAttribute('d', frame.faceA);
-    rimB.setAttribute('d', frame.faceB);
+    root.style.clipPath = drawn.hole ? clipPathFor(wide, high, drawn.hole) : '';
+    rimA.setAttribute('d', drawn.faceA);
+    rimB.setAttribute('d', drawn.faceB);
     const head = pointAt(centre, ribbon.head);
-    if (poly) poly.fly(head.x, head.y, head.angle);
-    else gsap.set(sputnik, { x: head.x - 60, y: head.y - 30, rotation: (head.angle * 180) / Math.PI });
+    if (cast.hand) set()?.fly(head, head.angle);
+    else place(head, head.angle);
   };
 
-  master.call(() => {
-    rim.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    if (attached) {
-      // Read the point back through a marker, so scene B's tilt and scale are taken into account.
-      attached.anchor(launchAt);
-      marker.style.left = `${launchAt.x}px`;
-      marker.style.top = `${launchAt.y}px`;
-      const r = marker.getBoundingClientRect();
-      launchAt.x = r.left - box.left;
-      launchAt.y = r.top - box.top;
-    } else opening.fallbackAnchor(launchAt);
-    // Up and away to the left, round in a wide hook, and out along the bottom past the hand.
-    const control: Pt[] = [
-      launchAt,
-      { x: launchAt.x - W * 0.12, y: Math.max(H * 0.06, launchAt.y - H * 0.2) },
-      { x: W * (tall ? 0.24 : 0.3), y: H * 0.12 },
-      { x: W * (tall ? 0.08 : 0.14), y: H * 0.46 },
-      { x: W * 0.34, y: H * 0.82 },
-      { x: W * 0.74, y: H * 0.93 },
-      { x: W * 1.12, y: H * 0.78 },
-    ];
-    centre = sampleCurve(control, 120);
-    tear = tearOffsets(centre.length, 1957, 7);
-    focus = pointAt(centre, 0.42);
-    toCentre = gsap.utils.interpolate({ x: focus.x, y: focus.y }, { x: W / 2, y: H / 2 });
-    // The printed 2D Sputnik only flies if the low-poly one is not there.
-    if (!poly) gsap.set(sputnik, { autoAlpha: 1 });
-  }, undefined, 'launch');
-  gsap.set(sputnik, { transformOrigin: '60px 30px' });
-  master
-    .to(ribbon, { head: 0.6, duration: L.window - L.launch, ease: 'power1.in' }, 'launch')
-    .to(ribbon, { phase: 2.4, duration: L.end - L.launch, ease: 'none' }, 'launch')
-    .call(env.onReveal, undefined, 'reveal')
-    .to(ribbon, { head: 1, duration: L.end - L.window, ease: 'power1.inOut' }, 'window')
-    .to(ribbon, { open: 1, duration: L.end - L.window, ease: 'power1.in' }, 'window')
-    // A last fade, in case a corner of the screen is still papered over.
-    .to(root, { opacity: 0, duration: 0.14, ease: 'none' }, L.end - 0.14)
-    .call(env.onEnd, undefined, 'end');
-
-  // Once per frame, after every child has rendered (children render in start order, not insertion order):
-  // move the camera and draw the ribbon.
-  master.eventCallback('onUpdate', () => {
+  // Everything that has to happen in the same frame, after the timeline has moved all its parts.
+  const draw = () => {
     const now = master.time();
-    if (now <= L.collage + 0.1) applyCam();
-    if (now >= L.launch && now <= L.end) drawRibbon();
-  });
-
-  const opening: Opening = {
-    master,
-    cam,
-    attachHand(factory, host) {
-      if (master.time() >= L.hand - 0.05 && master.isActive()) return null;
-      attached = factory(master);
-      gsap.set(host, { autoAlpha: 0 });
-      return attached;
-    },
-    attachPoly(factory) {
-      if (master.time() >= L.launch - 0.05 && master.isActive()) return null;
-      poly = factory(master, cam, L);
-      return poly;
-    },
-    fallbackAnchor(out) {
-      // Where the index fingertip is in the baked print (fractions of the image), placed as object-fit:
-      // contain, bottom-aligned.
-      const r = handPrint.getBoundingClientRect();
-      const nw = handPrint.naturalWidth || 605;
-      const nh = handPrint.naturalHeight || 900;
-      const k = Math.min(r.width / nw, r.height / nh);
-      out.x = r.left - box.left + (r.width - nw * k) / 2 + nw * k * PRINT_TIP.x;
-      out.y = r.top - box.top + (r.height - nh * k) + nh * k * PRINT_TIP.y;
-    },
+    const depth = now < blow ? 'flat' : 'deep';
+    if (root.dataset.depth !== depth) root.dataset.depth = depth;
+    if (depth === 'flat') return;
+    const looks = { poster: seen(views.poster, 0), head: seen(views.head, passage.stop), collage: seen(views.collage, passage.end) };
+    const lay = (parts: HTMLElement[], view: View, rise = 0) => {
+      const transform = transformFor(frame, view, rise);
+      parts.forEach((part) => (part.style.transform = transform));
+    };
+    lay(sheetA, looks.poster);
+    lay(slab, looks.head);
+    lay(lettering, looks.head, BEFORE);
+    lay(sheetB, looks.collage);
+    lay(front, looks.collage, collage.rise + FRONT);
+    if (centre.length && now >= beats.launch) drawRibbon();
+    const things = set();
+    if (!things) return;
+    things.update(now, looks, cast);
+    things.render();
   };
-  return opening;
+  master.eventCallback('onUpdate', draw);
+  return { master, draw };
 }

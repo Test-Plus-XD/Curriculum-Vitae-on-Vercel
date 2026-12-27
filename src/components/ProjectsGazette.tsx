@@ -24,6 +24,7 @@ import {
   type Project,
 } from '@/lib/projects';
 import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
+import { useYesterday } from '@/lib/useYesterday';
 import { parseYouTube } from '@/lib/youtube';
 import InlineVideo from './InlineVideo';
 import TransitionLink from './transition/TransitionLink';
@@ -314,7 +315,8 @@ function copyPage(page: HTMLElement): HTMLElement {
 // into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
 // the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
 // The paper itself is newsprint by day and light grey at night.
-export default function ProjectsGazette({ projects, facts, issueDate }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
+export default function ProjectsGazette({ projects, facts, issueDate: printed }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
+  const issueDate = useYesterday(printed);
   const locale = useLocale();
   const t = useTranslations('projects');
   const [view, setView] = useState<View>({ section: 'all', page: 0 });

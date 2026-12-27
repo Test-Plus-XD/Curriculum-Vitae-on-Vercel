@@ -13,8 +13,8 @@ vi.mock('../transition/TransitionLink', () => ({ default: ({ children }: { child
 const poster = {
   label: 'Poster',
   name: 'Ada',
-  above: [{ text: 'AD', fit: 2, seed: 1 }],
-  below: [{ text: 'A', fit: 1, seed: 2 }],
+  above: [{ text: 'AD', fit: 2, seed: 1, lead: 1 }],
+  below: [{ text: 'A', fit: 1, seed: 2, lead: 0 }],
   seal: ['一', '二', '三'] as [string, string, string],
   title: 'Developer',
   typed: 'Typed',
@@ -84,7 +84,7 @@ describe('the landing poster', () => {
     );
     const scene = ScrollTrigger.getAll().find((trigger) => trigger.trigger === container.querySelector('.collage-hero'))?.animation;
     expect(scene).toBeDefined();
-    const parts = ['[data-half="above"]', '[data-half="below"]', '.hero-role', '.hero-scraps', '.hero-foot', '.hero-impressions'].map((name) => container.querySelector(name));
+    const parts = ['[data-half="above"]', '[data-half="below"]', '.hero-role', '.hero-scraps', '.hero-press', '.hero-foot', '.hero-impressions'].map((name) => container.querySelector(name));
     const before = parts.map(shown);
     expect(Math.min(...before)).toBeGreaterThan(0.99);
     // Twice, because a value that GSAP has recorded wrongly shows only on the way back. In between the scene is measured afresh, as after a

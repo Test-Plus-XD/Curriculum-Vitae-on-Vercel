@@ -3,7 +3,7 @@
 **Owner**: NG Yu Ham Baldwin | 吳宇涵
 
 ## Project Overview
-Bilingual (Traditional Chinese / British English) CV and portfolio built with Next.js 16 (App Router) for Vercel. The visual identity is **"Merz" — a Dada photomontage in Soviet poster colours**: Schwitters' collage, Lissitzky's red wedge and Rodchenko's red and black, printed as a cheap two-colour newspaper on torn, folded paper. Black condensed headlines, ransom letters, one museum engraving as large as a poster for each project, a rocking horse (*dada* is a child's word for one) and a few scraps of Hong Kong street print. Animated with **GSAP**; **Three.js** prints the 3D objects live as halftone cut-outs. A fresh visit opens with a six-second **title sequence**. The CV sheet itself stays formal and prints as a clean black-and-white A4 document. Every page also exists as plain Markdown, for people and programs that would rather read than look.
+Bilingual (Traditional Chinese / British English) CV and portfolio built with Next.js 16 (App Router) for Vercel. The visual identity is **"Merz" — a Dada photomontage in Soviet poster colours**: Schwitters' collage, Lissitzky's red wedge and Rodchenko's red and black, printed as a cheap two-colour newspaper on torn, folded paper. Black condensed headlines, ransom letters, one museum engraving as large as a poster for each project, a rocking horse (*dada* is a child's word for one) and a few scraps of Hong Kong street print. Animated with **GSAP**; **Three.js** prints the 3D objects live as halftone cut-outs. A fresh visit opens with a five-second **title sequence**. The CV sheet itself stays formal and prints as a clean black-and-white A4 document. Every page also exists as plain Markdown, for people and programs that would rather read than look.
 
 How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file holds the rules and the signposts.
 
@@ -17,6 +17,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 7. **Academic focus**: education and projects first; work experience brief.
 8. **Privacy**: never render the birth date (only the computed age) or the street address. The current job's clients stay unnamed everywhere in this repository, with no head counts or fleet sizes.
 9. **Readable by programs**: search engines and AI assistants must receive the owner's words and nothing else — see *Nothing random is ever text*.
+10. **No present date is written down**: whatever carries the date or the year of "now" takes it from `getYesterday()` (`src/lib/yesterday.ts`), as a newspaper does that was set last night; in a page, through `useYesterday()` or `Year`, because pages are built ahead. The dates of records and of artworks are facts and stay (tested).
 
 ## Design rules
 - **One large symbolic gesture per screen.** A picture says it once; no crowd of small effects.
@@ -24,6 +25,8 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - **Paper is torn, not drawn.** Joints between fields show a ragged edge and the white core of the paper. No rounded corners and no thin-lined cards.
 - **Nothing random is ever text.** Scrambled letters, ransom cut-outs, hoof beats and lettering inside drawings are painted: from an attribute (`data-glyphs`, drawn by a CSS pseudo-element), as an outline, or by the browser only (`Label`). The real words stand in the HTML once.
 - **Rare means loud.** Ransom letters are only for the name, the 404 and page changes.
+- **The family name leads.** NG (吳) is the largest part of the name wherever that stands in cut-out letters; `src/lib/name.ts` holds the strips, the seeds and which letters lead.
+- **Hong Kong is Kowloon here.** The owner lives around Kwun Tong, so the scraps come from there: the bus ticket, the minibus plates, Lion Rock, factory blocks, the railway on its viaduct. Nothing of Hong Kong Island (no trams, no harbour skyline, no Peak).
 - **The margins hold one sign and one press.** On the left the page's name in the other language, a huge outlined shop sign that is lit at night; on the right a pale printing press that turns with the scroll. Nothing else goes there, and nothing of it reaches the text.
 - **Old paper is for the CV, the newspaper and the scraps.** The other pages stand on a clean, flat, cool sheet, so that paper looks pasted on. At night every scrap has the grey of the newspaper; a bright one glares.
 - **The work comes before the decoration.** On Projects the title and the newspaper outweigh the readymade, whose label is one quiet line. The readymades move by themselves, but stay smaller and quieter than the work. In the light their dots are soft, because the owner could not read the numbers on them in hard ones; only the shade breaks up into crisp dots, as in a newspaper photograph. Until a living piece comes its place stays empty: the baked print is for whoever cannot have the piece, never a placeholder. Figures about a project stand in one low strip, never as a poster: the owner finds that too much self-promotion.
@@ -35,7 +38,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - next-intl 4.17 (`src/i18n/routing.ts`, `navigation.ts`, `request.ts`; locale routing in `src/proxy.ts` — Next 16's replacement for `middleware.ts`)
 - next-themes 0.4 (class strategy, `enableColorScheme={false}`)
 - **gsap 3.15 + @gsap/react 2.1** — plugins: ScrollTrigger, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia (all free, from the public `gsap` package)
-- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's hand. Everything a page opens with is sent for before React starts (`src/instrumentation-client.ts`, `readymade/ahead.ts`), and for the next page as soon as the pointer reaches its link. A piece is mounted in the first moment that disturbs nobody and makes an entrance (`readymade/useLive.ts`); its baked print shows only without WebGL, motion or JavaScript, or after 8 seconds. A sharp screen gets the full scans, any other their lighter copies (`readymade/detail.ts`). CC0 models from Poly Haven in `public/models/`, each packed into one `.glb`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
+- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's solid things. Everything a page opens with is sent for before React starts (`src/instrumentation-client.ts`, `readymade/ahead.ts`), and for the next page as soon as the pointer reaches its link. A piece is mounted in the first moment that disturbs nobody and makes an entrance (`readymade/useLive.ts`); its baked print shows only without WebGL, motion or JavaScript, or after 8 seconds. A sharp screen gets the full scans, any other their lighter copies (`readymade/detail.ts`). CC0 models from Poly Haven in `public/models/`, each packed into one `.glb`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
 - Icons are drawn for this site (`src/components/icons.tsx`); no icon package
 - @vercel/analytics, @vercel/speed-insights
 - vitest 5 + @testing-library + fast-check 5 (`npm test`; `fc.assert` returns a promise, so await it)
@@ -74,11 +77,11 @@ src/
 ├── i18n/          # routing.ts · navigation.ts · request.ts
 ├── lib/           # Data modules, pure helpers (+ *.test.ts), plain/ (the Markdown edition)
 ├── messages/      # en.json · zh-hk.json
-├── instrumentation-client.ts   # Runs before React: sends for the 3D piece that the page opens with
+├── instrumentation-client.ts   # Runs before React: sends for the opening's set, then for the 3D piece that the page opens with
 └── proxy.ts
 public/images/     # cuts/ printers' cuts, press/ baked prints of the 3D pieces, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
 public/models/     # One .glb per model, lighter copies in light/, room.bin, CREDITS.txt
-scripts/           # How the pictures were made: print_cuts, shrink_prints, paste_wall, outline_letters (Python), bake_room, bake_prints, pack_models, lighten_models with glb (Node)
+scripts/           # How the pictures were made: print_cuts, shrink_prints, paste_wall, outline_letters (Python), bake_room, bake_prints, bake_hand, pack_models, lighten_models, refine_hand with glb (Node)
 ```
 
 ## Content: where to edit
@@ -97,7 +100,7 @@ scripts/           # How the pictures were made: print_cuts, shrink_prints, past
 - **The 3D objects** → `readymade/works/` and `objets/objects.ts`. After a change to one of them, to the lights or to the print pass, bake their prints again with `scripts/bake_prints.mjs`, because a piece that comes late takes over from its print in the same pose. `scripts/pack_models.mjs` packs a downloaded glTF into one file, and `scripts/lighten_models.mjs` makes its lighter copy (tested). Every material goes through `conform()` in `readymade/print.ts`, so that all pieces share one shader program: a kind of surface that it does not know, such as glass, costs each new visitor half a second more.
 - **The room that the 3D objects reflect** → `scripts/bake_room.mjs` makes `public/models/room.bin`; run it again if an update of three.js changes its `RoomEnvironment` or its filter.
 - **Pictures for shared links** → `public/images/share/<locale>.jpg`, 1200 × 630: photographs of the landing poster (`/<locale>?intro=0`, light, header hidden, a 1600 × 840 window at 0.75 pixels to the pixel). Take them again when the poster changes.
-- **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts`.
+- **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts` (at most five seconds, the first one flat; tested); the words that the head says, one drawn by chance for each visit, are in `sayings.ts`. After a change to the hand's pose run `scripts/refine_hand.mjs` (the shade in its folds) and then `scripts/bake_hand.mjs` (its print). To look at it: `?intro=1`, with `&word=2` for the second saying and, in development, `&at=3.4` to hold a moment.
 - **Pour Rice** includes its native Swift iOS app. The old `/projects/pourrice-ios` and `/projects/gaming-ai-companion` addresses redirect permanently (`next.config.mjs`).
 - Missing information gets a JSX comment: `{/* PLACEHOLDER: … */}`. Not supplied so far: profile photo, academic awards, earlier-semester grades, exact start dates for Computer Ethics and Data Communication and Networking (marked `approximate`).
 

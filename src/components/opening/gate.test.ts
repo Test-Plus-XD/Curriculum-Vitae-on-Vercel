@@ -86,7 +86,7 @@ describe('stillness for machines', () => {
 
 describe('opening gate', () => {
   it('plays on a fresh visit from outside the site', () => {
-    expect(visit({})).toEqual({ opening: 'on', cover: 'on', preloads: 2 });
+    expect(visit({})).toEqual({ opening: 'on', cover: 'on', preloads: 1 });
     expect(visit({ referrer: 'https://www.google.com/' }).opening).toBe('on');
   });
 

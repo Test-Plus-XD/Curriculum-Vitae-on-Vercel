@@ -1,5 +1,5 @@
-// The hand that turns the gazette's pages: the opening's halftone print of the WebXR hand (a cut-out with a
-// paper margin and a red shadow plate, public/images/opening/hand.webp) pasted over the paper. It is posed by
+// The hand that turns the gazette's pages: a halftone print of the WebXR hand (a cut-out with a paper margin and
+// a red shadow plate, public/images/press/turning-hand.webp) pasted over the paper. It is posed by
 // hand, frame by frame, from the turning page, and placed by the view: the broadsheet is taller than the window
 // and its far corner swings out of sight in perspective, so the hand holds the page's free edge at a fixed
 // height on screen (where the dog-ear was clicked, or a little below the middle for the pager) and rides the

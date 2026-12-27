@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
 import { watchView } from '@/lib/reveal';
 import Cut from './Cut';
-import { TramTicket } from './HongKong';
+import { BusTicket } from './HongKong';
 
 // Sent to the horse to set it rocking; `detail` is how far it should tip, in degrees.
 export const KICK_EVENT = 'horse:kick';
@@ -22,7 +22,7 @@ const AUDIBLE = 2.4;
 const BEATS = 8;
 
 // "Dada" is what French children call a horse, and 達達 is how its hooves sound in Chinese. So whenever this one tips right over, the
-// end that lands stamps a "da" on the paper. It holds a tram ticket in its teeth, which swings a little behind it. Decorative: it
+// end that lands stamps a "da" on the paper. It holds a bus ticket in its teeth, which swings a little behind it. Decorative: it
 // stands still under reduced motion, and its beats are painted, never written.
 export default function RockingHorse({ beat }: { beat: string }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -127,7 +127,7 @@ export default function RockingHorse({ beat }: { beat: string }) {
       <div className="horse-body">
         <Cut name="horse" eager />
         <div className="horse-ticket">
-          <TramTicket />
+          <BusTicket />
         </div>
       </div>
       {Array.from({ length: BEATS }, (_, index) => (

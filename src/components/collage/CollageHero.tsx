@@ -2,6 +2,7 @@
 
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { gsap, useGSAP, Draggable, FULL_MOTION, FINE_POINTER, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
+import { LEAD, type NameStrip } from '@/lib/name';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import RansomText from './RansomText';
 import Cut from './Cut';
@@ -11,14 +12,6 @@ import { Seal, Torn } from './Paper';
 import RockingHorse, { KICK_EVENT } from './RockingHorse';
 import { PRESS_EVENT } from './press';
 import useGlide, { scrollTo } from '../fx/useGlide';
-
-// One strip of the name. `fit` is how wide its letters are in their own type size, which sets how large it can be, and
-// `seed` picks the papers and faces they are cut from.
-export interface NamePiece {
-  text: string;
-  fit: number;
-  seed: number;
-}
 
 // The dictionary's word for all this: what it sounds like, its part of speech, and its three meanings, the second with an example.
 export interface DictionaryEntry {
@@ -36,8 +29,8 @@ export interface CollageHeroProps {
   // The whole name as readable text; the letters on the poster are painted and cut in two.
   name: string;
   // The name above and below the channel that the wedge is driven through.
-  above: NamePiece[];
-  below: NamePiece[];
+  above: readonly NameStrip[];
+  below: readonly NameStrip[];
   // The name chop; left out where the name itself is already set in Chinese.
   seal: [string, string, string] | null;
   title: string;
@@ -160,7 +153,7 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
           // The hand comes in along its own finger, from beyond the edge of the window.
           .fromTo(q('.hero-hand'), { autoAlpha: 1, xPercent: 104, yPercent: -66 }, { xPercent: 0, yPercent: 0, duration: 0.3, ease: 'power2.out' }, 0.66)
           // Nothing may linger behind the CV sheet once the poster has been cleared.
-          .set(q('[data-half], .hero-scraps'), { autoAlpha: 0 }, 0.94);
+          .set(q('[data-half], .hero-scraps, .hero-press'), { autoAlpha: 0 }, 0.94);
 
         // Entrance: the two halves of the name start closed up, and the wedge splits them as it is driven in.
         // The name chop is pasted on. The Chinese poster has none, because the name itself stands there, and the lead type comes by itself.
@@ -254,23 +247,29 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
     document.getElementById('cv-sheet')?.focus({ preventScroll: true });
   };
 
-  // One half of the name; its strips share the width in proportion to how wide their letters are.
-  const half = (pieces: NamePiece[], place: 'above' | 'below') => (
-    <div className="hero-name" data-half={place} style={{ '--row': pieces.reduce((sum, piece) => sum + piece.fit, 0) } as CSSProperties}>
-      {pieces.map((piece) => (
-        <div key={piece.text} className="hero-strip" style={{ '--fit': piece.fit } as CSSProperties}>
-          <RansomText as="p" text={piece.text} seed={piece.seed} className="hero-ransom" decorative />
-        </div>
-      ))}
-    </div>
-  );
+  // A strip of its own for the family name is larger as a whole. Where it shares one with other names, its letters are.
+  const alone = ({ text, lead }: NameStrip) => lead === text.length;
 
-  // The height of all the strips one below another, as a share of the width they fill: each is as high as its own type, plus the paper round it.
-  const strips = [...above, ...below].reduce((sum, piece) => sum + PAPER_HEIGHT / piece.fit, 0);
+  // One half of the name; its strips share the width in proportion to how wide their letters are.
+  const half = (pieces: readonly NameStrip[], place: 'above' | 'below') => {
+    const row = pieces.reduce((sum, piece) => sum + piece.fit * (alone(piece) ? LEAD : 1), 0);
+    return (
+      <div className="hero-name" data-half={place} style={{ '--row': row.toFixed(2) } as CSSProperties}>
+        {pieces.map((piece) => (
+          <div key={piece.text} className={`hero-strip${alone(piece) ? ' is-lead' : ''}`} style={{ '--fit': piece.fit } as CSSProperties}>
+            <RansomText as="p" text={piece.text} seed={piece.seed} lead={alone(piece) ? 0 : piece.lead} className="hero-ransom" decorative />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // The height of all the strips one below another, as a share of the width they fill: each is as high as its largest type, plus the paper round it.
+  const strips = [...above, ...below].reduce((sum, piece) => sum + (PAPER_HEIGHT * (piece.lead && !alone(piece) ? LEAD : 1)) / piece.fit, 0);
 
   return (
     <section ref={rootRef} className="collage-hero no-print" data-shape="wedge" aria-label={label} data-fx-hide="">
-      <div ref={pinRef} className="hero-pin" data-shape-pin="" style={{ '--strips': strips.toFixed(3) } as CSSProperties}>
+      <div ref={pinRef} className="hero-pin" data-shape-pin="" style={{ '--strips': strips.toFixed(3), '--lead': LEAD } as CSSProperties}>
         <p className="sr-only">{name}</p>
         {half(above, 'above')}
         <div className="hero-channel">
@@ -279,6 +278,14 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
             <p className="hero-typed">{typed}</p>
           </div>
           <span className="hero-tip" data-shape-anchor="" aria-hidden="true" />
+          {/* The lead type prints here, clear of the name above it and below. */}
+          <div className="hero-press" aria-hidden="true">
+            <Scrap name="type">
+              <div className="lead-walk">
+                <LeadType />
+              </div>
+            </Scrap>
+          </div>
         </div>
         {half(below, 'below')}
 
@@ -303,11 +310,6 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
               <Seal chars={seal} />
             </Scrap>
           )}
-          <Scrap name="type">
-            <div className="lead-walk">
-              <LeadType />
-            </div>
-          </Scrap>
         </div>
 
         <div className="hero-foot">

@@ -11,6 +11,8 @@ interface Props {
   className?: string;
   // Defaults to a hash of the text, so the same words are always cut from the same papers.
   seed?: number;
+  // How many letters at the beginning are larger than the rest.
+  lead?: number;
   // Letters are pasted on one by one when the component enters the page.
   paste?: boolean;
   // Leaves out the readable copy, for lettering whose words already stand beside it as text.
@@ -21,14 +23,14 @@ interface Props {
 // Ransom-note lettering: each character cut from a different paper and typeface, and pasted at its own angle. The words are in
 // the page once, as readable text; the cut-outs are painted from attributes, so nobody meets the same words twice or in pieces.
 // Pointing at it makes the scraps flutter, as if someone had just breathed on the page.
-export default function RansomText({ text, as: Tag = 'span', className, seed, paste = true, decorative = false, lang }: Props) {
+export default function RansomText({ text, as: Tag = 'span', className, seed, lead = 0, paste = true, decorative = false, lang }: Props) {
   const ref = useRef<HTMLElement>(null);
   const glyphs = useMemo(() => ransomGlyphs(text, seed ?? hashSeed(text)), [text, seed]);
   const words = useMemo(() => {
-    const out: RansomGlyph[][] = [[]];
-    glyphs.forEach((g) => (g.space ? out.push([]) : out[out.length - 1].push(g)));
+    const out: (RansomGlyph & { leads: boolean })[][] = [[]];
+    glyphs.forEach((g, index) => (g.space ? out.push([]) : out[out.length - 1].push({ ...g, leads: index < lead })));
     return out.filter((w) => w.length);
-  }, [glyphs]);
+  }, [glyphs, lead]);
 
   const { contextSafe } = useGSAP(
     () => {
@@ -93,7 +95,7 @@ export default function RansomText({ text, as: Tag = 'span', className, seed, pa
                 data-r={g.rotate}
                 data-s={g.scale}
                 data-y={g.lift}
-                className={`ransom-l ransom-${g.paper} ransom-f-${g.font}`}
+                className={`ransom-l ransom-${g.paper} ransom-f-${g.font}${g.leads ? ' is-lead' : ''}`}
                 data-glyphs={g.char}
                 style={{ transform: `translateY(${g.lift}px) rotate(${g.rotate}deg) scale(${g.scale})` }}
               />

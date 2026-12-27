@@ -21,14 +21,24 @@ export interface StageOptions {
   print?: Partial<PrintOptions>;
   // At most this many device pixels for each CSS pixel. Without it the stage is drawn as finely as the screen shows it (see densityFor).
   maxPixelRatio?: number;
+  // Has the lamp throw shadows, drawn from a picture of this many pixels across. The stage then says what the lamp shines on (`lamp.shadow.camera`).
+  shadows?: number;
 }
+
+// Whatever says how large the stage is to be, in CSS pixels: an element, or anything else that knows.
+export type Host = Pick<HTMLElement, 'clientWidth' | 'clientHeight'>;
 
 export interface Stage {
   renderer: WebGLRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
+  // The studio's main light, at the upper left, and the light that comes from everywhere and fills the shade.
+  lamp: DirectionalLight;
+  fill: HemisphereLight;
   // Everything the work adds goes in here (so the stage can dispose it).
   root: Group;
+  // A sheet of paper that shows nothing but the lamp's shadows on it, for a stage with the print option `sheet`.
+  sheet(width: number, height: number): Mesh;
   width: number;
   height: number;
   // Makes everything ready to be drawn, once the work has added all its parts: their pictures go to the graphics card a few at a time, and the
@@ -57,7 +67,7 @@ function picturesOf(root: Object3D): Set<Texture> {
 
 // A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
 // (so metal reads as metal), and the photomontage print pass. Throws if WebGL is unavailable.
-export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, options: StageOptions = {}): Stage {
+export function createStage(canvas: HTMLCanvasElement, host: Host, options: StageOptions = {}): Stage {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   // Shader compiler chatter (e.g. Direct3D precision notes) only matters while developing.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
@@ -70,12 +80,19 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
   camera.position.set(0, 0, 10);
 
   // Key from the upper left, a cool rim from behind, warm sky / dark floor: strong modelling for the halftone.
-  const hemi = new HemisphereLight(0xfff1dc, 0x2a1d16, 1.1);
-  const key = new DirectionalLight(0xffffff, 2.6);
-  key.position.set(-4, 6, 6);
+  const fill = new HemisphereLight(0xfff1dc, 0x2a1d16, 1.1);
+  const lamp = new DirectionalLight(0xffffff, 2.6);
+  lamp.position.set(-4, 6, 6);
   const rim = new DirectionalLight(0xdfe8ff, 1.4);
   rim.position.set(5, 3, -6);
-  scene.add(hemi, key, rim);
+  scene.add(fill, lamp, rim);
+
+  // Whether a lamp throws shadows is written into the shader program, and all pieces are to share one (see print.ts). So every lamp does, but the
+  // picture that this takes is drawn only where somebody asks for it.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = options.shadows !== undefined;
+  lamp.castShadow = true;
+  if (options.shadows) lamp.shadow.mapSize.setScalar(options.shadows);
 
   scene.environmentIntensity = 0.55;
 
@@ -96,7 +113,10 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
     renderer,
     scene,
     camera,
+    lamp,
+    fill,
     root,
+    sheet: print.sheet,
     width: 0,
     height: 0,
     async prepare() {
@@ -138,6 +158,7 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
         for (const surface of ([] as (Material | undefined)[]).concat(material)) surface?.dispose();
       });
       scene.environment?.dispose();
+      lamp.dispose();
       print.dispose();
       releaseRenderer(renderer);
     },

@@ -13,6 +13,7 @@ import {
   paginateEdition,
 } from './projects';
 import { CASE_FILES, getCaseFile } from './casefiles';
+import { scansFor } from '../components/opening/things';
 import { REPO_POSTERS } from '../components/posters';
 import { ALL_COURSES, SEMESTERS, PROGRAMME, getCourse } from './education';
 import { SKILL_GROUPS, EXPERIENCE, ACHIEVEMENTS } from './cv';
@@ -176,7 +177,7 @@ describe('readymade models', () => {
 
   // The pieces are composed by measure, so a copy may differ from its scan in nothing but the number of triangles.
   it('keeps a lighter copy of every scan with the same parts and the same size', () => {
-    for (const name of MODELS.filter((model) => model !== 'generic_hand')) {
+    for (const name of MODELS) {
       const [scan, copy] = [read(name), read(name, 'light')];
       expect(copy.nodes, name).toEqual(scan.nodes);
       expect(copy.materials, name).toEqual(scan.materials);
@@ -192,6 +193,32 @@ describe('readymade models', () => {
         }
       });
     }
+  });
+
+  // In the place of texture coordinates (see scripts/refine_hand.mjs); without them the hand would be black, and with one light for all it would have no
+  // folds.
+  it('says of every corner of the hand how much light it gets', () => {
+    for (const folder of ['', 'light']) {
+      const { accessors, bufferViews, meshes } = read('generic_hand', folder);
+      const { TEXCOORD_0, POSITION } = meshes[0].primitives[0].attributes;
+      const light = accessors[TEXCOORD_0];
+      expect(light).toMatchObject({ type: 'VEC2', normalized: true, count: accessors[POSITION].count });
+      const file = readFileSync(join(process.cwd(), 'public', 'models', folder, 'generic_hand.glb'));
+      const { byteOffset = 0, byteStride } = bufferViews[light.bufferView];
+      // The numbers begin after the two heads of the file and its description.
+      const start = 28 + file.readUInt32LE(12) + byteOffset + (light.byteOffset ?? 0);
+      const [bytes, most] = light.componentType === 5121 ? [1, 255] : [2, 65535];
+      const shares = Array.from({ length: light.count }, (_, corner) => file.readUIntLE(start + corner * (byteStride ?? bytes * 2), bytes) / most);
+      expect(Math.max(...shares), folder).toBeGreaterThan(0.9);
+      expect(Math.min(...shares), folder).toBeLessThan(0.45);
+      expect(shares.filter((share) => share > 0.6).length / shares.length, folder).toBeGreaterThan(0.4);
+    }
+  });
+
+  it('has every scan of the opening', () => {
+    for (const model of scansFor(false)) expect(MODELS).toContain(model);
+    // Whoever saves data gets the hand alone.
+    expect(scansFor(true)).toEqual(['generic_hand']);
   });
 
   it('credits every model', () => {
