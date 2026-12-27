@@ -183,46 +183,6 @@ const caseFile: CaseFile = {
       ),
     },
   ],
-  excerpts: [
-    {
-      title: bi('Keeping every clip whole', '保持每段影片完整'),
-      path: 'underwater/prepareBrackish.py',
-      language: 'python',
-      url: 'https://github.com/keithku321/object-detection/blob/831a783e233eebeb1bbf821acdfce2b382d40cc7/underwater/prepareBrackish.py#L125-L134',
-      code: `def assignClipsToSplits(imageCountByClip, seed):
-    clipNames = sorted(imageCountByClip)
-    random.Random(seed).shuffle(clipNames)
-    totalImages = sum(imageCountByClip.values())
-    assignment, filledImages = {}, {"val": 0, "test": 0}
-    for clipName in clipNames:
-        openSplit = next((splitName for splitName in ("val", "test") if filledImages[splitName] < holdOutFraction * totalImages), None)
-        assignment[clipName] = openSplit or "train"
-        if openSplit: filledImages[openSplit] += imageCountByClip[clipName]
-    return assignment`,
-      note: bi(
-        'Validation and test fill up from a shuffled clip order and everything left is training data, so a clip is only ever assigned as a whole.',
-        '驗證集及測試集按打亂後的片段次序填滿，餘下的全部作為訓練數據，因此每段影片只會整段分配。',
-      ),
-    },
-    {
-      title: bi('One head for accuracy and speed', '準確度與速度共用一個偵測頭'),
-      path: 'common/training.py',
-      language: 'python',
-      url: 'https://github.com/keithku321/object-detection/blob/831a783e233eebeb1bbf821acdfce2b382d40cc7/common/training.py#L18-L25',
-      code: `# Which YOLO26 head produces the reported accuracy. In Ultralytics 8.4.175, val, predict and the validation inside training use the
-# one-to-many head with external NMS unless nms=False is passed (the default nms=None means external NMS). The speed protocol times
-# the NMS-free one-to-one head, so accuracy is measured on that same head: every train, val and predict call passes these arguments.
-# Models without a one-to-one head (YOLO11, YOLOv8 reference rows) ignore the setting and keep using NMS.
-# This is a protocol decision for the whole team: change it only by agreement and record it in plans/decisions.md.
-endToEndArguments = {"nms": False}
-# Text added to the notes of every results row so the head used for a number is never ambiguous
-endToEndNote = "head=one2one(nms=False)"`,
-      note: bi(
-        'The setting lives in one place, and its note is written into the results rows, so a logged number says which head produced it.',
-        '這項設定集中在一處，其備註會寫入結果列，因此紀錄的數字會標明由哪個偵測頭得出。',
-      ),
-    },
-  ],
 };
 
 export default caseFile;

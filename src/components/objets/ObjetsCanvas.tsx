@@ -2,12 +2,16 @@
 
 import { useRef } from 'react';
 import { useGSAP, gsap, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
-import { onPageReveal } from '@/lib/reveal';
+import { isCovered, watchView } from '@/lib/reveal';
 import { createStage, type Stage } from '../readymade/stage';
+import { takeRig } from './rig';
 import { buildObjets, type ObjetsPiece } from './scene';
 
 interface Props {
-  onReady: () => void;
+  // Whether the baked print hangs from the wire at this moment.
+  printed: () => boolean;
+  // Receives the mobile's action, a gust of wind, once it is running (null again on unmount).
+  onReady: (act: (() => void) | null) => void;
   onFail: () => void;
 }
 
@@ -16,16 +20,15 @@ interface Anchor {
   y: number;
 }
 
-/**
- * The WebGL side of the found-object mobile: creates the readymade stage, hangs the prints, plays the drop-in
- * once the page is revealed and the figure is in view, and drives the mobile every frame while visible. The
- * strings and catalogue tags live in the figure's SVG; every frame their ends are moved to the projected
- * hanging points, so the wire and the prints stay tied together through the entrance and the pointer parallax.
- *
- * All GSAP work lives in the useGSAP context (reverted on unmount); the stage disposes every geometry,
- * material and texture.
- */
-export default function ObjetsCanvas({ onReady, onFail }: Props) {
+// The WebGL side of the found-object mobile: creates the readymade stage and drives the mobile every frame while it is visible. The objects are
+// let down on their strings as soon as somebody can see it, and a breath of wind sets them turning. If the baked print had to hang there
+// before, the live objects take its place in the same pose, and only the wind comes. The strings and catalogue tags live in the figure's SVG;
+// every frame their ends are moved to the projected hanging points, so the wire and the prints stay tied together through the swing and the
+// pointer parallax.
+//
+// All GSAP work lives in the useGSAP context (reverted on unmount); the stage disposes every geometry,
+// material and texture.
+export default function ObjetsCanvas({ printed, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
@@ -35,19 +38,15 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       const figure = host?.parentElement;
       if (!canvas || !host || !figure) return;
       const rig = figure.querySelector<SVGSVGElement>('.objets-rig');
-      const arm = rig?.querySelector<SVGPathElement>('.objets-arm') ?? null;
-      const lines = Array.from(rig?.querySelectorAll<SVGLineElement>('[data-sling]') ?? []);
-      const tags = Array.from(rig?.querySelectorAll<SVGGElement>('[data-sling-tag]') ?? []);
-      const clamps = Array.from(rig?.querySelectorAll<SVGRectElement>('[data-clamp]') ?? []);
-      const tapes = Array.from(rig?.querySelectorAll<SVGRectElement>('[data-tape]') ?? []);
+      const tie = rig && takeRig(rig);
+      const ends: Anchor[] = [];
 
       let stage: Stage;
       try {
         stage = createStage(canvas, host, {
           fov: 32,
-          // A finer screen and more ink than the big readymades: these prints are smaller, and their
-          // mid-tones must not silt up into red mud.
-          print: { cell: 3, margin: 5, shadow: [6, 8], shadowStrength: 0.38, black: 0.13, white: 0.8, gamma: 1.3, seed: 2.3 },
+          // These prints are smaller than the big readymades, so their margin is narrower and their shadow plate closer and thinner.
+          print: { margin: 5, shadow: [6, 8], shadowStrength: 0.38, seed: 2.3 },
         });
       } catch {
         onFail();
@@ -57,51 +56,18 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       const reduced = prefersReducedMotion();
       // Phones draw at most 30 frames a second; the halftone does not need more.
       const minFrame = window.matchMedia('(pointer: coarse)').matches ? 1 / 31 : 0;
-      const toCss = { x: 0, y: 0 } as Anchor;
       let piece: ObjetsPiece | null = null;
       let disposed = false;
       let visible = false;
-      let revealed = false;
-      let started = false;
       let time = 0;
       let pending = 0;
-      let offReveal = () => {};
       const cleanups: (() => void)[] = [];
 
-      // Move the wire, strings and tags onto the object anchors (CSS px in the stage).
+      // Moves the wire, the strings and their tags onto the objects.
       const syncRig = () => {
-        if (!rig || !piece) return;
-        const w = Math.max(1, stage.width);
-        const h = Math.max(1, stage.height);
-        rig.setAttribute('viewBox', `0 0 ${w} ${h}`);
-        const wireY = h * 0.06;
-        // The tag is drawn in the rig's own CSS pixels, so it can run at full size on phones and zoomed pages.
-        const tagScale = w < 480 ? 0.92 : w < 720 ? 0.96 : 1;
-        arm?.setAttribute('d', `M -20 ${wireY} C ${w * 0.28} ${wireY - 6}, ${w * 0.66} ${wireY + 7}, ${w + 20} ${wireY - 2}`);
-        tapes[0]?.setAttribute('y', String(wireY - 7));
-        tapes[1]?.setAttribute('y', String(wireY - 8));
-        lines.forEach((line, i) => {
-          const tag = tags[i];
-          const clamp = clamps[i];
-          if (i >= piece!.count) {
-            line.style.display = 'none';
-            if (tag) tag.style.display = 'none';
-            if (clamp) clamp.style.display = 'none';
-            return;
-          }
-          piece!.anchor(i, toCss);
-          line.setAttribute('x1', String(toCss.x));
-          line.setAttribute('x2', String(toCss.x));
-          line.setAttribute('y1', String(wireY));
-          line.setAttribute('y2', String(toCss.y));
-          clamp?.setAttribute('x', String(toCss.x - 4));
-          clamp?.setAttribute('y', String(wireY - 5));
-          if (tag) {
-            // Tags ride the upper half of the string, alternating heights so neighbours never crowd each other.
-            const tagY = wireY + (toCss.y - wireY) * (0.3 + (i % 2) * 0.2);
-            tag.setAttribute('transform', `translate(${toCss.x} ${tagY}) rotate(-4) scale(${tagScale})`);
-          }
-        });
+        if (!piece) return;
+        for (let index = 0; index < piece.count; index += 1) piece.anchor(index, (ends[index] ??= { x: 0, y: 0 }));
+        tie?.(Math.max(1, stage.width), Math.max(1, stage.height), ends);
       };
 
       const draw = () => {
@@ -111,8 +77,9 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         stage.render();
       };
 
+      // As with the readymades, a page change has the graphics card to itself.
       const frame = (_t: number, deltaMs: number) => {
-        if (!visible || !piece) return;
+        if (!visible || !piece || isCovered()) return;
         pending += Math.min(deltaMs, 50) / 1000;
         if (pending < minFrame) return;
         const dt = Math.min(pending, 0.05);
@@ -123,17 +90,24 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         stage.render();
       };
 
-      const start = () => {
-        if (started || !piece || !revealed || !visible) return;
-        started = true;
-        piece.intro.play();
+      // What the mobile does by itself as soon as a part of it can be seen.
+      let seen = false;
+      let entrance: (() => void) | null = null;
+      const enter = () => {
+        if (!seen || !entrance) return;
+        entrance();
+        entrance = null;
       };
 
-      const io = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        start();
-      });
-      io.observe(host);
+      const offView = watchView(host, (inView) => (visible = inView));
+      const offSight = watchView(
+        host,
+        (inView) => {
+          seen = inView;
+          enter();
+        },
+        '-18% 0px',
+      );
       const ro = new ResizeObserver(() => {
         if (!stage.resize()) return;
         // Browser zoom and rotation change the stage box: re-frame the mobile, and re-hang it if the box
@@ -145,6 +119,10 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       ro.observe(host);
 
       buildObjets(stage)
+        .then(async (animate) => {
+          if (!disposed) await stage.prepare();
+          return animate;
+        })
         .then((animate) => {
           if (disposed) return;
           const run = () => {
@@ -180,20 +158,16 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
               onUpdate: (self) => piece!.scroll(self.progress),
             });
 
-            if (reduced) {
-              // One still frame of the finished mobile.
-              piece.intro.progress(1);
-              piece.update(0, 0);
-              syncRig();
-              stage.render();
-            } else {
-              gsap.ticker.add(frame);
-              offReveal = onPageReveal(() => {
-                revealed = true;
-                start();
-              });
-            }
-            onReady();
+            // The first frame is drawn before the figure hears of it. Under reduced motion it is the only one, and there is no wind.
+            const quiet = reduced || printed();
+            if (!quiet) piece.raise();
+            draw();
+            onReady(reduced ? () => {} : onTap);
+            if (reduced) return;
+            gsap.ticker.add(frame);
+            const arrive = quiet ? () => void gsap.delayedCall(0.4, onTap) : piece.letDown;
+            entrance = contextSafe ? (contextSafe(arrive) as () => void) : arrive;
+            enter();
           };
           const safe = contextSafe ? contextSafe(run) : run;
           safe();
@@ -204,9 +178,10 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
 
       return () => {
         disposed = true;
-        offReveal();
+        onReady(null);
         gsap.ticker.remove(frame);
-        io.disconnect();
+        offView();
+        offSight();
         ro.disconnect();
         cleanups.forEach((fn) => fn());
         stage.dispose();

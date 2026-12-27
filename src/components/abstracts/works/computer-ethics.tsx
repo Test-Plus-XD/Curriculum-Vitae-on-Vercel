@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -102,9 +103,9 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect x={28} y={104} width={34} height={44} fill={PRESS.ink} />
         <polygon points="62,104 62,148 108,176 108,76" fill={PRESS.ink} />
       </g>
-      <text className="label-speech poster-display" x={28} y={62} fontSize={18} fill={PRESS.ink}>
+      <Label className="label-speech poster-display" x={28} y={62} fontSize={18} fill={PRESS.ink}>
         {pick(SPEECH, locale)}
-      </text>
+      </Label>
       <path className="arc" d="M 134.8 105.1 A 34 34 0 0 1 134.8 146.9" fill="none" stroke={PRESS.red} strokeWidth={6} strokeLinecap="round" />
       <path className="arc" d="M 153.7 90.3 A 58 58 0 0 1 153.7 161.7" fill="none" stroke={PRESS.red} strokeWidth={6} strokeLinecap="round" />
       <path className="arc" d="M 172.6 75.5 A 82 82 0 0 1 172.6 176.5" fill="none" stroke={PRESS.red} strokeWidth={6} strokeLinecap="round" />
@@ -130,9 +131,9 @@ export default function Abstract({ locale }: { locale: string }) {
           <rect x={284} y={147} width={12} height={12} fill={PRESS.paper} />
           <path d="M 269 145 H 275 M 269 153 H 275 M 269 161 H 275 M 305 145 H 311 M 305 153 H 311 M 305 161 H 311" stroke={PRESS.ink} strokeWidth={3} fill="none" />
         </g>
-        <text className="label-chip poster-display" x={290} y={212} fontSize={18} textAnchor="middle" fill={PRESS.ink}>
+        <Label className="label-chip poster-display" x={290} y={212} fontSize={18} textAnchor="middle" fill={PRESS.ink}>
           {pick(CHIP, locale)}
-        </text>
+        </Label>
       </g>
 
       <g className="pan-right">
@@ -142,15 +143,15 @@ export default function Abstract({ locale }: { locale: string }) {
           <circle cx={510} cy={134} r={11} fill={PRESS.ink} />
           <path d="M 490 168 Q 490 148 510 148 Q 530 148 530 168 Z" fill={PRESS.ink} />
         </g>
-        <text className="label-person poster-display" x={510} y={212} fontSize={18} textAnchor="middle" fill={PRESS.ink}>
+        <Label className="label-person poster-display" x={510} y={212} fontSize={18} textAnchor="middle" fill={PRESS.ink}>
           {pick(PERSON, locale)}
-        </text>
+        </Label>
       </g>
 
       <rect className="strip" x={24} y={262} width={572} height={46} fill={PRESS.ink} />
-      <text className="label-captions poster-type" x={36} y={291} fontSize={18} fill={PRESS.paper}>
+      <Label className="label-captions poster-type" x={36} y={291} fontSize={18} fill={PRESS.pale}>
         {pick(CAPTIONS, locale)}
-      </text>
+      </Label>
       <rect className="word" x={196} y={277} width={50} height={16} fill={PRESS.paper} />
       <rect className="word" x={254} y={277} width={30} height={16} fill={PRESS.paper} />
       <rect className="word" x={292} y={277} width={64} height={16} fill={PRESS.paper} />

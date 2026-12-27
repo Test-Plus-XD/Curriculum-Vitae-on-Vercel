@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type ElementType } from 'react';
-import { gsap, useGSAP, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap';
+import { Fragment, useEffect, useMemo, useRef, useState, type ElementType } from 'react';
+import { gsap, useGSAP, prefersReducedMotion } from '@/lib/gsap';
 import { glyphCount, initialDisplacement, makeDisplacements, segmentText, type Displacement } from '@/lib/text-fx';
 
 const INITIAL_SEED = 1999;
@@ -13,23 +13,19 @@ interface Props {
   className?: string;
   intensity?: number;
   deconstructOnHover?: boolean;
-  scatterOnView?: boolean;
   colorShift?: boolean;
   lang?: string;
 }
 
-/**
- * Deconstructed (Dada) typography: every glyph is its own transform target. Text starts slightly scattered,
- * snaps into alignment, and re-scatters on hover. Only transforms, filters and text-shadow change — the text
- * itself stays real, and renders as plain text until mounted so SSR and hydration are stable.
- */
+// Deconstructed typography: every letter is its own piece. The headline starts slightly scattered, snaps into line and scatters
+// again when pointed at. The words themselves are in the page once and whole, for readers, copying and print; the loose letters
+// laid over them are painted from attributes. Until it has mounted the headline is plain text, so the server and the browser agree.
 export default function DadaTypography({
   text,
   as: Tag = 'span',
   className,
   intensity = 0.7,
   deconstructOnHover = true,
-  scatterOnView = false,
   colorShift = false,
   lang,
 }: Props) {
@@ -39,7 +35,6 @@ export default function DadaTypography({
   const count = useMemo(() => glyphCount(segments), [segments]);
   const displacementsRef = useRef<Displacement[]>([]);
   const cleanupRef = useRef<() => void>(() => {});
-  const hasAlignedRef = useRef(false);
 
   useEffect(() => setMounted(true), []);
 
@@ -48,7 +43,6 @@ export default function DadaTypography({
       if (!mounted || !rootRef.current) return;
       const chars = gsap.utils.toArray<HTMLElement>('[data-dada-char]', rootRef.current);
       displacementsRef.current = makeDisplacements(count, intensity, INITIAL_SEED);
-      hasAlignedRef.current = false;
 
       if (prefersReducedMotion()) {
         gsap.set(chars, { clearProps: 'all' });
@@ -60,19 +54,9 @@ export default function DadaTypography({
         gsap.set(el, scatteredVars(d, i, colorShift));
       });
 
-      const scheduleAlign = () => {
-        if (hasAlignedRef.current) return;
-        hasAlignedRef.current = true;
-        scheduleAlignment();
-      };
-
-      if (scatterOnView) {
-        ScrollTrigger.create({ trigger: rootRef.current, start: 'top bottom-=40', once: true, onEnter: scheduleAlign });
-      } else {
-        scheduleAlign();
-      }
+      scheduleAlignment();
     },
-    { scope: rootRef, dependencies: [mounted, text, intensity, colorShift, scatterOnView], revertOnUpdate: true },
+    { scope: rootRef, dependencies: [mounted, text, intensity, colorShift], revertOnUpdate: true },
   );
 
   // Two animation frames let the scattered state paint before the alignment starts; the 10 ms timeout is a
@@ -146,11 +130,8 @@ export default function DadaTypography({
 
   useEffect(() => () => cleanupRef.current(), []);
 
-  let index = 0;
   const glyph = (ch: string, key: string) => (
-    <span key={key} data-dada-char data-i={index++} className="dada-char">
-      {ch}
-    </span>
+    <span key={key} data-dada-char="" data-glyphs={ch} className="dada-char" />
   );
 
   return (
@@ -158,31 +139,31 @@ export default function DadaTypography({
       ref={rootRef}
       lang={lang}
       className={`dada-text ${className ?? ''}`}
-      aria-label={mounted ? text : undefined}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >
-      {mounted ? (
-        <span aria-hidden="true">
-          {segments.map((s, si) =>
-            s.type === 'space' ? (
-              <span key={si} className="dada-space" />
-            ) : s.type === 'word' ? (
-              <span key={si} className="dada-word">
-                {s.chars.map((c, ci) => glyph(c, `${si}-${ci}`))}
+      <span className={mounted ? 'dada-words sr-only' : 'dada-words'}>{text}</span>
+      {mounted && (
+        <span className="dada-letters" aria-hidden="true">
+          {segments.map((segment, place) =>
+            segment.type === 'space' ? (
+              // A real space, so that it vanishes where a line ends instead of indenting the next one.
+              <Fragment key={place}> </Fragment>
+            ) : segment.type === 'word' ? (
+              <span key={place} className="dada-word">
+                {segment.chars.map((char, position) => glyph(char, `${place}-${position}`))}
               </span>
             ) : (
-              glyph(s.char, `${si}`)
+              glyph(segment.char, `${place}`)
             ),
           )}
         </span>
-      ) : (
-        text
       )}
     </Tag>
   );
 }
 
+// Where a loose letter lies before it snaps into line.
 function scatteredVars(d: Displacement, i: number, colorShift: boolean): gsap.TweenVars {
   const vars: gsap.TweenVars = {
     x: d.x,

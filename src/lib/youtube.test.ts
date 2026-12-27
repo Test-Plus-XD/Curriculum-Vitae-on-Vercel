@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { embedUrl, parseYouTube, thumbnailUrl } from './youtube';
+import { embedUrl, parseYouTube, stillSet, thumbnailUrl } from './youtube';
 
 describe('parseYouTube', () => {
   it('reads youtu.be links', () => {
@@ -25,5 +25,10 @@ describe('URLs', () => {
   it('builds thumbnail and privacy-enhanced embed URLs', () => {
     expect(thumbnailUrl('abc')).toBe('https://img.youtube.com/vi/abc/hqdefault.jpg');
     expect(embedUrl('abc')).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/abc\?/);
+  });
+
+  it('offers a still in rising widths', () => {
+    const widths = stillSet('abc').split(', ').map((entry) => Number(/^https:\/\/img\.youtube\.com\/vi\/abc\/\w+\.jpg (\d+)w$/.exec(entry)?.[1]));
+    expect(widths).toEqual([320, 480, 640]);
   });
 });

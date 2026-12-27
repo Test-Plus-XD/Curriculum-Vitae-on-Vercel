@@ -1,93 +1,68 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import Scramble from '../fx/Scramble';
-import { Tape } from '../collage/Paper';
-import { onPageSettled } from '@/lib/reveal';
+import { loadMobile } from '../readymade/ahead';
+import { useLive } from '../readymade/useLive';
 import Stamp from '../collage/Stamp';
+import { TAG_NUMBERS } from '@/lib/outlines';
 import { FOUND_OBJECTS } from './objects';
+import { bakedEnds, layOut, takeRig, wirePath } from './rig';
 
-const ObjetsCanvas = dynamic(() => import('./ObjetsCanvas'), { ssr: false });
+// It stands far down the page, so its canvas can wait for a moment in which nobody scrolls.
+const PATIENCE = 3000;
 
-type State = 'waiting' | 'loading' | 'ready' | 'failed';
+// The stage that the server draws the rig for, in the proportions of the wide one.
+const WIDTH = 1050;
+const HEIGHT = 500;
 
 interface Props {
   className?: string;
 }
 
-/**
- * The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page.
- * The WebGL code (and three.js) is only fetched once the page is idle and the figure is near the viewport;
- * until then a dotted cutting line holds its place. If WebGL is unavailable the figure removes itself.
- * Screen only.
- */
+// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. The wire is empty until the live ones
+// are let down from it; a baked print of the four is only for whoever cannot have them (see useLive). Screen only.
 export default function ObjetsFigure({ className = '' }: Props) {
   const t = useTranslations('objets');
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<State>('waiting');
+  const { boxRef, state, Canvas, printed, touch, onReady, onFail } = useLive('mobile', loadMobile, { patience: PATIENCE });
+  const rigRef = useRef<SVGSVGElement>(null);
 
+  // Until the live mobile takes the rig over, its strings are tied to the baked print, in a stage of any size.
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    let idle = 0;
-    let timer = 0;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const go = () => setState((s) => (s === 'waiting' ? 'loading' : s));
-        if (w.requestIdleCallback) idle = w.requestIdleCallback(go, { timeout: 1200 });
-        else timer = window.setTimeout(go, 400);
-      },
-      { rootMargin: '400px 0px' },
-    );
-    // Not while a page transition covers the page, nor until the opening has finished: one WebGL scene at a time.
-    const offReveal = onPageSettled(() => io.observe(el));
-    return () => {
-      offReveal();
-      io.disconnect();
-      if (idle) w.cancelIdleCallback?.(idle);
-      clearTimeout(timer);
-    };
-  }, []);
-
-  const onReady = useCallback(() => setState((s) => (s === 'loading' ? 'ready' : s)), []);
-  const onFail = useCallback(() => setState('failed'), []);
+    const [rig, box] = [rigRef.current, boxRef.current];
+    if (!rig || !box || state === 'ready') return;
+    const tie = takeRig(rig);
+    const watcher = new ResizeObserver(() => tie(box.clientWidth, box.clientHeight, bakedEnds(box.clientWidth, box.clientHeight)));
+    watcher.observe(box);
+    return () => watcher.disconnect();
+  }, [boxRef, state]);
 
   const catalogue = FOUND_OBJECTS.map((o, i) => `№ ${i + 1} ${t(`names.${o.key}`)}`).join(' · ');
 
   return (
-    <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')}>
-      <div ref={stageRef} className="objets-stage">
-        <svg className="objets-rig" viewBox="0 0 800 430" preserveAspectRatio="none" aria-hidden="true">
-          <path className="objets-arm" d="M -20 26 C 220 16, 560 34, 820 20" />
-          <rect className="objets-tape" data-tape="" x={-8} y={19} width={30} height={15} transform="rotate(-4 7 27)" />
-          <rect className="objets-tape" data-tape="" x={772} y={18} width={30} height={15} transform="rotate(3 787 26)" />
-          {FOUND_OBJECTS.map((object, i) => {
-            const x = 110 + i * 193;
-            const tagY = 138 + (i % 3) * 30;
-            return (
-              <g key={object.key}>
-                <rect className="objets-clamp" data-clamp="" x={x - 4} y={21} width={8} height={11} />
-                <line className="objets-string" data-sling="" x1={x} y1={26} x2={x} y2={300} />
-                <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tagY}) rotate(-4)`}>
-                  <rect x={-27} y={-14} width={54} height={27} />
-                  <text x={0} y={5} textAnchor="middle">
-                    № {i + 1}
-                  </text>
-                </g>
+    <figure className={`objets no-print ${className}`} data-state={state} aria-label={t('label')} data-shape="sun">
+      <div ref={boxRef} className="objets-stage" data-shape-anchor="" onClick={state === 'ready' ? undefined : touch}>
+        <svg ref={rigRef} className="objets-rig" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
+          <path className="objets-arm" d={wirePath(WIDTH, HEIGHT)} />
+          <rect className="objets-tape" data-tape="" x={-8} y={HEIGHT * 0.06 - 7} width={30} height={15} transform="rotate(-4 7 27)" />
+          <rect className="objets-tape" data-tape="" x={WIDTH - 28} y={HEIGHT * 0.06 - 8} width={30} height={15} />
+          {layOut(HEIGHT, bakedEnds(WIDTH, HEIGHT)).map(({ x, wire, end, tag }, i) => (
+            <g key={FOUND_OBJECTS[i].key}>
+              <rect className="objets-clamp" data-clamp="" x={x - 4} y={wire - 5} width={8} height={11} />
+              <line className="objets-string" data-sling="" x1={x} y1={wire} x2={x} y2={end} />
+              <g className="objets-tag" data-sling-tag="" transform={`translate(${x} ${tag}) rotate(-4)`}>
+                <rect x={-27} y={-14} width={54} height={27} />
+                <path d={TAG_NUMBERS[i]} />
               </g>
-            );
-          })}
+            </g>
+          ))}
         </svg>
-        {(state === 'loading' || state === 'ready') && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
-        <span className="objets-cut" aria-hidden="true" />
+        {Canvas && <Canvas printed={printed} onReady={onReady} onFail={onFail} />}
+        <picture className="objets-prints" aria-hidden="true">
+          <source media="(max-width: 671px)" srcSet="/images/press/mobile-narrow.webp" />
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img loading="lazy" src="/images/press/mobile-wide.webp" alt="" draggable={false} />
+        </picture>
         <Stamp
           className="objets-stamp"
           ring={t('stampRing')}
@@ -97,15 +72,17 @@ export default function ObjetsFigure({ className = '' }: Props) {
           rotate={-13}
         />
       </div>
-      <figcaption className="objets-label">
-        <Tape className="tape-tl" />
-        <span className="objets-kicker">
-          <Scramble text={t('series')} delay={220} />
-        </span>
-        <span className="objets-after">{t('after')}</span>
-        <span className="objets-note">{t('note')}</span>
-        <span className="objets-catalogue">{catalogue}</span>
-        <span className="objets-hint">{t('swingHint')}</span>
+      <figcaption className="readymade-label objets-label">
+        <details className="readymade-details">
+          <summary>
+            <span className="readymade-kicker">{t('series')}</span>{' '}
+            <span className="readymade-title font-title">{t('label')}</span>
+          </summary>
+          <p className="readymade-artist">{t('after')}</p>
+          <p className="readymade-note">{t('note')}</p>
+          <p className="readymade-note">{catalogue}</p>
+        </details>
+        <p className="objets-hint">{t('swingHint')}</p>
       </figcaption>
     </figure>
   );

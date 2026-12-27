@@ -1,12 +1,19 @@
-import { getTranslations } from 'next-intl/server';
-import { Github, Linkedin, Mail, MessageCircle, Phone, Youtube } from 'lucide-react';
-import { CONTACTS, SITE, type ContactKind } from '@/lib/profile';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { WISH } from '@/lib/glance';
+import { pick } from '@/lib/i18n-text';
+import { CONTACTS, SITE, contactLabel, type ContactKind } from '@/lib/profile';
+import { PAGE_PATHS } from '@/lib/seo';
+import { getYesterday } from '@/lib/yesterday';
+import FooterName from './FooterName';
+import PlainLink from './PlainLink';
+import Year from './Year';
+import { Rip } from './collage/Paper';
 import MorseCodeTicker from './fx/MorseCodeTicker';
-import DadaTypography from './fx/DadaTypography';
-import Scramble from './fx/Scramble';
+import { Github, Linkedin, MessageCircle, Phone, Youtube } from './icons';
+import TransitionLink from './transition/TransitionLink';
 
-const ICONS: Record<ContactKind, typeof Mail> = {
-  email: Mail,
+// The e-mail address is set large above the others, so it has no icon.
+const ICONS: Partial<Record<ContactKind, typeof Phone>> = {
   phone: Phone,
   github: Github,
   linkedin: Linkedin,
@@ -14,52 +21,77 @@ const ICONS: Record<ContactKind, typeof Mail> = {
   discord: MessageCircle,
 };
 
+const PAGES = [
+  { href: '/', label: 'cv' },
+  { href: '/education', label: 'education' },
+  { href: '/projects', label: 'projects' },
+] as const;
+
+// The end of every page: the paper is torn away and there is nothing but ink behind it. On it stand what the owner is looking for, the
+// ways to reach him, and his name from edge to edge.
 export default async function Footer() {
   const t = await getTranslations('footer');
-  const year = new Date().getFullYear();
+  const tn = await getTranslations('nav');
+  const locale = await getLocale();
+  const email = CONTACTS.find((contact) => contact.kind === 'email')!;
 
   return (
     <footer className="site-footer no-print">
-      <MorseCodeTicker messages={['NG YU HAM BALDWIN', 'SOFTWARE DEVELOPER', 'HONG KONG']} />
+      <Rip seed="footer" />
       <div className="footer-inner">
-        <div className="footer-sign">
-          <DadaTypography as="p" text="NG Yu Ham Baldwin" className="footer-name font-title" intensity={1} scatterOnView />
-          <p className="footer-zh" lang="zh-HK">
-            吳宇涵
-          </p>
-        </div>
-        <div className="footer-contact">
-          <h2 className="eyebrow">
-            <Scramble text={t('contact')} />
+        <section className="footer-notice" aria-labelledby="footer-notice">
+          <h2 id="footer-notice" className="footer-label">
+            {t('notice')}
           </h2>
-          <ul>
-            {CONTACTS.map((c) => {
-              const Icon = ICONS[c.kind];
-              const external = c.href.startsWith('http');
+          <p className="footer-wish font-title">{pick(WISH.sentence, locale)}</p>
+          <ul className="footer-pages">
+            {PAGES.map(({ href, label }) => (
+              <li key={href}>
+                <TransitionLink href={href} label={tn(label)}>
+                  {tn(label)}
+                </TransitionLink>
+              </li>
+            ))}
+            <li>
+              <PlainLink pages={PAGE_PATHS} />
+            </li>
+          </ul>
+        </section>
+        <section className="footer-contact" aria-labelledby="footer-contact">
+          <h2 id="footer-contact" className="footer-label">
+            {t('contact')}
+          </h2>
+          <a href={email.href} className="footer-email font-title">
+            {email.label}
+          </a>
+          <ul className="footer-links">
+            {CONTACTS.filter((contact) => contact.kind !== 'email').map((contact) => {
+              const Icon = ICONS[contact.kind]!;
+              const external = contact.href.startsWith('http');
               return (
-                <li key={c.kind}>
-                  <a
-                    href={c.href}
-                    className="footer-link"
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  >
-                    <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                    <Scramble text={c.label} delay={120} />
+                <li key={contact.kind}>
+                  <a href={contact.href} className="footer-link" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    <Icon size={17} />
+                    <span className="sr-only">{`${t(`kinds.${contact.kind}`)}: `}</span>
+                    {contactLabel(contact, locale)}
                   </a>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </section>
       </div>
-      <div className="footer-base">
-        <Scramble text={`© ${year} NG Yu Ham Baldwin`} />
-        <Scramble text={t('built')} delay={150} />
-        <a href={SITE.source} target="_blank" rel="noopener noreferrer" className="soviet-link">
+      <FooterName />
+      <p className="footer-base">
+        <span>
+          © <Year printed={getYesterday()} /> NG Yu Ham Baldwin 吳宇涵
+        </span>{' '}
+        <span>{t('built')}</span>{' '}
+        <a href={SITE.source} target="_blank" rel="noopener noreferrer">
           {t('source')}
         </a>
-      </div>
-      <MorseCodeTicker messages={['KOCMOC', 'VOSTOK', 'SPUTNIK', 'MIR']} reverse />
+      </p>
+      <MorseCodeTicker messages={['NG YU HAM BALDWIN', 'SOFTWARE DEVELOPER', 'HONG KONG']} />
     </footer>
   );
 }

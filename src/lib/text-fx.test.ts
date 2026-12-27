@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import {
   BAUHAUS_GLYPHS,
   GLITCH_CHARS,
@@ -10,10 +10,13 @@ import {
   glitchGlyph,
   glyphCount,
   initialDisplacement,
-  joinSegments,
   makeDisplacements,
   segmentText,
+  type Segment,
 } from './text-fx';
+
+// Puts the segments of a text back together.
+const joinSegments = (segments: Segment[]) => segments.map((part) => (part.type === 'word' ? part.chars.join('') : part.type === 'space' ? ' ' : part.char)).join('');
 
 describe('segmentText', () => {
   it('keeps English words whole and gives spaces their own segment', () => {
@@ -34,14 +37,27 @@ describe('segmentText', () => {
     ]);
   });
 
-  it('is lossless for any text', () => {
-    fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
+  it('keeps a Chinese word of two characters whole where it stands alone', () => {
+    expect(segmentText('Rice 倒米').at(-1)).toEqual({ type: 'word', chars: ['倒', '米'] });
+    expect(segmentText('電子商貿')).toHaveLength(4);
   });
 
-  it('never puts a space or CJK character inside a word segment', () => {
-    fc.assert(
-      fc.property(fc.string({ maxLength: 60 }), (s) =>
-        segmentText(s).every((seg) => seg.type !== 'word' || seg.chars.every((c) => c !== ' ' && !/[一-鿿]/.test(c))),
+  it('is lossless for any text', async () => {
+    await fc.assert(fc.property(fc.string({ unit: 'grapheme', maxLength: 60 }), (s) => joinSegments(segmentText(s)) === s));
+    // The same with much more Chinese in it than chance would bring.
+    const mixed = fc.string({ unit: fc.constantFrom('倒', '米', '字', 'a', 'B', ' ', '-', '（', '😀'), maxLength: 40 });
+    await fc.assert(fc.property(mixed, (s) => joinSegments(segmentText(s)) === s));
+  });
+
+  it('never puts a space inside a word segment, nor Chinese beside Latin', async () => {
+    const mixed = fc.string({ unit: fc.constantFrom('倒', '米', '字', 'a', 'B', ' ', '-'), maxLength: 40 });
+    await fc.assert(
+      fc.property(mixed, (s) =>
+        segmentText(s).every((seg) => {
+          if (seg.type !== 'word') return true;
+          const chinese = seg.chars.filter((c) => /[一-鿿]/.test(c)).length;
+          return !seg.chars.includes(' ') && (chinese === 0 || (chinese === 2 && seg.chars.length === 2));
+        }),
       ),
     );
   });

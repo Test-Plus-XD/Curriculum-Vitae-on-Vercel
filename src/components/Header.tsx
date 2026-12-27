@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { usePathname } from '@/i18n/navigation';
-import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
+import { gsap, useGSAP, ScrollTrigger, FULL_MOTION, prefersReducedMotion } from '@/lib/gsap';
 import { isCovered } from '@/lib/reveal';
 import TransitionLink from './transition/TransitionLink';
 import GlitchText from './fx/GlitchText';
@@ -18,16 +18,27 @@ const NAV = [
   { href: '/projects', key: 'projects', index: '03' },
 ] as const;
 
+// Which part of the site an address belongs to; none for one that leads nowhere.
 function activeKey(pathname: string) {
   if (pathname.startsWith('/education')) return 'education';
   if (pathname.startsWith('/projects')) return 'projects';
-  return 'cv';
+  return pathname === '/' ? 'cv' : null;
 }
 
-/**
- * Fixed header: monogram, numbered navigation with a sliding constructivist marker, live telemetry, language
- * and theme controls, and a scroll-progress rule. It slides away while scrolling down and returns on the way up.
- */
+// Puts the marker under the link of the part of the site that is open, or folds it away where no link belongs to the page.
+function placeMarker(header: HTMLElement, animate: boolean) {
+  const marker = header.querySelector<HTMLElement>('[data-marker]');
+  const link = header.querySelector<HTMLElement>('.nav-link.is-active');
+  if (!marker) return;
+  if (link && animate && !prefersReducedMotion()) {
+    gsap.to(marker, { x: link.offsetLeft, width: link.offsetWidth, duration: 0.7, ease: 'expo.inOut', overwrite: true });
+  } else {
+    gsap.set(marker, link ? { x: link.offsetLeft, width: link.offsetWidth, overwrite: true } : { width: 0, overwrite: true });
+  }
+}
+
+// Fixed header: monogram, numbered navigation with a sliding constructivist marker, live telemetry, language and theme controls,
+// and a scroll-progress rule. It slides away while scrolling down, and returns on the way up or as soon as the keyboard enters it.
 export default function Header() {
   const t = useTranslations('nav');
   const tt = useTranslations('transition');
@@ -42,36 +53,30 @@ export default function Header() {
       const header = headerRef.current;
       if (!header) return;
       const mm = gsap.matchMedia();
-      mm.add(FULL_MOTION, () => {
-        gsap.from(header.querySelectorAll('[data-header-item]'), {
-          y: -24,
-          opacity: 0,
-          filter: 'blur(6px)',
-          duration: 0.8,
-          stagger: 0.06,
-          ease: 'expo.out',
-          delay: 0.1,
-          clearProps: 'filter',
-        });
+      mm.add(FULL_MOTION, (_context, contextSafe) => {
+        gsap.from(header.querySelectorAll('[data-header-item]'), { y: -24, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'expo.out', delay: 0.1 });
         let hidden = false;
+        const slide = (away: boolean) => {
+          if (away === hidden) return;
+          hidden = away;
+          // Under the page-transition cover (the new page resetting the scroll) the header snaps back at
+          // once, so it is already in place when the cover lifts instead of sliding in during the reveal.
+          gsap.to(header, {
+            yPercent: hidden ? -100 : 0,
+            duration: isCovered() ? 0 : 0.45,
+            ease: hidden ? 'power3.in' : 'expo.out',
+            overwrite: 'auto',
+          });
+        };
+        // It never leaves with the keyboard's focus inside it. A link that was only clicked does not hold it back.
         ScrollTrigger.create({
           start: 0,
           end: 'max',
-          onUpdate: (self) => {
-            const shouldHide = self.direction === 1 && self.scroll() > 160;
-            if (shouldHide !== hidden) {
-              hidden = shouldHide;
-              // Under the page-transition cover (the new page resetting the scroll) the header snaps back at
-              // once, so it is already in place when the cover lifts instead of sliding in during the reveal.
-              gsap.to(header, {
-                yPercent: hidden ? -100 : 0,
-                duration: isCovered() ? 0 : 0.45,
-                ease: hidden ? 'power3.in' : 'expo.out',
-                overwrite: 'auto',
-              });
-            }
-          },
+          onUpdate: (self) => slide(self.direction === 1 && self.scroll() > 160 && !header.querySelector(':focus-visible')),
         });
+        const enter = contextSafe!(() => slide(false)) as () => void;
+        header.addEventListener('focusin', enter);
+        return () => header.removeEventListener('focusin', enter);
       });
       gsap.to(header.querySelector('[data-progress]'), {
         scaleX: 1,
@@ -85,27 +90,21 @@ export default function Header() {
   // Slide the marker under the active item.
   useGSAP(
     () => {
-      const header = headerRef.current;
-      const marker = header?.querySelector<HTMLElement>('[data-marker]');
-      const link = header?.querySelector<HTMLElement>(`[data-nav="${active}"]`);
-      if (!marker || !link) return;
-      const place = (animate: boolean) => {
-        const vars = { x: link.offsetLeft, width: link.offsetWidth };
-        if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          gsap.to(marker, { ...vars, duration: 0.7, ease: 'expo.inOut' });
-        } else {
-          gsap.set(marker, vars);
-        }
-      };
-      place(!firstRef.current);
+      if (headerRef.current) placeMarker(headerRef.current, !firstRef.current);
       firstRef.current = false;
-      // Fonts and resizes change link widths.
-      const onResize = () => place(false);
-      window.addEventListener('resize', onResize);
-      document.fonts?.ready.then(() => place(false));
-      return () => window.removeEventListener('resize', onResize);
     },
     { scope: headerRef, dependencies: [active] },
+  );
+
+  // Fonts and resizes change the widths of the links. The header outlives every page, so it listens for them once.
+  useGSAP(
+    (_context, contextSafe) => {
+      const place = contextSafe!(() => headerRef.current && placeMarker(headerRef.current, false)) as () => void;
+      window.addEventListener('resize', place);
+      document.fonts?.ready.then(place);
+      return () => window.removeEventListener('resize', place);
+    },
+    { scope: headerRef },
   );
 
   // Let the amplifier send a short visual shout from its orange-circle pivot.
@@ -161,7 +160,7 @@ export default function Header() {
           <span className="monogram-text">
             <span className="font-title" data-shout-name="">
               NG Yu Ham
-            </span>
+            </span>{' '}
             <span className="monogram-zh" lang="zh-HK" data-shout-name="">
               吳宇涵
             </span>
@@ -179,9 +178,7 @@ export default function Header() {
                   className={`nav-link ${active === item.key ? 'is-active' : ''}`}
                   aria-current={active === item.key ? 'page' : undefined}
                 >
-                  <span className="nav-index" aria-hidden="true">
-                    {item.index}
-                  </span>
+                  <span className="nav-index" aria-hidden="true" data-glyphs={item.index} />
                   <GlitchText text={t(item.key)} className="nav-label" loadIn delay={250 + i * 140} />
                 </TransitionLink>
               </li>

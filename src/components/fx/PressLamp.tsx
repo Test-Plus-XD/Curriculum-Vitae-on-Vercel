@@ -3,11 +3,9 @@
 import { useRef } from 'react';
 import { gsap, useGSAP, FULL_MOTION, FINE_POINTER } from '@/lib/gsap';
 
-/**
- * A reading lamp laid over the whole press sheet: one soft pool of warm light that follows the pointer,
- * so the paper, the halftone screen and the constructivist field shift under it as you read. Mouse and pen
- * only; under reduced motion the pool stays at the centre of the sheet.
- */
+// A reading lamp laid over the whole press sheet: one soft pool of warm light that follows the pointer,
+// so the paper and its halftone screen shift under it as you read. Mouse and pen only; under reduced motion the
+// pool stays at the centre of the sheet.
 export default function PressLamp() {
   const ref = useRef<HTMLDivElement>(null);
 

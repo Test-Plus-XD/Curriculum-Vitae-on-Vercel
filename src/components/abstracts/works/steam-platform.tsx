@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -104,18 +105,18 @@ export default function Abstract({ locale }: { locale: string }) {
         <polygon points="508,132 546,132 546,100" fill={PRESS.ink} />
         <rect x="516" y="88" width="22" height="10" fill={PRESS.paper} />
       </g>
-      <text className="poster-display" x="211" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>{pick(CART_TEXT, locale)}</text>
-      <text className="poster-display" x="323" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>STRIPE</text>
-      <text className="poster-display" x="483" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>{pick(LIBRARY_TEXT, locale)}</text>
+      <Label className="poster-display" x="211" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>{pick(CART_TEXT, locale)}</Label>
+      <Label className="poster-display" x="323" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>STRIPE</Label>
+      <Label className="poster-display" x="483" y="176" fontSize="20" textAnchor="middle" fill={PRESS.ink}>{pick(LIBRARY_TEXT, locale)}</Label>
       <g className="band">
         <rect x="20" y="200" width="600" height="36" fill={PRESS.ink} />
-        <text className="poster-display" x="36" y="225" fontSize="20" fill={PRESS.paper}>PHP REST</text>
+        <Label className="poster-display" x="36" y="225" fontSize="20" fill={PRESS.pale}>PHP REST</Label>
       </g>
       <g className="mysql">
         <path d="M60 270 V316 A40 10 0 0 0 140 316 V270" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="4" />
         <path d="M60 292 A40 10 0 0 0 140 292" fill="none" stroke={PRESS.ink} strokeWidth="4" />
         <ellipse cx="100" cy="270" rx="40" ry="10" fill={PRESS.paper} stroke={PRESS.ink} strokeWidth="4" />
-        <text className="poster-display" x="152" y="300" fontSize="18" fill={PRESS.ink}>MySQL</text>
+        <Label className="poster-display" x="152" y="300" fontSize="18" fill={PRESS.ink}>MySQL</Label>
       </g>
       <g className="plug">
         <rect x="397" y="236" width="6" height="14" fill={PRESS.red} />
@@ -133,7 +134,7 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect x="350" y="308" width="100" height="18" fill={PRESS.red} />
         <rect x="360" y="315" width="68" height="4" fill={PRESS.paper} />
       </g>
-      <text className="poster-display" x="462" y="300" fontSize="18" fill={PRESS.ink}>Firestore</text>
+      <Label className="poster-display" x="462" y="300" fontSize="18" fill={PRESS.ink}>Firestore</Label>
     </AbstractStage>
   );
 }

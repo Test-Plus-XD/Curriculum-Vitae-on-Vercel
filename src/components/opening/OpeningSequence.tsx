@@ -1,59 +1,90 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
+import { CHINESE_NAME, LATIN_NAME } from '@/lib/name';
 import { OPENING_END_EVENT, REVEAL_EVENT } from '@/lib/reveal';
-import type { Stage } from '../readymade/stage';
+import { getYesterday } from '@/lib/yesterday';
+import { callOff, nameLines, takeSet } from './ahead';
+import { collageFor, frameFor, passageFor, posterFor, type Collage, type Frame, type Passage, type Poster } from './layout';
 import OpeningStage from './OpeningStage';
-import type { PolyPiece } from './poly';
-import type { HandPiece } from './scene';
+import { pickSaying, type Saying } from './sayings';
+import type { OpeningSet } from './set';
 import { buildOpening, LABELS } from './timeline';
 
-/** If the timeline stalls (throttled frames), finish anyway this long after the end label. */
-const FAILSAFE_MS = (LABELS.end + 1.9) * 1000;
+// How long the finished poster waits for the solid things before the pen strikes, if they are not there yet. Until then nothing needs them.
+const PATIENCE_MS = 900;
+// The longest step that the sequence takes from one frame to the next until the name has been read, in seconds. While the page is still being set up a
+// slow phone loses whole seconds; the sequence then waits, or it would leap over the name. Later it does leap, because nobody should wait for long.
+const STRIDE = 0.08;
+// If it stalls altogether, finish anyway this long after it should have ended.
+const FAILSAFE_MS = LABELS.end * 1000 + PATIENCE_MS + 4000;
+// How long a sequence that is held for a photograph waits for the last of its things.
+const SITTING_MS = 6000;
+// By how much the window may change, in CSS pixels: a scrollbar comes and goes, and so do the bars of a telephone's browser. More than that ends the show,
+// for the picture was composed for the window as it was.
+const SLACK = { width: 40, height: 160 };
 const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
-/** Counts runs of the opening, so a revert can tell a Strict Mode remount from a real stop. */
+// Counts runs of the opening, so a revert can tell a Strict Mode remount from a real stop.
 let runs = 0;
 
 type IdleWindow = Window & {
   requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
 };
 
-/** Run `fn` when the browser is next idle (or after `timeout` ms at the latest). */
+// Run `fn` when the browser is next idle (or after `timeout` ms at the latest).
 function whenIdle(fn: () => void, timeout: number) {
   const w = window as IdleWindow;
   if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout });
   else window.setTimeout(fn, 60);
 }
 
-/**
- * The title sequence on a fresh visit. The markup is server-rendered (so the first paint is already the black
- * sheet) but only shown when the pre-paint gate set `html[data-opening="on"]`; otherwise this renders nothing.
- *
- * While it plays, `data-cover="on"` holds every entrance animation back. Just after Sputnik leaves the hand
- * (the `reveal` beat) the cover is lifted and `fx:reveal` is dispatched from a fresh task, so the page does its
- * entrance set-up while the ribbon is still a thin streak and is mid-entrance when the window widens. Heavy
- * page work (WebGL scenes) waits for `fx:opening-end`, sent once the overlay has been taken down. Any key,
- * click, tap, wheel or touch scroll skips to the page.
- *
- * Everything lives in one GSAP context: the master timeline, and the 3D hand's tweens (added to the master once
- * three.js and the model have loaded — or, if they are late, the baked print rises instead).
- */
+// Resolves after so many milliseconds.
+const pause = (time: number) => new Promise((resolve) => window.setTimeout(resolve, time));
+
+// Everything measured for the window in which the sequence plays, and what the head says this time.
+interface Plan {
+  year: string;
+  saying: Saying;
+  frame: Frame;
+  poster: Poster;
+  passage: Passage;
+  collage: Collage;
+}
+
+// The title sequence on a fresh visit. The HTML holds only a sheet with the first shape on it, so that the first paint already shows it, and only when
+// the pre-paint gate set `html[data-opening="on"]`. The rest is laid out here for the visitor's own window; otherwise nothing is rendered.
+//
+// While it plays, `data-cover="on"` holds every entrance animation back. Just after the ball leaves the hand (the `reveal` beat) the cover is
+// lifted and `fx:reveal` is dispatched from a fresh task, so the page does its entrance set-up while the ribbon is still a thin streak and is
+// mid-entrance when the window widens. Heavy page work (WebGL scenes) waits for `fx:opening-end`, sent once the overlay has been taken down.
+// Any key, click, tap, wheel or touch scroll skips to the page.
 export default function OpeningSequence() {
   const t = useTranslations('opening');
-  const zh = useLocale() === 'zh-hk';
+  const inChinese = useLocale() === 'zh-hk';
   const rootRef = useRef<HTMLDivElement>(null);
-  const [done, setDone] = useState(false);
+  // Undefined until the browser knows whether the sequence plays; null when it does not, or is over.
+  const [plan, setPlan] = useState<Plan | null>();
+
+  useLayoutEffect(() => {
+    if (document.documentElement.dataset.opening !== 'on' || callOff()) {
+      setPlan(null);
+      return;
+    }
+    const frame = frameFor(window.innerWidth, window.innerHeight);
+    const year = getYesterday().slice(0, 4);
+    setPlan({ year, saying: pickSaying(inChinese, year), frame, poster: posterFor(frame, nameLines()), passage: passageFor(frame), collage: collageFor(frame) });
+  }, [inChinese]);
 
   useGSAP(
     () => {
       const root = rootRef.current;
       const html = document.documentElement;
-      if (!root || html.dataset.opening !== 'on') {
-        setDone(true);
-        return;
-      }
+      if (!root || !plan) return;
+
+      // The window that everything was laid out for, in CSS pixels.
+      const [width, height] = [plan.frame.width, plan.frame.height].map((length) => Math.round(length * plan.frame.unit));
 
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, (_ctx, contextSafe) => {
@@ -63,8 +94,6 @@ export default function OpeningSequence() {
         html.style.animation = 'none';
         root.style.animation = 'none';
         const safe = <A extends unknown[]>(fn: (...args: A) => void) => (contextSafe ? (contextSafe(fn) as (...args: A) => void) : fn);
-        const tall = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-        const coarse = window.matchMedia('(pointer: coarse)').matches;
         const params = new URLSearchParams(window.location.search);
         const seek = params.has('at') ? Number(params.get('at')) : NaN;
 
@@ -73,12 +102,7 @@ export default function OpeningSequence() {
         let skipping = false;
         let disposed = false;
         let failsafe = 0;
-        let poll = 0;
-        let stage: Stage | null = null;
-        let piece: HandPiece | null = null;
-        let poly: PolyPiece | null = null;
-        const host = root.querySelector<HTMLElement>('[data-op="hand-host"]')!;
-        const polyHost = root.querySelector<HTMLElement>('[data-op="poly-host"]')!;
+        let set: OpeningSet | null = null;
 
         // Lift the cover from a fresh task, so no entrance animation ever runs inside this context.
         const release = () => {
@@ -90,25 +114,25 @@ export default function OpeningSequence() {
           }, 0);
         };
 
-        // Stop the loop, timers and listeners: cheap, done at once.
+        // Stop the timers and listeners: cheap, done at once.
         const stop = () => {
           disposed = true;
+          gsap.ticker.remove(keepPace);
           window.clearTimeout(failsafe);
-          window.clearInterval(poll);
-          gsap.ticker.remove(frame);
           window.removeEventListener('keydown', onKey);
           window.removeEventListener('wheel', skip);
           window.removeEventListener('touchmove', skip);
           window.removeEventListener('resize', onResize);
           document.removeEventListener('visibilitychange', onVisible);
           root.removeEventListener('pointerdown', skip);
+          root.removeEventListener('click', skip);
         };
-        // Free both WebGL contexts: the expensive part, kept off the frame that hands over to the page.
-        const disposeGl = () => {
-          stage?.dispose();
-          stage = null;
-          poly?.dispose();
-          poly = null;
+        // Free the graphics card: the expensive part, kept off the frame that hands over to the page. The canvas was made for this one run, so it
+        // leaves the page first, which lets go of its context at once.
+        const strike = () => {
+          set?.canvas.remove();
+          set?.dispose();
+          set = null;
         };
         const ended = () => window.dispatchEvent(new Event(OPENING_END_EVENT));
 
@@ -119,102 +143,33 @@ export default function OpeningSequence() {
           stop();
           opening.master.kill();
           // Hand over in one cheap frame: hide the overlay and give the page its scroll back. Unmounting the
-          // stage and disposing WebGL wait for the next idle moment, then heavy page work may start.
+          // stage and freeing the graphics card wait for the next idle moment, then heavy page work may start.
           root.style.display = 'none';
           delete html.dataset.opening;
           html.style.removeProperty('animation');
           whenIdle(() => {
-            disposeGl();
-            setDone(true);
+            strike();
+            setPlan(null);
             window.setTimeout(ended, 0);
           }, 400);
         };
 
-        const opening = buildOpening({
-          root,
-          tall,
-          zh,
-          slug: [t('slugTop'), t('slugBottom')],
-          onReveal: release,
-          onEnd: finish,
-        });
+        const opening = buildOpening({ ...plan, root, set: () => set, onReveal: release, onEnd: finish });
+        if (process.env.NODE_ENV !== 'production') (window as Window & { __opening?: unknown }).__opening = { opening, run, set: () => set };
 
-        if (process.env.NODE_ENV !== 'production') {
-          (window as Window & { __opening?: unknown }).__opening = { opening, run, piece: () => piece, stage: () => stage, poly: () => poly };
-        }
-
-        // One loop for both WebGL layers, at about 30 fps on touch devices: the low-poly layer from the
-        // start, the hand once it is due.
-        const minFrame = coarse ? 1 / 31 : 0;
-        let pending = 0;
-        let time = 0;
-        function frame(_t: number, deltaMs: number) {
-          if (!poly && !piece) return;
-          pending += Math.min(deltaMs, 50) / 1000;
-          if (pending < minFrame) return;
-          const dt = Math.min(pending, 0.05);
-          pending = 0;
-          time += dt;
-          if (poly) {
-            poly.update(time, dt);
-            poly.render();
-          }
-          // The hand only renders while it is the subject: once the window opens it keeps its last frame,
-          // and the print pass stops costing anything while the page's entrances play.
-          const now = opening.master.time();
-          if (piece && stage && now >= LABELS.hand - 0.1 && now < LABELS.window + 0.05) {
-            piece.update(time, dt);
-            stage.render();
-          }
-        }
-        gsap.ticker.add(frame);
-
-        const canvasIn = (parent: HTMLElement) => {
-          const canvas = document.createElement('canvas');
-          canvas.setAttribute('aria-hidden', 'true');
-          parent.appendChild(canvas);
-          return canvas;
-        };
-
-        // three.js loads straight away. The low-poly layer needs no assets, so it is usually in time for the
-        // solids; the hand (and its model) is due at 3.95 s.
-        import('./poly')
-          .then(({ buildPoly }) => {
-            if (disposed) return;
-            const factory = buildPoly(canvasIn(polyHost), polyHost, { tall, coarse });
-            safe(() => {
-              poly = opening.attachPoly(factory);
-            })();
-            if (!poly) factory(gsap.timeline({ paused: true }), opening.cam, LABELS).dispose();
-          })
-          .catch(() => {
-            // No WebGL: the poster plays without its solids and the printed Sputnik flies.
-          });
-
-        Promise.all([import('../readymade/stage'), import('./scene')])
-          .then(async ([{ createStage }, { buildHand }]) => {
-            if (disposed) return;
-            const created = createStage(canvasIn(host), host, {
-              fov: 28,
-              maxPixelRatio: coarse ? 1.25 : 1.5,
-              print: { cell: 3.2, margin: 6, shadow: [8, 10], shadowStrength: 0.42, black: 0.1, white: 0.86, gamma: 1.22, seed: 4.1 },
-            });
-            stage = created;
-            const factory = await buildHand(created, { narrow: tall });
-            if (disposed) return;
-            safe(() => {
-              piece = opening.attachHand(factory, host);
-              if (!piece) {
-                created.dispose();
-                stage = null;
-              }
-            })();
-          })
-          .catch(() => {
-            // No WebGL, or the model failed: the baked print rises instead.
-            stage?.dispose();
-            stage = null;
-          });
+        // Without WebGL there is no set, and the sequence plays in flat paper.
+        const things = takeSet(width, height).then(
+          (built) => {
+            if (disposed) {
+              built.dispose();
+              return null;
+            }
+            set = built;
+            root.querySelector('[data-op="set"]')!.appendChild(built.canvas);
+            return built;
+          },
+          () => null,
+        );
 
         const skip = safe(() => {
           if (finished || skipping) return;
@@ -230,51 +185,61 @@ export default function OpeningSequence() {
         const onKey = (e: KeyboardEvent) => {
           if (!MODIFIERS.has(e.key)) skip();
         };
-        const width = window.innerWidth;
         const onResize = () => {
-          if (Math.abs(window.innerWidth - width) > 40) skip();
+          if (Math.abs(window.innerWidth - width) > SLACK.width || Math.abs(window.innerHeight - height) > SLACK.height) skip();
+        };
+
+        // Runs before GSAP moves anything in a frame, and puts the beginning of the timeline off by whatever the frame came too late.
+        const keepPace = (_time: number, delta: number) => {
+          const late = delta / 1000 - STRIDE;
+          if (late > 0 && opening.master.time() < LABELS.scatter && !opening.master.paused()) opening.master.startTime(opening.master.startTime() + late);
         };
 
         const start = safe(() => {
+          if (disposed || skipping) return;
           if (Number.isFinite(seek)) {
             // A testing aid: ?intro=1&at=2.5 holds the opening at that moment (callbacks on the way still run).
-            // The hand is attached before the seek, so wait for it (or give up after 4 s).
-            const hold = () => opening.master.pause(seek, false);
-            if (seek < LABELS.hand) hold();
-            else {
-              let waited = 0;
-              poll = window.setInterval(() => {
-                waited += 100;
-                if (disposed || (!piece && waited < 4000)) return;
-                window.clearInterval(poll);
-                hold();
-              }, 100);
-            }
+            opening.master.pause(seek, false);
+            opening.draw();
             return;
           }
           opening.master.play(0);
+          gsap.ticker.add(keepPace, false, true);
           failsafe = window.setTimeout(safe(finish), FAILSAFE_MS);
         });
+        const goOn = safe(() => {
+          if (!finished && !skipping) opening.master.play();
+        });
+        if (!Number.isFinite(seek)) {
+          opening.master.call(() => {
+            if (set) return;
+            opening.master.pause();
+            Promise.race([things, pause(PATIENCE_MS)]).then(goOn);
+          }, undefined, LABELS.strike);
+        }
+        const ready = Number.isFinite(seek) ? Promise.race([things.then((built) => built?.complete), pause(SITTING_MS)]) : Promise.resolve();
         // A tab opened in the background starts its opening when it is first looked at.
         function onVisible() {
           if (document.visibilityState !== 'visible') return;
           document.removeEventListener('visibilitychange', onVisible);
-          start();
+          ready.then(start);
         }
 
         root.addEventListener('pointerdown', skip);
+        // A screen reader or a voice command presses the button without a pointer.
+        root.addEventListener('click', skip);
         window.addEventListener('keydown', onKey);
         window.addEventListener('wheel', skip, { passive: true });
         window.addEventListener('touchmove', skip, { passive: true });
         window.addEventListener('resize', onResize);
-        if (document.visibilityState === 'visible') start();
+        if (document.visibilityState === 'visible') ready.then(start);
         else document.addEventListener('visibilitychange', onVisible);
 
         return () => {
           if (finished) return;
           finished = true;
           stop();
-          disposeGl();
+          strike();
           // Reverted: unmounted, or the motion preference changed — give the page back. In development, Strict
           // Mode reverts and re-runs at once; the new run then owns the opening, so leave the page covered.
           window.setTimeout(() => {
@@ -283,25 +248,34 @@ export default function OpeningSequence() {
             delete html.dataset.opening;
             html.style.removeProperty('animation');
             root.style.clipPath = '';
-            setDone(true);
+            setPlan(null);
             ended();
           }, 0);
         };
       });
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [plan] },
   );
 
-  if (done) return null;
+  if (plan === null) return null;
+  const { frame } = plan ?? {};
 
   return (
     <div ref={rootRef} className="opening no-print">
-      <div className="op-stage" aria-hidden="true">
-        <OpeningStage copy={{ caption: t('caption'), slugTop: t('slugTop'), slugBottom: t('slugBottom'), strip: t('strip') }} zh={zh} />
+      <span className="op-first" data-op="first" aria-hidden="true" />
+      <div
+        className="op-stage"
+        aria-hidden="true"
+        style={frame && ({ '--u': `${frame.unit}px`, width: `${frame.width * frame.unit}px`, height: `${frame.height * frame.unit}px` } as CSSProperties)}
+      >
+        {plan && (
+          <OpeningStage
+            {...plan}
+            copy={{ name: inChinese ? [CHINESE_NAME] : LATIN_NAME, caption: t('caption'), slugTop: t('slugTop'), slugBottom: t('slugBottom', { year: plan.year }), strip: t('strip') }}
+          />
+        )}
       </div>
-      <button type="button" className="label-tape op-skip">
-        {t('skip')}
-      </button>
+      <button type="button" className="label-tape op-skip" aria-label={t('skip')} data-glyphs={t('skip')} />
     </div>
   );
 }

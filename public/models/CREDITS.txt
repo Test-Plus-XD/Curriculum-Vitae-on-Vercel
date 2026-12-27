@@ -2,7 +2,8 @@
 (src/components/objets/) and the opening sequence (src/components/opening/).
 
 Poly Haven (https://polyhaven.com), released under CC0 1.0 (public domain). Textures were downscaled
-for the web; some maps were removed.
+for the web; maps and glass that the print does not show were left out, and each model was packed into one
+file (scripts/pack_models.mjs). The folder light/ holds copies with fewer triangles (scripts/lighten_models.mjs).
 
 marble_bust_01        Rico Cilliers      https://polyhaven.com/a/marble_bust_01
 measuring_tape_01     Kuutti Siitonen    https://polyhaven.com/a/measuring_tape_01
@@ -14,13 +15,19 @@ wooden_spoon          Ronnie Barter      https://polyhaven.com/a/wooden_spoon
 vintage_stapler       Mateusz Sadek      https://polyhaven.com/a/vintage_stapler
 vintage_telephone_wall_clock  Adrian C           https://polyhaven.com/a/vintage_telephone_wall_clock
 
-The halftone prints in public/images/press/ are renders of these same CC0 models, made with the
-site's own print pass (src/components/readymade/print.ts) and used as the scrolling background wall.
+The prints in public/images/press/ are renders of these same CC0 models, made with the
+site's own print pass (src/components/readymade/print.ts). The pointing hands and
+the one that turns the newspaper's pages are the generic hand below.
+One print was made from a Poly Haven model that is not shipped with the site, also CC0 1.0:
+
+ladder.webp           wooden_ladder, by Miroslav Turura  https://polyhaven.com/a/wooden_ladder
 
 generic_hand          WebXR Input Profiles, "generic-hand" right hand
                       https://github.com/immersive-web/webxr-input-profiles
                       (npm @webxr-input-profiles/assets 1.0.19, dist/profiles/generic-hand/right.glb,
-                      split from GLB into glTF + .bin, otherwise unchanged). Released under the MIT licence:
+                      packed again; the copy for sharp screens has rounder shapes, and both say in the place
+                      of texture coordinates how much light reaches each corner, see scripts/refine_hand.mjs).
+                      Released under the MIT licence:
 
   MIT License
 
@@ -43,6 +50,10 @@ generic_hand          WebXR Input Profiles, "generic-hand" right hand
   OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+room.bin              The room that the 3D objects reflect: RoomEnvironment from three.js (https://threejs.org), MIT, after
+                      model-viewer's EnvironmentScene (https://github.com/google/model-viewer), Apache 2.0. Filtered and
+                      stored by scripts/bake_room.mjs.
 
 Textures outside public/models:
 

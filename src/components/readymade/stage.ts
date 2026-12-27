@@ -3,50 +3,75 @@ import {
   Group,
   HemisphereLight,
   PerspectiveCamera,
-  PMREMGenerator,
   Scene,
   SRGBColorSpace,
   WebGLRenderer,
   type Material,
   type Mesh,
+  type Object3D,
   type Texture,
 } from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { densityFor } from './detail';
 import { createPrintPass, type PrintOptions } from './print';
+import { releaseRenderer } from './release';
+import { roomReflection } from './room';
 
 export interface StageOptions {
   fov?: number;
   print?: Partial<PrintOptions>;
-  /** Highest device pixel ratio to render at (default 2, or 1.5 on touch devices). */
+  // At most this many device pixels for each CSS pixel. Without it the stage is drawn as finely as the screen shows it (see densityFor).
   maxPixelRatio?: number;
+  // Has the lamp throw shadows, drawn from a picture of this many pixels across. The stage then says what the lamp shines on (`lamp.shadow.camera`).
+  shadows?: number;
 }
+
+// Whatever says how large the stage is to be, in CSS pixels: an element, or anything else that knows.
+export type Host = Pick<HTMLElement, 'clientWidth' | 'clientHeight'>;
 
 export interface Stage {
   renderer: WebGLRenderer;
   scene: Scene;
   camera: PerspectiveCamera;
-  /** Everything the work adds goes in here (so the stage can dispose it). */
+  // The studio's main light, at the upper left, and the light that comes from everywhere and fills the shade.
+  lamp: DirectionalLight;
+  fill: HemisphereLight;
+  // Everything the work adds goes in here (so the stage can dispose it).
   root: Group;
+  // A sheet of paper that shows nothing but the lamp's shadows on it, for a stage with the print option `sheet`.
+  sheet(width: number, height: number): Mesh;
   width: number;
   height: number;
-  /** Render one frame through the print pass. */
+  // Makes everything ready to be drawn, once the work has added all its parts: their pictures go to the graphics card a few at a time, and the
+  // programs, begun when the stage was made, are waited for. The first frame drawn after this does not hold up the page.
+  prepare(): Promise<void>;
+  // Render one frame through the print pass.
   render(): void;
-  /** Measure the host again; returns true if the size changed. */
+  // Measure the host again; returns true if the size changed.
   resize(): boolean;
   dispose(): void;
 }
 
-/**
- * A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
- * (so metal reads as metal), and the photomontage print pass. Throws if WebGL is unavailable.
- */
-export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, options: StageOptions = {}): Stage {
+// How long the page may be held up at a time while pictures go to the graphics card, in milliseconds.
+const HANDFUL = 6;
+
+// The pictures of everything that stands under an object, each once.
+function picturesOf(root: Object3D): Set<Texture> {
+  const pictures = new Set<Texture>();
+  root.traverse((part) => {
+    for (const surface of ([] as (Material | undefined)[]).concat((part as Mesh).material as Material | Material[] | undefined)) {
+      for (const value of Object.values(surface ?? {})) if ((value as Texture | null)?.isTexture) pictures.add(value as Texture);
+    }
+  });
+  return pictures;
+}
+
+// A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
+// (so metal reads as metal), and the photomontage print pass. Throws if WebGL is unavailable.
+export function createStage(canvas: HTMLCanvasElement, host: Host, options: StageOptions = {}): Stage {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   // Shader compiler chatter (e.g. Direct3D precision notes) only matters while developing.
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, options.maxPixelRatio ?? (coarse ? 1.5 : 2));
-  renderer.setPixelRatio(pixelRatio);
+  const touch = window.matchMedia('(pointer: coarse)').matches;
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.autoClear = true;
 
@@ -55,65 +80,87 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
   camera.position.set(0, 0, 10);
 
   // Key from the upper left, a cool rim from behind, warm sky / dark floor: strong modelling for the halftone.
-  const hemi = new HemisphereLight(0xfff1dc, 0x2a1d16, 1.1);
-  const key = new DirectionalLight(0xffffff, 2.6);
-  key.position.set(-4, 6, 6);
+  const fill = new HemisphereLight(0xfff1dc, 0x2a1d16, 1.1);
+  const lamp = new DirectionalLight(0xffffff, 2.6);
+  lamp.position.set(-4, 6, 6);
   const rim = new DirectionalLight(0xdfe8ff, 1.4);
   rim.position.set(5, 3, -6);
-  scene.add(hemi, key, rim);
+  scene.add(fill, lamp, rim);
 
-  const pmrem = new PMREMGenerator(renderer);
-  const room = new RoomEnvironment();
-  const environment: Texture = pmrem.fromScene(room, 0.04).texture;
-  scene.environment = environment;
+  // Whether a lamp throws shadows is written into the shader program, and all pieces are to share one (see print.ts). So every lamp does, but the
+  // picture that this takes is drawn only where somebody asks for it.
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = options.shadows !== undefined;
+  lamp.castShadow = true;
+  if (options.shadows) lamp.shadow.mapSize.setScalar(options.shadows);
+
   scene.environmentIntensity = 0.55;
-  room.traverse((o) => {
-    const mesh = o as Mesh;
-    mesh.geometry?.dispose();
-    (mesh.material as Material | undefined)?.dispose?.();
-  });
-  pmrem.dispose();
 
   const root = new Group();
   scene.add(root);
 
   const print = createPrintPass(renderer, options.print);
+  let disposed = false;
+  // The programs are the same whatever will stand on the stage, so they are begun at once, while its models are still on their way.
+  const begun = roomReflection().then(async (reflection) => {
+    // The page may have been left while the file was on its way.
+    if (disposed) return reflection.dispose();
+    scene.environment = reflection;
+    await print.begin(scene, camera);
+  });
+  begun.catch(() => {});
   const stage: Stage = {
     renderer,
     scene,
     camera,
+    lamp,
+    fill,
     root,
+    sheet: print.sheet,
     width: 0,
     height: 0,
+    async prepare() {
+      await begun;
+      if (disposed) return;
+      const inked = print.ink(root, scene, camera);
+      let since = performance.now();
+      for (const picture of picturesOf(root)) {
+        renderer.initTexture(picture);
+        if (performance.now() - since < HANDFUL) continue;
+        await new Promise(requestAnimationFrame);
+        if (disposed) return;
+        since = performance.now();
+      }
+      await inked;
+    },
     render() {
       print.render(scene, camera);
     },
     resize() {
       const w = Math.max(1, Math.round(host.clientWidth));
       const h = Math.max(1, Math.round(host.clientHeight));
-      if (w === stage.width && h === stage.height) return false;
+      const density = Math.min(densityFor(w, h, window.devicePixelRatio || 1, touch), options.maxPixelRatio ?? Infinity);
+      if (w === stage.width && h === stage.height && density === renderer.getPixelRatio()) return false;
       stage.width = w;
       stage.height = h;
-      renderer.setSize(w, h, false);
-      print.setSize(w, h, pixelRatio);
+      renderer.setDrawingBufferSize(w, h, density);
+      print.setSize(w, h, density);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       return true;
     },
     dispose() {
-      root.traverse((o) => {
-        const mesh = o as Mesh;
-        mesh.geometry?.dispose();
-        const materials = ([] as (Material | undefined)[]).concat(mesh.material as Material | Material[] | undefined);
-        for (const m of materials) {
-          if (!m) continue;
-          for (const value of Object.values(m)) if ((value as Texture | null)?.isTexture) (value as Texture).dispose();
-          m.dispose();
-        }
+      disposed = true;
+      picturesOf(root).forEach((picture) => picture.dispose());
+      root.traverse((part) => {
+        const { geometry, material } = part as Mesh;
+        geometry?.dispose();
+        for (const surface of ([] as (Material | undefined)[]).concat(material)) surface?.dispose();
       });
-      environment.dispose();
+      scene.environment?.dispose();
+      lamp.dispose();
       print.dispose();
-      renderer.dispose();
+      releaseRenderer(renderer);
     },
   };
   stage.resize();

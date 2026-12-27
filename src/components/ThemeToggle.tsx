@@ -4,17 +4,15 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from './icons';
 import { prefersReducedMotion } from '@/lib/gsap';
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (update: () => void) => { ready: Promise<void> };
 };
 
-/**
- * Light/dark switch. Where the View Transitions API exists, the new theme spreads out from the button as an
- * expanding circle; elsewhere (or with reduced motion) it switches instantly.
- */
+// Light/dark switch. Where the View Transitions API exists, the new theme spreads out from the button as an
+// expanding circle; elsewhere (or with reduced motion) it switches instantly.
 export default function ThemeToggle() {
   const t = useTranslations('controls');
   const { resolvedTheme, setTheme } = useTheme();
@@ -55,7 +53,7 @@ export default function ThemeToggle() {
       aria-label={isDark ? t('toLight') : t('toDark')}
       title={isDark ? t('toLight') : t('toDark')}
     >
-      {isDark ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+      {isDark ? <Sun size={20} /> : <Moon size={17} />}
     </button>
   );
 }

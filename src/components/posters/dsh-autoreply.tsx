@@ -1,4 +1,7 @@
+'use client';
+
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../abstracts/Label';
 import { HalftoneField, PosterSheet, PRESS } from './press';
 
 /// Poster for DSH-Discord-AutoReply. Reads left to right as the plugin's own path: the wedge is the pipeline fed by
@@ -52,12 +55,12 @@ export default function DshAutoreplyPoster({ locale }: { locale: string }) {
         <rect x={470} y={228} width={90} height={90} fill={PRESS.red} />
         <path d="M 540 250 V 280 H 498" fill="none" stroke={PRESS.paper} strokeWidth={10} />
         <polygon points="482,280 504,262 504,298" fill={PRESS.paper} />
-        <text x={318} y={265} className="poster-type" fontSize={16} fill={PRESS.ink}>delivery:</text>
-        <text x={318} y={298} className="poster-type" fontSize={32} fill={PRESS.ink}>draft</text>
+        <Label x={318} y={265} className="poster-type" fontSize={16} fill={PRESS.ink}>delivery:</Label>
+        <Label x={318} y={298} className="poster-type" fontSize={32} fill={PRESS.ink}>draft</Label>
         <rect x={420} y={271} width={7} height={32} fill={PRESS.red} />
       </g>
       <polygon points="-40,-40 30,-40 300,296 -40,228" fill={PRESS.red} />
-      <text transform="translate(20 92) rotate(36)" className="poster-display" fontSize={18} fill={PRESS.paper}>MESSAGE_CREATE</text>
+      <Label transform="translate(20 92) rotate(36)" className="poster-display" fontSize={18} fill={PRESS.pale}>MESSAGE_CREATE</Label>
       <g transform="translate(146 232) rotate(-5)">
         <SpeechBlock />
       </g>

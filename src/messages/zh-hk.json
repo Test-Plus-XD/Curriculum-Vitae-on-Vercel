@@ -2,11 +2,12 @@
   "meta": {
     "siteName": "吳宇涵",
     "cvTitle": "吳宇涵 — 個人履歷",
-    "cvDescription": "吳宇涵（NG Yu Ham Baldwin）的個人履歷：軟件開發人員，香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生。",
+    "cvDescription": "吳宇涵（NG Yu Ham Baldwin），香港的軟件開發人員：累積平均績點 {cgpa}，{projects} 個涵蓋網頁、Android、iOS 及遊戲的項目，{videos} 段示範影片。Baldwin 希望您能親自看看他的作品集及履歷。",
+    "shareAlt": "以剪下來的字拼成的姓名吳宇涵，軟件開發人員，配以紅色楔形及搖搖木馬",
     "educationTitle": "學歷",
     "educationDescription": "香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）：四個學期共 19 個科目，最終累積平均績點 3.8。",
     "projectsTitle": "項目",
-    "projectsDescription": "十一個涵蓋流動應用、網頁、遊戲及後端開發的學術項目，包括畢業專題 Pour Rice 倒米。"
+    "projectsDescription": "{projects} 個涵蓋流動應用、網頁、桌面、遊戲、後端及人工智能的項目，附實測數據、工程札記及 {videos} 段示範影片，包括三個客戶端共用同一後端的餐廳平台 Pour Rice 倒米。"
   },
   "nav": {
     "label": "主要導覽",
@@ -48,6 +49,7 @@
     "finalSemester": "最後學期",
     "contact": "聯絡資料",
     "labels": {
+      "seeking": "求職意向",
       "email": "電郵",
       "phone": "電話",
       "discord": "Discord",
@@ -66,6 +68,7 @@
     "qfLevel": "資歷架構第 {level} 級",
     "mode": "修讀模式",
     "period": "修讀期間",
+    "report": "學業成績",
     "statCgpa": "最終累積平均績點",
     "statTermGpa": "最後學期平均績點",
     "statCourses": "科目",
@@ -79,11 +82,12 @@
   "projects": {
     "eyebrow": "作品集",
     "title": "項目",
-    "intro": "課業、畢業專題及協作項目，各附經實際量度的數據、工程札記及錄影示範。",
+    "intro": "課業、畢業專題及協作項目共 {projects} 個，其中 {caseFiles} 個附有實測數據及工程札記，另有合共 {videos} 段錄影示範。",
     "filterLabel": "按類別篩選項目",
     "all": "全部",
     "mobile": "流動應用",
     "web": "網頁",
+    "desktop": "桌面",
     "game": "遊戲",
     "backend": "後端",
     "ai": "人工智能",
@@ -91,7 +95,7 @@
     "videos": "{count, plural, =0 {沒有影片} other {# 段影片}}",
     "view": "查看詳情",
     "coauthored": "協作項目",
-    "privateRepo": "私人程式庫",
+    "privateRepo": "私人儲存庫",
     "owner": "擁有者：{owner}",
     "contributions": "本人貢獻",
     "gazette": {
@@ -114,12 +118,13 @@
       "filedUnder": "歸檔科目",
       "place": "【本報訊】",
       "credit": "{count, plural, one {錄影截圖} other {最新錄影截圖（共 # 段）}}",
-      "poster": "據程式庫內容繪製的海報"
-    }
+      "creditChosen": "錄影截圖（共 {count} 段）",
+      "poster": "據儲存庫內容繪製的海報"
+    },
+    "index": "本期目錄"
   },
   "project": {
     "overview": "概覽",
-    "keyPoints": "要點",
     "highlights": "重點數據",
     "platforms": "平台",
     "stampRing": "原始碼核實 · MERZ · ",
@@ -135,14 +140,12 @@
     "problem": "問題",
     "decision": "決定",
     "result": "結果",
-    "excerpts": "原始碼摘錄",
-    "excerptLabel": "原始碼摘錄",
     "role": "本人角色",
     "primary": "主要",
     "timeline": "開發時間線",
     "tech": "技術",
-    "repos": "程式庫",
-    "noRepo": "沒有公開程式庫",
+    "repos": "儲存庫",
+    "noRepo": "沒有公開儲存庫",
     "courses": "相關科目",
     "approx": "約",
     "presentation": "簡報",
@@ -157,30 +160,42 @@
   "footer": {
     "contact": "聯絡",
     "source": "原始碼",
-    "built": "以 Next.js 及 GSAP 建構，託管於 Vercel。"
+    "built": "以 Next.js 及 GSAP 建構，託管於 Vercel。",
+    "notice": "啟事",
+    "plain": "純文字版",
+    "top": "返回頁首",
+    "kinds": {
+      "phone": "電話",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "youtube": "YouTube",
+      "discord": "Discord"
+    }
   },
   "notFound": {
     "title": "訊號中斷",
-    "body": "找不到此頁面。",
+    "body": "找不到此頁面，大概已經達達地跑掉了。",
     "home": "返回履歷"
   },
   "hero": {
     "label": "拼貼介紹",
-    "kicker": "拼貼作品集 · № {year}",
     "typed": "{descriptor} · 港專 · 累積平均績點 {cgpa}",
     "cue": "閱讀履歷",
+    "cueProjects": "瀏覽項目",
     "drag": "每張紙片都可以拿起移動。",
-    "stampRing": "港專 ★ 累積平均績點 ★ {year} ★ ",
-    "stampSub": "香港",
-    "numCgpa": "最終累積平均績點",
-    "numTerm": "最後學期平均績點",
-    "numFyp": "畢業專題",
-    "numCourses": "科目",
-    "numVideos": "錄影片段",
-    "numProjects": "項目",
     "numGrad": "畢業",
-    "numDada": "伏爾泰酒館",
-    "sheetRing": "港專 ★ 香港 ★ 港專 ★ "
+    "sheetRing": "港專 ★ 香港 ★ 港專 ★ ",
+    "notice": "啟事",
+    "beat": "達",
+    "entry": {
+      "word": "達達",
+      "sound": "daat⁶ daat⁶",
+      "kind": "擬聲、名",
+      "one": "馬蹄聲。",
+      "two": "法語 dada，兒童口中的馬兒，亦指木馬玩具；借指最愛談的題目：",
+      "example": "軟件就是他的 dada。",
+      "three": "剪刀、漿糊與偶然的藝術，1916 年生於蘇黎世。"
+    }
   },
   "cutup": {
     "title": "製作達達主義簡介",
@@ -195,11 +210,11 @@
     "hausmann": {
       "artist": "仿拉烏爾・豪斯曼",
       "title": "《我們時代的精神》，1920",
-      "note": "一個沒有自己思想的頭顱，只有固定在上面的工具：懷錶、捲尺、眼鏡、杯子，以及寫著 3.8 的成績卡。",
+      "note": "豪斯曼的木頭像沒有自己的思想，只有固定在上面的工具：懷錶、捲尺、眼鏡、杯子，以及在這個仿作上寫著 3.8 的成績卡。",
       "action": "重新裝配"
     },
     "duchamp": {
-      "artist": "仿馬塞爾・杜象",
+      "artist": "仿馬塞爾・杜尚",
       "title": "《單車輪》，1913",
       "note": "第一件現成物：把車輪連同前叉倒插在廚房木凳上。橫向拖動即可轉動車輪。",
       "action": "轉動車輪"
@@ -214,7 +229,7 @@
   "objets": {
     "label": "現成物懸掛裝置",
     "series": "現成物・懸掛裝置",
-    "after": "仿馬塞爾・杜象的現成物",
+    "after": "仿馬塞爾・杜尚的現成物",
     "note": "四件在家裡隨手找來的物件，用鐵線懸起：一把鎚、一隻湯匙、一個釘書機，以及一個電話掛鐘。沒有一件是有用的。",
     "names": {
       "hammer": "鎚",
@@ -231,7 +246,7 @@
     "skip": "略過片頭",
     "caption": "吳宇涵",
     "slugTop": "個人履歷 · 香港特別行政區",
-    "slugBottom": "軟件開發人員 · 2026",
+    "slugBottom": "軟件開發人員 · {year}",
     "strip": "個人履歷"
   }
 }

@@ -1,96 +1,58 @@
-'use client';
-
-import { useRef } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
-import { Flag } from 'lucide-react';
-import { gsap, useGSAP, ScrollTrigger, FULL_MOTION } from '@/lib/gsap';
-import { markReady, playOnReveal } from '@/lib/reveal';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { formatDate, formatMonth, pick } from '@/lib/i18n-text';
 import type { TimelineEntry } from '@/lib/projects';
+import { Flag } from './icons';
 import InlineVideo from './InlineVideo';
-import Scramble from './fx/Scramble';
-import { Tape } from './collage/Paper';
+import Scatter from './fx/Scatter';
 
-/**
- * Development record, newest first. The spine fills as you scroll back through it, each entry slides in
- * from alternating sides, and its node ignites when reached.
- */
-export default function DevTimeline({ entries }: { entries: TimelineEntry[] }) {
-  const locale = useLocale();
-  const t = useTranslations('project');
-  const ref = useRef<HTMLDivElement>(null);
+// The entries of one calendar month, in the order they are given.
+interface Month {
+  key: string;
+  entries: TimelineEntry[];
+}
 
-  useGSAP(
-    () => {
-      const root = ref.current;
-      if (!root) return;
-      const items = gsap.utils.toArray<HTMLElement>('[data-entry]', root);
-      const mm = gsap.matchMedia();
-      mm.add(FULL_MOTION, (_ctx, contextSafe) => {
-        gsap.fromTo(
-          root.querySelector('[data-spine]'),
-          { scaleY: 0 },
-          { scaleY: 1, ease: 'none', scrollTrigger: { trigger: root, start: 'top 75%', end: 'bottom 60%', scrub: 0.5 } },
-        );
-        gsap.set(items, { opacity: 0, x: (i) => (i % 2 === 0 ? -48 : 48) });
-        markReady(root);
-        return playOnReveal(contextSafe, () => {
-          items.forEach((item) => {
-            ScrollTrigger.create({
-              trigger: item,
-              start: 'top 82%',
-              once: true,
-              onEnter: () => {
-                gsap.to(item, { opacity: 1, x: 0, duration: 0.9, ease: 'expo.out' });
-                item.classList.add('is-reached');
-              },
-            });
-          });
-        });
-      });
-      markReady(root);
-    },
-    { scope: ref },
-  );
+// Gathers a list that is already in date order into its months.
+function byMonth(entries: TimelineEntry[]): Month[] {
+  const months: Month[] = [];
+  for (const entry of entries) {
+    const key = entry.date.slice(0, 7);
+    if (months[months.length - 1]?.key !== key) months.push({ key, entries: [] });
+    months[months.length - 1].entries.push(entry);
+  }
+  return months;
+}
 
+// The development record, newest first, filed by month like a year of newspapers: the month stands in the margin while its
+// film stills and milestone notes lie beside it in a grid.
+export default async function DevTimeline({ entries }: { entries: TimelineEntry[] }) {
+  const locale = await getLocale();
+  const t = await getTranslations('project');
   return (
-    <div ref={ref} className="dev-timeline" data-fx-hide="">
-      <span className="timeline-spine no-print" aria-hidden="true">
-        <span data-spine className="timeline-spine-fill" />
-      </span>
-      <ol className="timeline-list">
-        {entries.map((e, i) => (
-          <li key={`${e.type}-${e.date}-${i}`} data-entry="" className={`timeline-entry timeline-${e.type}`}>
-            <span className="timeline-node" aria-hidden="true" />
-            {e.type === 'milestone' ? (
-              <div className="timeline-milestone">
-                <Tape className="tape-top" />
-                <p className="timeline-date">
-                  <Flag size={14} aria-hidden="true" />
-                  {e.milestone.approximate && <span className="timeline-approx">{t('approx')} </span>}
-                  <Scramble text={e.milestone.approximate ? formatMonth(e.date, locale) : formatDate(e.date, locale)} delay={250} />
-                </p>
-                <p className="timeline-title font-title">
-                  <Scramble text={pick(e.milestone.title, locale)} delay={350} />
-                </p>
-                <span className="badge">
-                  <Scramble text={t('milestone')} delay={450} />
-                </span>
-              </div>
-            ) : (
-              <div className="timeline-video">
-                <p className="timeline-date">
-                  <Scramble text={formatDate(e.date, locale)} delay={250} />
-                </p>
-                <p className="timeline-title font-title">
-                  <Scramble text={pick(e.video.title, locale)} delay={350} />
-                </p>
-                <InlineVideo video={e.video} />
-              </div>
+    <ol className="timeline">
+      {byMonth(entries).map((month) => (
+        <li key={month.key} className="timeline-month">
+          <h3 className="timeline-when font-title">{formatMonth(`${month.key}-01`, locale)}</h3>
+          <Scatter as="ul" className="timeline-items" variant="collage">
+            {month.entries.map((entry, index) =>
+              entry.type === 'milestone' ? (
+                <li key={`${entry.date}-${index}`} className="timeline-note">
+                  <Flag size={26} />
+                  <p className="timeline-title">{pick(entry.milestone.title, locale)}</p>
+                  <p className="timeline-date">
+                    {entry.milestone.approximate ? `${t('approx')} ${formatMonth(entry.date, locale)}` : formatDate(entry.date, locale)}
+                  </p>
+                </li>
+              ) : (
+                <li key={`${entry.date}-${index}`} className="timeline-film">
+                  <InlineVideo video={entry.video} />
+                  <p className="timeline-title">{pick(entry.video.title, locale)}</p>
+                  <p className="timeline-date">{formatDate(entry.date, locale)}</p>
+                </li>
+              ),
             )}
-          </li>
-        ))}
-      </ol>
-    </div>
+          </Scatter>
+        </li>
+      ))}
+    </ol>
   );
 }

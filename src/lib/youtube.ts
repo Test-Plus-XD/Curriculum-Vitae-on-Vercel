@@ -1,10 +1,10 @@
 export interface YouTubeRef {
   id: string;
-  /** YouTube Shorts are vertical (9:16). */
+  // YouTube Shorts are vertical (9:16).
   isShort: boolean;
 }
 
-/** Parse youtu.be/{id}, youtube.com/shorts/{id} and youtube.com/watch?v={id} URLs. */
+// Parse youtu.be/{id}, youtube.com/shorts/{id} and youtube.com/watch?v={id} URLs.
 export function parseYouTube(url: string): YouTubeRef | null {
   try {
     const u = new URL(url);
@@ -29,6 +29,13 @@ export function parseYouTube(url: string): YouTubeRef | null {
 
 export function thumbnailUrl(id: string): string {
   return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+}
+
+// The same still in every size that YouTube keeps for all films, as a `srcset`. The two larger ones carry black bars above and
+// below, which a 16:9 frame cuts off.
+export function stillSet(id: string): string {
+  const sizes = { mqdefault: 320, hqdefault: 480, sddefault: 640 };
+  return Object.entries(sizes).map(([size, width]) => `https://img.youtube.com/vi/${id}/${size}.jpg ${width}w`).join(', ');
 }
 
 export function embedUrl(id: string): string {

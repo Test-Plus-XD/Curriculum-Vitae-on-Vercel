@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
+// Hong Kong's time of day, as HH:MM:SS.
 function hongKongTime(date: Date) {
   return new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Hong_Kong',
@@ -12,7 +13,8 @@ function hongKongTime(date: Date) {
   }).format(date);
 }
 
-/** Mission-control readout: live Hong Kong time and coordinates. Wide screens only; decorative. */
+// Mission-control readout: Hong Kong's time, live, and its coordinates. Wide screens only, and painted rather than written:
+// it says nothing about the owner, so readers of the page's text never meet it.
 export default function Telemetry() {
   const [time, setTime] = useState<string | null>(null);
 
@@ -26,9 +28,9 @@ export default function Telemetry() {
   return (
     <span className="telemetry" aria-hidden="true" data-header-item="">
       <span className="telemetry-dot" />
-      <span>HKT {time ?? '--:--:--'}</span>
-      <span className="telemetry-sep">/</span>
-      <span>22.31°N 114.22°E</span>
+      <span data-glyphs={`HKT ${time ?? '--:--:--'}`} />
+      <span className="telemetry-sep" data-glyphs="/" />
+      <span data-glyphs="22.31°N 114.22°E" />
     </span>
   );
 }

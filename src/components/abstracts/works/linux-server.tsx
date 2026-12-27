@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -64,9 +65,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <rect width="640" height="360" fill={PRESS.paper} />
       <polygon className="wedge" points="640,0 640,70 520,0" fill={PRESS.red} />
       <polygon className="slash" points="0,360 0,335 25,360" fill={PRESS.ink} />
-      <text className="lab-ubuntu poster-display" x="60" y="86" fontSize="18" fill={PRESS.ink}>
+      <Label className="lab-ubuntu poster-display" x="60" y="86" fontSize="18" fill={PRESS.ink}>
         Ubuntu
-      </text>
+      </Label>
 
       <g className="vm vm1">
         <rect x="60" y="100" width="100" height="70" fill={PRESS.ink} />
@@ -94,15 +95,15 @@ export default function Abstract({ locale }: { locale: string }) {
       <line className="pipe" x1="160" y1="154" x2="270" y2="154" stroke={PRESS.red} strokeWidth="4" />
       <line className="pipe" x1="370" y1="116" x2="480" y2="116" stroke={PRESS.red} strokeWidth="4" />
       <line className="pipe" x1="370" y1="154" x2="480" y2="154" stroke={PRESS.red} strokeWidth="4" />
-      <text className="lab-seal poster-display" x="215" y="106" fontSize="16" textAnchor="middle" fill={PRESS.deep}>
+      <Label className="lab-seal poster-display" x="215" y="106" fontSize="16" textAnchor="middle" fill={PRESS.deep}>
         {pick(SEAL, locale)}
-      </text>
-      <text className="lab-fwd poster-display" x="320" y="198" fontSize="16" textAnchor="middle" fill={PRESS.deep}>
+      </Label>
+      <Label className="lab-fwd poster-display" x="320" y="198" fontSize="16" textAnchor="middle" fill={PRESS.deep}>
         {pick(FORWARD, locale)}
-      </text>
-      <text className="lab-wg poster-type" x="425" y="184" fontSize="16" textAnchor="middle" fill={PRESS.ink}>
+      </Label>
+      <Label className="lab-wg poster-type" x="425" y="184" fontSize="16" textAnchor="middle" fill={PRESS.ink}>
         WireGuard
-      </text>
+      </Label>
 
       <g className="p-in">
         <rect x="22" y="123" width="26" height="26" fill={PRESS.paper} stroke={PRESS.ink} strokeWidth="3" />
@@ -120,9 +121,9 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect x="52" y="268" width="64" height="6" fill={PRESS.ink} />
         <rect x="52" y="282" width="34" height="8" fill={PRESS.red} />
       </g>
-      <text className="lab-dock poster-type" x="88" y="334" fontSize="16" textAnchor="middle" fill={PRESS.ink}>
+      <Label className="lab-dock poster-type" x="88" y="334" fontSize="16" textAnchor="middle" fill={PRESS.ink}>
         Dockerfile
-      </text>
+      </Label>
       <g className="arrow1">
         <line x1="146" y1="265" x2="186" y2="265" stroke={PRESS.ink} strokeWidth="5" />
         <polygon points="186,255 202,265 186,275" fill={PRESS.ink} />
@@ -135,9 +136,9 @@ export default function Abstract({ locale }: { locale: string }) {
         <polygon points="376,255 392,265 376,275" fill={PRESS.ink} />
       </g>
       <rect className="box" x="402" y="225" width="178" height="80" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="5" />
-      <text className="lab-nginx poster-display" x="416" y="274" fontSize="24" fill={PRESS.ink}>
+      <Label className="lab-nginx poster-display" x="416" y="274" fontSize="24" fill={PRESS.ink}>
         NGINX
-      </text>
+      </Label>
 
       <line className="drop" x1="530" y1="172" x2="530" y2="222" stroke={PRESS.red} strokeWidth="5" />
       <g className="p-out">

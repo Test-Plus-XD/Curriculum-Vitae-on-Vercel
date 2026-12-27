@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -114,14 +115,14 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect x="30" y="30" width="60" height="58" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="3" />
         <rect x="50" y="36" width="20" height="5" fill={PRESS.ink} />
         <rect className="bubble-diner" x="38" y="58" width="36" height="14" fill={PRESS.paper} stroke={PRESS.ink} strokeWidth="2" />
-        <text x="60" y="112" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>iOS</text>
+        <Label x="60" y="112" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>iOS</Label>
       </g>
       <g className="client">
         <rect x="30" y="140" width="60" height="58" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="3" />
         <rect x="40" y="152" width="40" height="5" fill={PRESS.ink} />
         <rect x="40" y="164" width="28" height="5" fill={PRESS.ink} />
         <rect x="45" y="186" width="30" height="5" fill={PRESS.ink} />
-        <text x="60" y="222" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>ANDROID</text>
+        <Label x="60" y="222" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>ANDROID</Label>
       </g>
       <g className="client">
         <rect x="30" y="250" width="60" height="58" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="3" />
@@ -131,51 +132,51 @@ export default function Abstract({ locale }: { locale: string }) {
         <circle cx="54" cy="256" r="2.5" fill={PRESS.paper} />
         <rect x="40" y="274" width="40" height="5" fill={PRESS.ink} />
         <rect x="40" y="286" width="26" height="5" fill={PRESS.ink} />
-        <text x="60" y="332" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(WEB, locale)}</text>
+        <Label x="60" y="332" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(WEB, locale)}</Label>
       </g>
 
       <g className="node-api">
         <rect x="250" y="110" width="120" height="120" fill={PRESS.ink} />
         <polygon points="370,110 336,110 370,144" fill={PRESS.red} />
-        <text x="305" y="182" textAnchor="middle" fontSize="36" className="poster-display" fill={PRESS.paper}>API</text>
+        <Label x="305" y="182" textAnchor="middle" fontSize="36" className="poster-display" fill={PRESS.pale}>API</Label>
       </g>
 
       <g className="node-socket">
         <rect x="452" y="50" width="120" height="80" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="3" />
         <polygon points="572,50 542,50 572,80" fill={PRESS.ink} />
-        <text x="512" y="98" textAnchor="middle" fontSize="18" className="poster-display" fill={PRESS.paper}>SOCKET</text>
+        <Label x="512" y="98" textAnchor="middle" fontSize="18" className="poster-display" fill={PRESS.pale}>SOCKET</Label>
       </g>
 
       <g className="node-owner">
         <rect x="500" y="188" width="56" height="70" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="3" />
         <rect x="518" y="194" width="20" height="5" fill={PRESS.ink} />
         <rect className="bubble-owner" x="508" y="214" width="40" height="16" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="2" />
-        <text x="528" y="282" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(OWNER, locale)}</text>
+        <Label x="528" y="282" textAnchor="middle" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(OWNER, locale)}</Label>
       </g>
-      <text x="506" y="176" textAnchor="end" fontSize="16" className="poster-display" fill={PRESS.red}>{pick(LIVE, locale)}</text>
+      <Label x="506" y="176" textAnchor="end" fontSize="16" className="poster-display" fill={PRESS.red}>{pick(LIVE, locale)}</Label>
 
       <g className="node-store">
         <rect x="270" y="268" width="80" height="12" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="2.5" />
         <rect x="270" y="284" width="80" height="12" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="2.5" />
         <rect x="270" y="300" width="80" height="12" fill={PRESS.kraft} stroke={PRESS.ink} strokeWidth="2.5" />
-        <text x="398" y="300" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(SAVED, locale)}</text>
+        <Label x="398" y="300" fontSize="16" className="poster-display" fill={PRESS.ink}>{pick(SAVED, locale)}</Label>
       </g>
       <path className="tick" d="M362 288 L370 297 L386 276" fill="none" stroke={PRESS.red} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
 
       <g className="step-one">
         <circle cx="150" cy="340" r="11" fill={PRESS.ink} />
-        <text x="150" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>1</text>
-        <text x="168" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(SEARCH, locale)}</text>
+        <Label x="150" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>1</Label>
+        <Label x="168" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(SEARCH, locale)}</Label>
       </g>
       <g className="step-two">
         <circle cx="280" cy="340" r="11" fill={PRESS.ink} />
-        <text x="280" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>2</text>
-        <text x="298" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(BOOK, locale)}</text>
+        <Label x="280" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>2</Label>
+        <Label x="298" y="346" fontSize="17" className="poster-display" fill={PRESS.ink}>{pick(BOOK, locale)}</Label>
       </g>
       <g className="step-three">
         <circle cx="400" cy="340" r="11" fill={PRESS.red} />
-        <text x="400" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.paper}>3</text>
-        <text x="418" y="346" fontSize="17" className="poster-display" fill={PRESS.red}>{pick(CHAT, locale)}</text>
+        <Label x="400" y="345" textAnchor="middle" fontSize="15" className="poster-display" fill={PRESS.pale}>3</Label>
+        <Label x="418" y="346" fontSize="17" className="poster-display" fill={PRESS.red}>{pick(CHAT, locale)}</Label>
       </g>
 
       <rect className="pk-web" x="-6" y="-6" width="12" height="12" fill={PRESS.ink} opacity="0" />

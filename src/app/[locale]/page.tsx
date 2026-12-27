@@ -1,25 +1,27 @@
+import { ArrowUpRight } from '@/components/icons';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { ArrowUpRight } from 'lucide-react';
 import { PROFILE, CONTACTS, getAge } from '@/lib/profile';
 import { PROGRAMME, SEMESTERS } from '@/lib/education';
+import { COUNTS, WISH } from '@/lib/glance';
 import { SKILL_GROUPS, EXPERIENCE, LANGUAGES, CERTIFICATION, ACHIEVEMENTS } from '@/lib/cv';
-import { FEATURED_IDS, PROJECTS, getProject, videosNewestFirst, type Project } from '@/lib/projects';
-import { ALL_COURSES } from '@/lib/education';
+import { FEATURED_IDS, getProject, type Project } from '@/lib/projects';
 import { pick } from '@/lib/i18n-text';
+import { CHINESE_NAME, LATIN_NAME, LATIN_UNDER } from '@/lib/name';
+import { getYesterday } from '@/lib/yesterday';
 import { alternates } from '@/lib/seo';
+import { cvData } from '@/lib/structured-data';
 import CvSection from '@/components/CvSection';
 import PrintButton from '@/components/PrintButton';
 import TransitionLink from '@/components/transition/TransitionLink';
 import DadaTypography from '@/components/fx/DadaTypography';
 import Scatter from '@/components/fx/Scatter';
 import SheetIntro from '@/components/SheetIntro';
-import Scramble from '@/components/fx/Scramble';
+import StructuredData from '@/components/StructuredData';
+import Year, { YearStamp } from '@/components/Year';
 import CollageHero from '@/components/collage/CollageHero';
 import CutUpPoem from '@/components/collage/CutUpPoem';
-import Stamp from '@/components/collage/Stamp';
 import { Tape } from '@/components/collage/Paper';
-import { parseYouTube } from '@/lib/youtube';
 
 // The age is derived from the current date, so regenerate the page daily.
 export const revalidate = 86400;
@@ -27,13 +29,13 @@ export const revalidate = 86400;
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: { absolute: t('cvTitle') }, description: t('cvDescription'), alternates: alternates(locale, '') };
+  return { title: { absolute: t('cvTitle') }, description: t('cvDescription', { cgpa: PROGRAMME.cgpa, projects: COUNTS.projects, videos: COUNTS.videos }), alternates: alternates(locale, '') };
 }
 
 export default async function CvPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const currentYear = new Intl.DateTimeFormat('en-HK', { timeZone: 'Asia/Hong_Kong', year: 'numeric' }).format(new Date());
+  const yesterday = getYesterday();
   const t = await getTranslations('cv');
   const tn = await getTranslations('transition');
   const th = await getTranslations('hero');
@@ -41,59 +43,52 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
   const L = (text: { en: string; zh: string }) => pick(text, locale);
   const featured = FEATURED_IDS.map(getProject).filter(Boolean) as Project[];
   const finalSemester = SEMESTERS[SEMESTERS.length - 1];
-  const printedContacts = CONTACTS.filter((c) => ['email', 'phone', 'github', 'linkedin'].includes(c.kind));
-  const discordContact = CONTACTS.find((c) => c.kind === 'discord');
+  // Paper carries the telephone number and the screen carries Discord; every other line of contact is on both.
+  const sheetContacts = [
+    { kind: 'email', media: '' },
+    { kind: 'phone', media: 'print-row' },
+    { kind: 'discord', media: 'screen-row' },
+    { kind: 'github', media: '' },
+    { kind: 'linkedin', media: '' },
+  ] as const;
 
-  // The collage is cut from the CV itself: real codes, grades, projects and footage.
   const upper = (text: string) => (locale === 'zh-hk' ? text : text.toUpperCase());
-  const graded = finalSemester.courses.map((c) => `${c.code} ${upper(L(c.name))} ${c.grade}`);
-  const heroThumbs = ['pourrice', '2d-chess', '3d-game'].flatMap((id) => {
-    const project = getProject(id);
-    const video = project && videosNewestFirst(project)[0];
-    const yt = video && parseYouTube(video.url);
-    return yt && project ? [{ id: yt.id, caption: `${upper(L(project.title))} · ${video.date.slice(0, 4)}` }] : [];
-  });
+  // The landing poster: the name in the page's own language, the plain facts, what he is looking for and what the dictionary says.
+  const inChinese = locale === 'zh-hk';
   const hero = {
     label: th('label'),
-    kicker: th('kicker', { year: currentYear }),
-    nameLines: ['NG YU HAM', 'BALDWIN'],
-    zhName: ['吳', '宇', '涵'] as [string, string, string],
+    name: `${PROFILE.name.en} ${PROFILE.name.zh}`,
+    above: inChinese ? [CHINESE_NAME] : LATIN_NAME.slice(0, 2),
+    below: inChinese ? LATIN_UNDER : LATIN_NAME.slice(2),
+    seal: inChinese ? null : (['吳', '宇', '涵'] as [string, string, string]),
     title: L(PROFILE.title),
     typed: th('typed', { descriptor: L(PROFILE.descriptor), cgpa: PROGRAMME.cgpa.toFixed(1) }),
     cue: th('cue'),
+    projects: { label: th('cueProjects'), page: tn('projects') },
     dragHint: th('drag'),
-    thumbs: heroThumbs,
-    news: { headline: 'ДАДА', lines: [...graded, `CGPA ${PROGRAMME.cgpa} · GPA ${PROGRAMME.finalTermGpa}`] },
-    stamp: { ring: th('stampRing', { year: currentYear }), centre: PROGRAMME.cgpa.toFixed(1), sub: upper(th('stampSub')) },
-    merz: {
-      snippets: [
-        ...ALL_COURSES.map((c) => `${c.code} ${upper(L(c.name))}${c.grade ? ` ${c.grade}` : ''}`),
-        ...PROJECTS.map((p) => `${upper(L(p.title))} — ${p.tech.slice(0, 3).join(', ')}`),
-      ],
-      numerals: [
-        { value: PROGRAMME.cgpa.toFixed(1), caption: th('numCgpa') },
-        { value: PROGRAMME.finalTermGpa.toFixed(1), caption: th('numTerm') },
-        { value: 'A+', caption: th('numFyp') },
-        { value: String(ALL_COURSES.length), caption: th('numCourses') },
-        { value: String(PROJECTS.reduce((n, p) => n + p.videos.length, 0)), caption: th('numVideos') },
-        { value: String(PROJECTS.length), caption: th('numProjects') },
-        { value: '2026', caption: th('numGrad') },
-        { value: '1916', caption: th('numDada') },
-      ],
-      words: ['ДАДА', 'МЕРЦ', 'КОД', 'DADA', 'MERZ', 'ПУСК', 'HKCT'],
-      cjk: ['倒米', '港', '碼', '夢', '達達'],
-      tickets: ALL_COURSES.map((c) => c.code),
+    notice: { label: th('notice'), text: L(WISH.sentence) },
+    entry: {
+      word: th('entry.word'),
+      sound: th('entry.sound'),
+      kind: th('entry.kind'),
+      one: th('entry.one'),
+      // English puts a space between the meaning and its example, Chinese does not.
+      two: th('entry.two') + (inChinese ? '' : ' '),
+      example: th('entry.example'),
+      three: th('entry.three'),
     },
+    beat: th('beat'),
   };
 
   return (
     <>
+      <StructuredData data={cvData(locale)} />
       <CollageHero {...hero} />
       <div className="page page-cv">
         <div className="cv-toolbar no-print">
           <p className="eyebrow">
             <span className="eyebrow-dot" aria-hidden="true" />
-            <Scramble text={`${t('document')} · ${currentYear}`} />
+            {t('document')} · <Year printed={yesterday} />
           </p>
           <PrintButton />
         </div>
@@ -101,19 +96,19 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
         <SheetIntro>
           <Tape className="tape-tl sheet-tape no-print" />
           <Tape className="tape-tr sheet-tape no-print" />
-          <article className="cv-sheet" id="cv-sheet">
+          <article className="cv-sheet" id="cv-sheet" tabIndex={-1}>
             <span className="sheet-mark sheet-mark-tl no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-tr no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-bl no-print" aria-hidden="true" />
             <span className="sheet-mark sheet-mark-br no-print" aria-hidden="true" />
             <span className="sheet-stamp no-print" aria-hidden="true">
-              <Stamp ring={th('sheetRing')} centre={currentYear} sub={upper(th('numGrad'))} size={118} rotate={0} slam={false} />
+              <YearStamp ring={th('sheetRing')} printed={yesterday} sub={upper(th('numGrad'))} size={118} rotate={0} slam={false} />
             </span>
 
             <header className="cv-head" data-sheet-part="">
               <div className="cv-identity">
                 <p className="cv-doc-label">
-                  <Scramble text={t('document')} delay={150} />
+                  {t('document')}
                 </p>
                 <DadaTypography as="h1" text={PROFILE.name.en} className="cv-name font-title" colorShift intensity={0.8} />
                 <p className="cv-name-zh" lang="zh-HK">
@@ -123,28 +118,24 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                 <p className="cv-descriptor">{L(PROFILE.descriptor)}</p>
               </div>
               <dl className="cv-contact">
-                {printedContacts.map((c) => {
-                  const screenContact = c.kind === 'phone' && discordContact ? discordContact : c;
+                <div className="cv-contact-row">
+                  <dt>
+                    {t('labels.seeking')}
+                  </dt>
+                  <dd>{L(WISH.short)}</dd>
+                </div>
+                {sheetContacts.map(({ kind, media }) => {
+                  const contact = CONTACTS.find((entry) => entry.kind === kind)!;
+                  // On paper a link has to be spelled out, so the printed form puts the site's address before the name.
+                  const prefix = contact.print.endsWith(contact.label) ? contact.print.slice(0, -contact.label.length) : '';
+                  const external = contact.href.startsWith('http');
                   return (
-                    <div key={c.kind} className="cv-contact-row">
-                      <dt>
-                        <span className="screen-only">
-                          <Scramble text={t(`labels.${screenContact.kind as 'email' | 'phone' | 'github' | 'linkedin' | 'discord'}`)} delay={200} />
-                        </span>
-                        <span className="print-only">
-                          <Scramble text={t(`labels.${c.kind as 'email' | 'phone' | 'github' | 'linkedin'}`)} delay={200} />
-                        </span>
-                      </dt>
+                    <div key={kind} className={`cv-contact-row ${media}`}>
+                      <dt>{t(`labels.${kind}`)}</dt>
                       <dd>
-                        <a
-                          className="screen-only"
-                          href={screenContact.href}
-                          {...(screenContact.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        >
-                          {screenContact.label}
-                        </a>
-                        <a className="print-only" href={c.href}>
-                          {c.print}
+                        <a href={contact.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                          {prefix && kind !== 'discord' && <span className="print-only">{prefix}</span>}
+                          {contact.label}
                         </a>
                       </dd>
                     </div>
@@ -152,13 +143,13 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                 })}
                 <div className="cv-contact-row">
                   <dt>
-                    <Scramble text={t('labels.location')} delay={260} />
+                    {t('labels.location')}
                   </dt>
                   <dd>{L(PROFILE.location)}</dd>
                 </div>
                 <div className="cv-contact-row">
                   <dt>
-                    <Scramble text={t('labels.age')} delay={300} />
+                    {t('labels.age')}
                   </dt>
                   <dd>{t('age', { age: getAge() })}</dd>
                 </div>
@@ -179,39 +170,38 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                   <div className="cv-entry">
                     <div className="cv-entry-head">
                       <h3 className="cv-entry-title">
-                        <Scramble text={L(PROGRAMME.title)} />
+                        {L(PROGRAMME.title)}
                       </h3>
-                      <Scramble className="cv-entry-period" text={L(PROGRAMME.period)} />
+                      <span className="cv-entry-period">{L(PROGRAMME.period)}</span>
                     </div>
                     <p className="cv-entry-org">
-                      <Scramble text={`${L(PROGRAMME.institution)} · QF ${PROGRAMME.qfLevel} · ${PROGRAMME.code}`} delay={120} />
+                      {`${L(PROGRAMME.institution)} · QF ${PROGRAMME.qfLevel} · ${PROGRAMME.code}`}
                     </p>
                     <ul className="cv-figures">
                       <li>
-                        <span className="cv-figure font-title">{PROGRAMME.cgpa.toFixed(1)}</span>
-                        <Scramble className="cv-figure-label" text={t('cgpa')} />
+                        <span className="cv-figure font-title">{PROGRAMME.cgpa.toFixed(1)}</span>{' '}
+                        <span className="cv-figure-label">{t('cgpa')}</span>
                       </li>
                       <li>
-                        <span className="cv-figure font-title">{PROGRAMME.finalTermGpa.toFixed(1)}</span>
-                        <Scramble className="cv-figure-label" text={t('termGpa')} delay={80} />
+                        <span className="cv-figure font-title">{PROGRAMME.finalTermGpa.toFixed(1)}</span>{' '}
+                        <span className="cv-figure-label">{t('termGpa')}</span>
                       </li>
                       <li>
                         <span className="cv-figure-text">{L(PROGRAMME.graduated)}</span>
                       </li>
                     </ul>
                     <p className="cv-final-label">
-                      <Scramble text={t('finalSemester')} />
+                      {t('finalSemester')}
                     </p>
                     <ul className="cv-grades">
                       {finalSemester.courses.map((c) => (
                         <li key={c.code}>
-                          <span>{L(c.name)}</span>
-                          <span className="cv-grade">{c.grade}</span>
+                          <span>{L(c.name)}</span> <span className="cv-grade">{c.grade}</span>
                         </li>
                       ))}
                     </ul>
                     <TransitionLink href="/education" label={tn('education')} className="cv-more no-print">
-                      <Scramble text={t('fullRecord')} /> <ArrowUpRight size={14} aria-hidden="true" />
+                      {t('fullRecord')} <ArrowUpRight size={14} aria-hidden="true" />
                     </TransitionLink>
                   </div>
                 </CvSection>
@@ -222,17 +212,17 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                       <div className="cv-entry-head">
                         <h3 className="cv-entry-title">
                           <TransitionLink href={`/projects/${p.id}`} label={L(p.title)}>
-                            <Scramble text={L(p.title)} />
+                            {L(p.title)}
                           </TransitionLink>
                         </h3>
-                        <Scramble className="cv-entry-period" text={L(p.tagline)} />
+                        <span className="cv-entry-period">{L(p.tagline)}</span>
                       </div>
                       <p>{L(p.summary)}</p>
                       {p.tech.length > 0 && <p className="cv-tech">{p.tech.slice(0, 7).join(' · ')}</p>}
                     </div>
                   ))}
                   <TransitionLink href="/projects" label={tn('projects')} className="cv-more no-print">
-                    <Scramble text={t('allProjects')} /> <ArrowUpRight size={14} aria-hidden="true" />
+                    {t('allProjects')} <ArrowUpRight size={14} aria-hidden="true" />
                   </TransitionLink>
                 </CvSection>
 
@@ -241,19 +231,18 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     <div key={e.id} className="cv-entry">
                       <div className="cv-entry-head">
                         <h3 className="cv-entry-title">
-                          <Scramble text={L(e.role)} />
+                          {L(e.role)}
                         </h3>
-                        <Scramble className="cv-entry-period" text={L(e.period)} />
+                        <span className="cv-entry-period">{L(e.period)}</span>
                       </div>
                       <p className="cv-entry-org">
-                        <Scramble text={L(e.organisation)} delay={120} />
+                        {L(e.organisation)}
                       </p>
                       <ul className="cv-bullets">
                         {e.points.map((pt, i) => (
                           <li key={i}>{L(pt)}</li>
                         ))}
                       </ul>
-                      {e.upcoming && <p className="cv-note">{L(e.upcoming)}</p>}
                     </div>
                   ))}
                 </CvSection>
@@ -265,7 +254,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                     {SKILL_GROUPS.map((g) => (
                       <div key={g.id} className="cv-skill-group">
                         <h3 className="cv-skill-label">
-                        <Scramble text={L(g.label)} />
+                        {L(g.label)}
                       </h3>
                         <p className="cv-skill-items">{g.items.map((i) => L(i)).join(' · ')}</p>
                       </div>
@@ -277,8 +266,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                   <ul className="cv-langs">
                     {LANGUAGES.map((l) => (
                       <li key={l.name.en}>
-                        <Scramble className="cv-lang-name" text={L(l.name)} />
-                        <Scramble className="cv-lang-level" text={L(l.level)} delay={120} />
+                        <span className="cv-lang-name">{L(l.name)}</span> <span className="cv-lang-level">{L(l.level)}</span>
                       </li>
                     ))}
                   </ul>
@@ -286,7 +274,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
 
                 <CvSection title={t('certification')}>
                   <p className="cv-cert">
-                    <Scramble className="cv-lang-name" text={L(CERTIFICATION.name)} />
+                    <span className="cv-lang-name">{L(CERTIFICATION.name)}</span>{' '}
                     <span className="cv-cert-result font-title">{L(CERTIFICATION.result)}</span>
                   </p>
                 </CvSection>
@@ -299,7 +287,7 @@ export default async function CvPage({ params }: { params: Promise<{ locale: str
                           {L(a.title)} <span className="cv-ach-year">{a.year}</span>
                         </p>
                         <p className="cv-ach-award">
-                          <Scramble text={L(a.award)} delay={150} />
+                          {L(a.award)}
                         </p>
                         <p className="cv-ach-detail">{L(a.detail)}</p>
                       </li>

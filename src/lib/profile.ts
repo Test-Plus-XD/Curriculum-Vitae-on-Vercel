@@ -1,10 +1,10 @@
 import { bi } from './i18n-text';
 
-/** Birth month only — used to calculate the age. The birth date itself is never displayed. */
+// Birth month only — used to calculate the age. The birth date itself is never displayed.
 const BIRTH_YEAR = 2005;
 const BIRTH_MONTH = 5;
 
-/** Age in whole years, evaluated in Hong Kong time (UTC+8). */
+// Age in whole years, evaluated in Hong Kong time (UTC+8).
 export function getAge(now: Date = new Date()): number {
   const hk = new Date(now.getTime() + 8 * 60 * 60 * 1000);
   const year = hk.getUTCFullYear();
@@ -22,8 +22,8 @@ export const PROFILE = {
   location: bi('Hong Kong SAR', '香港特別行政區'),
   summary: [
     bi(
-      'A recent Higher Diploma graduate in Computer Studies (Mobile Applications and Game Development) from the Hong Kong College of Technology, with hands-on, full-stack development experience across web, Android and iOS platforms.',
-      '香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生，具備涵蓋網頁、Android 及 iOS 平台的全端開發實務經驗。',
+      'Field Project IT Engineer at HKT and Higher Diploma graduate in Computer Studies (Mobile Applications and Game Development) from the Hong Kong College of Technology, with hands-on, full-stack development experience across web, Android and iOS platforms.',
+      '現任香港電訊現場項目 IT 工程師，香港專業進修學校電腦學高級文憑（流動應用及遊戲開發）畢業生，具備涵蓋網頁、Android 及 iOS 平台的全端開發實務經驗。',
     ),
     bi(
       'Independently designed, built and deployed PourRice, a full-stack restaurant discovery platform spanning frontend, backend, real-time systems and third-party integrations.',
@@ -41,7 +41,9 @@ export type ContactKind = 'email' | 'phone' | 'github' | 'linkedin' | 'youtube' 
 export interface ContactLink {
   kind: ContactKind;
   label: string;
-  /** Short form printed on paper, where links cannot be clicked. */
+  // The label on the Chinese pages, where it is a description and not an address or a name.
+  labelZh?: string;
+  // Short form printed on paper, where links cannot be clicked.
   print: string;
   href: string;
 }
@@ -59,11 +61,17 @@ export const CONTACTS: ContactLink[] = [
   {
     kind: 'youtube',
     label: 'Portfolio videos',
+    labelZh: '作品影片',
     print: 'YouTube: portfolio playlist',
     href: 'https://youtube.com/playlist?list=PLkzUf67y42SM-JlZk4eJEDIYPdb7VKbVo',
   },
   { kind: 'discord', label: 'test_plus', print: 'Discord: test_plus', href: 'https://discord.com/users/589711219162873857' },
 ];
+
+// What one way to reach him is called on the pages of one language.
+export function contactLabel({ label, labelZh }: ContactLink, locale: string): string {
+  return locale === 'zh-hk' && labelZh ? labelZh : label;
+}
 
 export const SITE = {
   url: 'https://www.test-plus.work',

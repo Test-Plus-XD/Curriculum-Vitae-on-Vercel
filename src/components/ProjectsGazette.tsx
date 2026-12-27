@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, PlayCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, PlayCircle } from './icons';
 import {
   gsap,
   useGSAP,
@@ -11,24 +11,27 @@ import {
   FULL_MOTION,
   REDUCED_MOTION,
   FINE_POINTER,
+  STILL_EDITION,
   prefersReducedMotion,
 } from '@/lib/gsap';
 import { markReady, playOnReveal } from '@/lib/reveal';
 import {
   CATEGORIES,
+  coverFilm,
   paginateEdition,
-  videosNewestFirst,
   type Category,
+  type Highlight,
   type Project,
 } from '@/lib/projects';
-import { formatDate, pick } from '@/lib/i18n-text';
+import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
+import { useYesterday } from '@/lib/useYesterday';
 import { parseYouTube } from '@/lib/youtube';
 import InlineVideo from './InlineVideo';
 import TransitionLink from './transition/TransitionLink';
-import PosterArt from './PosterArt';
 import { REPO_POSTERS } from './posters';
-import Scramble from './fx/Scramble';
 import KeepCompounds from './KeepCompounds';
+import { NAMEPLATE } from '@/lib/outlines';
+import useGlide, { lastView, scrollTo } from './fx/useGlide';
 import { TURN_PERSPECTIVE, dropHand, poseHand, takeHand, type HandRig, type Hold } from './gazetteHand';
 
 type Section = 'all' | Category;
@@ -38,58 +41,60 @@ const WEEKDAYS = {
   zh: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
 };
 
-/** The day of the week of an ISO date, worked out by hand so server and browser print the same dateline. */
+// The day of the week of an ISO date, worked out by hand so server and browser print the same dateline.
 function weekday(iso: string, locale: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   return WEEKDAYS[locale === 'zh-hk' ? 'zh' : 'en'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 type View = { section: Section; page: number };
 type Role = 'lead' | 'side' | 'wide' | 'brief';
-/** A page turn waiting for React to render the page it reveals. */
+// A page turn waiting for React to render the page it reveals.
 type Turn =
-  /** `clickY`: where on screen the dog-ear was clicked (the hand holds the page there); null from the pager. */
+  // The place on screen where the dog-ear was clicked (`clickY`: the hand holds the page there); null from the pager.
   | { kind: 'forward'; leaf: HTMLElement; height: number; clickY: number | null }
   | { kind: 'back'; leaf: HTMLElement; under: HTMLElement; height: number }
-  /** The leaf follows a drag on the dog-eared corner; the drag itself finishes or cancels the turn. */
+  // The leaf follows a drag on the dog-eared corner; the drag itself finishes or cancels the turn.
   | { kind: 'manual'; leaf: HTMLElement; height: number }
-  /** A drag let go too early: the leaf has fallen back, and the page under it is printed again. */
+  // A drag let go too early: the leaf has fallen back, and the page under it is printed again.
   | { kind: 'cancel'; leaf: HTMLElement }
   | { kind: 'fade' };
 
 const SPINE = { transformOrigin: '0% 50%', transformPerspective: TURN_PERSPECTIVE };
-/** The hand's angle reaching up from below to the dog-eared corner, and reaching in from the side (deg). */
+// The hand's angle reaching up from below to the dog-eared corner, and reaching in from the side (deg).
 const FROM_BELOW = -4;
 const FROM_SIDE = -62;
 
-/** Lissitzky's wedge through the nameplate (800 × 190 box): the two corners of its base and its tip. */
-const WEDGE_PATH = 'M750 112 L50 50 L750 178 Z';
-/** The middle of the wedge's base, which it is driven from. */
+// Lissitzky's wedge through the nameplate (800 × 190 box): the two corners of its base and its tip.
+const wedgeUpTo = (share: number) => `M${50 + 700 * share} ${50 + 62 * share} L50 50 L${50 + 700 * share} ${50 + 128 * share} Z`;
+const WEDGE_PATH = wedgeUpTo(1);
+// It is a printer's step wedge, the strip of flat tints that shows how a press lays its ink. Each step is drawn over the last and ends sooner, so
+// that no gap can open between them. A gradient would look much the same, but the first one in a shape holds a browser up for most of a second.
+const WEDGE_STEPS = Array.from({ length: 9 }, (_, step) => 1 - step / 9);
+// The middle of the wedge's base, which it is driven from.
 const WEDGE_BASE = '750 145';
 
-/** The nameplate's letters, left to right (painter's order puts them in the document out of order). */
-function mastLetters(mast: Element): SVGTextElement[] {
-  return Array.from(mast.querySelectorAll<SVGTextElement>('[data-mast-letter]')).sort(
+// The nameplate's letters, left to right (painter's order puts them in the document out of order).
+function mastLetters(mast: Element): SVGPathElement[] {
+  return Array.from(mast.querySelectorAll<SVGPathElement>('[data-mast-letter]')).sort(
     (a, b) => Number(a.dataset.mastLetter) - Number(b.dataset.mastLetter),
   );
 }
 
-/** The wedge strikes home: the name shudders and every letter is knocked along its line and springs back. */
+// The wedge strikes home: the name shudders and every letter is knocked along its line and springs back.
 function jolt(tl: gsap.core.Timeline, name: Element | null, letters: Element[], wedge: Element | null, at: gsap.Position) {
   tl.fromTo(wedge, { scale: 1.06 }, { scale: 1, svgOrigin: WEDGE_BASE, duration: 0.55, ease: 'elastic.out(1, 0.4)', immediateRender: false }, at)
     .fromTo(name, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.25)', immediateRender: false, clearProps: 'transform' }, at)
     .fromTo(letters, { x: -15 }, { x: 0, duration: 0.9, ease: 'elastic.out(1, 0.3)', stagger: { each: 0.04, from: 'end' }, immediateRender: false }, at);
 }
 
-/**
- * The masthead is set like hot metal: the letters drop into the forme askew and are knocked square, the red
- * plate goes down after the black one and out of register, the wedge is driven through the name from its base
- * (the letters jolt on impact), the ears are stamped on, the dateline opens from the centre and the motto is typed.
- */
+// The masthead is set like hot metal: the letters drop into the forme askew and are knocked square, the red
+// plate goes down after the black one and out of register, the wedge is driven through the name from its base
+// (the letters jolt on impact), the ears are stamped on, the dateline opens from the centre and the motto is typed.
 function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline {
   const q = gsap.utils.selector(mast);
   const letters = mastLetters(mast);
   const wedge = mast.querySelector('[data-mast-wedge]');
-  letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.getAttribute('x')} 96` }));
+  letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.dataset.x} 96` }));
   const tl = gsap.timeline({ delay: 0.3, onComplete: onSettled });
   tl.from(letters, {
     y: (i: number) => -170 - 26 * (i % 2),
@@ -123,42 +128,48 @@ function mastEntrance(mast: Element, onSettled: () => void): gsap.core.Timeline 
   return tl;
 }
 
-/** One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. */
-function Story({ project, role }: { project: Project; role: Role }) {
+// How many of the measured facts each big story prints, and how many tools a small one has room for.
+const FIGURES: Partial<Record<Role, number>> = { lead: 4, wide: 3 };
+const SHORT_STACK = 6;
+
+// One story: kicker, headline, deck, halftone photograph with caption, body, filing line and stack. The big
+// stories also print their strongest measured facts, so the space beside a long story carries news of its own.
+function Story({ project, role, facts }: { project: Project; role: Role; facts?: Highlight[] }) {
   const locale = useLocale();
   const t = useTranslations('projects');
   const title = pick(project.title, locale);
-  const video = videosNewestFirst(project)[0];
+  const video = coverFilm(project);
   const yt = video ? parseYouTube(video.url) : null;
   // The big stories carry the full description under a drop cap; the rest run the summary after a dateline.
   const feature = role === 'lead' || role === 'wide';
   const body = feature ? project.description : project.summary;
   const href = `/projects/${project.id}`;
   const Poster = REPO_POSTERS[project.id];
+  const figures = facts?.slice(0, FIGURES[role] ?? 0) ?? [];
+  const stack = feature ? project.tech : project.tech.slice(0, SHORT_STACK);
 
-  return (
-    <article className={`story story-${role}`} data-story="">
+  const heading = (
+    <>
       <p className="story-kicker">
-        {project.coauthored && <span>{t('coauthored')}</span>}
-        {project.categories.map((c) => (
-          <span key={c}>{t(c)}</span>
+        {[...(project.coauthored ? ['coauthored' as const] : []), ...project.categories].map((kind) => (
+          <Fragment key={kind}>
+            <span>{t(kind)}</span>{' '}
+          </Fragment>
         ))}
       </p>
       <h3 className="story-head">
-        <TransitionLink href={href} label={title} className="story-link">
+        <TransitionLink href={href} label={title} aria-label={title} className="story-link">
           <KeepCompounds text={title} />
         </TransitionLink>
       </h3>
       <p className="story-deck">{pick(project.tagline, locale)}</p>
+    </>
+  );
+  const photo = (
       <figure className="story-photo">
         <div className="story-plate">
-          {video && yt ? (
-            <InlineVideo video={video} variant="press" />
-          ) : Poster ? (
-            <Poster locale={locale} />
-          ) : (
-            <PosterArt seed={project.id} label="" />
-          )}
+          {/* Every project has one or the other (tested). */}
+          {video && yt ? <InlineVideo video={video} variant="press" /> : Poster && <Poster locale={locale} />}
         </div>
         {!video && Poster && <figcaption>{t('gazette.poster')}</figcaption>}
         {video && (
@@ -166,18 +177,21 @@ function Story({ project, role }: { project: Project; role: Role }) {
             <PlayCircle size={12} aria-hidden="true" />
             <span>
               {pick(video.title, locale)}{' '}
-              <span className="story-credit">{t('gazette.credit', { count: project.videos.length })}</span>
+              <span className="story-credit">{t(project.cover ? 'gazette.creditChosen' : 'gazette.credit', { count: project.videos.length })}</span>
             </span>
           </figcaption>
         )}
       </figure>
+  );
+  const copy = (
+    <>
       <div className="story-body">
         <p>
           {!feature && (
             // A Chinese paper runs 【本報訊】 straight into the text; an English dateline takes a space.
             <span className="story-dateline">{`${t('gazette.place')}${locale === 'zh-hk' ? '' : ' '}`}</span>
           )}
-          {pick(body, locale)}
+          {forDropCap(pick(body, locale))}
         </p>
       </div>
       <dl className="story-meta">
@@ -190,18 +204,52 @@ function Story({ project, role }: { project: Project; role: Role }) {
         {project.tech.length > 0 && (
           <div>
             <dt>{t('gazette.builtWith')}</dt>
-            <dd>{project.tech.join(' / ')}</dd>
+            <dd>{stack.join(' / ')}</dd>
           </div>
         )}
       </dl>
       <TransitionLink href={href} label={title} className="story-more" aria-label={`${t('gazette.fullStory')}: ${title}`}>
         {t('gazette.fullStory')} <ArrowRight size={13} aria-hidden="true" />
       </TransitionLink>
+    </>
+  );
+  const box = figures.length > 0 && (
+    <ul className="story-figures">
+      {figures.map((fact) => (
+        <li key={fact.label.en}>
+          <b>{`${fact.value.toLocaleString('en-GB', { minimumFractionDigits: fact.decimals ?? 0 })}${fact.suffix ?? ''}`}</b>{' '}
+          <span>{pick(fact.label, locale)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
+  // The wide story sets two independent columns, so neither leaves a hole beside the other.
+  if (role === 'wide') {
+    return (
+      <article className="story story-wide" data-story="">
+        <div className="story-column">
+          {heading}
+          {copy}
+        </div>
+        <div className="story-column story-column-photo">
+          {photo}
+          {box}
+        </div>
+      </article>
+    );
+  }
+  return (
+    <article className={`story story-${role}`} data-story="">
+      {heading}
+      {photo}
+      {box}
+      {copy}
     </article>
   );
 }
 
-/** A turning leaf: a front face (a copy of the page being turned, if any) and a newsprint back. */
+// A turning leaf: a front face (a copy of the page being turned, if any) and a newsprint back.
 function makeLeaf(page: HTMLElement | null): HTMLElement {
   const leaf = document.createElement('div');
   leaf.className = 'gazette-leaf';
@@ -225,10 +273,8 @@ function makeLeaf(page: HTMLElement | null): HTMLElement {
   return leaf;
 }
 
-/**
- * Pose a hand-turned leaf at `theta` radians over the spine (0 lying on the page, π turned over): it lifts
- * and bows most when upright, its shade deepens as it rises and the shadow it casts fades as it leaves.
- */
+// Pose a hand-turned leaf at `theta` radians over the spine (0 lying on the page, π turned over): it lifts
+// and bows most when upright, its shade deepens as it rises and the shadow it casts fades as it leaves.
 function poseLeaf(leaf: HTMLElement, theta: number, cast: HTMLElement | null) {
   const turned = theta / Math.PI;
   const lift = Math.sin(theta);
@@ -245,11 +291,9 @@ function poseLeaf(leaf: HTMLElement, theta: number, cast: HTMLElement | null) {
 
 let copies = 0;
 
-/**
- * A static, inert copy of a rendered page (nothing focusable, hidden from assistive tech). Ids are dropped,
- * except the masthead's screens and gradient, which are renamed with their fills so the copy still prints
- * them once the original page is gone.
- */
+// A static, inert copy of a rendered page (nothing focusable, hidden from assistive tech). Ids are dropped,
+// except the masthead's screens and gradient, which are renamed with their fills so the copy still prints
+// them once the original page is gone.
 function copyPage(page: HTMLElement): HTMLElement {
   const copy = page.cloneNode(true) as HTMLElement;
   const suffix = `-copy${++copies}`;
@@ -265,15 +309,14 @@ function copyPage(page: HTMLElement): HTMLElement {
   return copy;
 }
 
-/**
- * The projects as a broadsheet: a masthead and section index over pages of stories — the front page leads
- * with one story and a sidebar of two, every later page runs a wide story over three briefs. Choosing a
- * section prints that section's edition; moving between pages turns the page in 3D (the old page is copied
- * into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
- * the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
- * The paper itself stays paper-coloured in both themes (light grey at night).
- */
-export default function ProjectsGazette({ projects, issueDate }: { projects: Project[]; issueDate: string }) {
+// The projects as a broadsheet: a masthead and section index over pages of stories — the front page leads
+// with one story and a sidebar of two, every later page runs a wide story over three briefs. Choosing a
+// section prints that section's edition; moving between pages turns the page in 3D (the old page is copied
+// into a leaf that swings over the spine with its newsprint back, casting a shadow on the page beneath), and
+// the dog-eared corner can be dragged to turn the page by hand. Reduced motion: pages cross-fade, no drag.
+// The paper itself is newsprint by day and light grey at night.
+export default function ProjectsGazette({ projects, facts, issueDate: printed }: { projects: Project[]; facts: Record<string, Highlight[]>; issueDate: string }) {
+  const issueDate = useYesterday(printed);
   const locale = useLocale();
   const t = useTranslations('projects');
   const [view, setView] = useState<View>({ section: 'all', page: 0 });
@@ -285,13 +328,13 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
   const cornerRef = useRef<HTMLButtonElement>(null);
   const handRef = useRef<HTMLDivElement>(null);
   const plateRef = useRef<HTMLDivElement>(null);
-  /** The hand that turns the pages; null until it has first been on the paper. */
+  // The hand that turns the pages; null until it has first been on the paper.
   const rig = useRef<HandRig | null>(null);
-  /** Ends the hand's peek at the corner (its boil and its tween) when a turn takes the hand over. */
+  // Ends the hand's peek at the corner (its boil and its tween) when a turn takes the hand over.
   const stopPeek = useRef<() => void>(() => {});
   const turnRef = useRef<Turn | null>(null);
   const playing = useRef<gsap.core.Animation | null>(null);
-  /** When a corner drag last ended, so the click that follows it does not turn a second page. */
+  // When a corner drag last ended, so the click that follows it does not turn a second page.
   const draggedAt = useRef(0);
 
   const sections: Section[] = ['all', ...CATEGORIES];
@@ -306,23 +349,11 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
   const editionName = t('gazette.edition', { section: view.section, name: sectionName });
   const nameplate = t('gazette.nameplate');
   const mastheadId = useId().replace(/[^\w-]/g, '');
-  const mastheadLetters = Array.from(nameplate);
-  const mastheadCellWidth = 720 / Math.max(1, mastheadLetters.length);
   const front = page === 0;
-  /** True once the masthead has been set, so pointer play never fights its entrance. */
+  // True once the masthead has been set, so pointer play never fights its entrance.
   const mastSettled = useRef(false);
-  const mastLetter = (character: string, index: number, plate = false) => (
-    <text
-      key={`${plate ? 'plate' : 'ink'}-${index}`}
-      className={plate ? 'mast-name-svg-letter' : 'mast-name-svg-letter mast-ink'}
-      data-mast-letter={plate ? undefined : index}
-      x={40 + mastheadCellWidth * (index + 0.5)}
-      y="154"
-      textLength={mastheadCellWidth - 10}
-      lengthAdjust="spacingAndGlyphs"
-    >
-      {character}
-    </text>
+  const mastLetter = ({ letter, x, d }: (typeof NAMEPLATE)[number], index: number, plate = false) => (
+    <path key={`${letter}-${plate}`} className={plate ? undefined : 'mast-ink'} data-mast-letter={plate ? undefined : index} data-x={x} d={d} />
   );
   // The corner's Draggable is made once, so it reads the current page from here.
   const live = useRef({ view, page, last });
@@ -330,7 +361,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
     live.current = { view, page, last };
   });
 
-  /** Put the hand on the paper to hold `page` (the element that turns) from `side`; none under reduced motion. */
+  // Put the hand on the paper to hold `page` (the element that turns) from `side`; none under reduced motion.
   const holdPage = (page: HTMLElement, side: 1 | -1, hold: Hold): HandRig | null => {
     const hand = handRef.current;
     const plate = plateRef.current;
@@ -343,7 +374,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
     return rig.current;
   };
 
-  /** Clear a finished (or abandoned) turn: copies, held height, transforms, shadow; then re-measure scrolling. */
+  // Clear a finished (or abandoned) turn: copies, held height, transforms, shadow; then re-measure scrolling.
   const finishTurn = (leaf: HTMLElement, under?: HTMLElement) => {
     const stage = stageRef.current;
     leaf.remove();
@@ -361,12 +392,16 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
     requestAnimationFrame(() => ScrollTrigger.refresh());
   };
 
-  // First view: the paper drops onto the desk and the stories settle.
+  // First view: the paper drops onto the desk and the stories settle. For a machine it lies there already.
   useGSAP(
     () => {
       const root = rootRef.current;
       const stage = stageRef.current;
       if (!root || !stage) return;
+      if (STILL_EDITION) {
+        markReady(root);
+        return;
+      }
       const mm = gsap.matchMedia();
       mm.add({ full: FULL_MOTION, reduced: REDUCED_MOTION }, (ctx, contextSafe) => {
         const { full } = ctx.conditions as { full: boolean };
@@ -426,7 +461,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
         const letters = mastLetters(mast);
         const name = mast.querySelector('.mast-name');
         gsap.set(wedge, { svgOrigin: WEDGE_BASE });
-        letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.getAttribute('x')} 96` }));
+        letters.forEach((letter) => gsap.set(letter, { svgOrigin: `${letter.dataset.x} 96` }));
         const plateX = gsap.quickTo(plate, 'x', { duration: 0.7, ease: 'power3' });
         const plateY = gsap.quickTo(plate, 'y', { duration: 0.7, ease: 'power3' });
         const aim = gsap.quickTo(wedge, 'rotation', { duration: 0.9, ease: 'power3' });
@@ -443,7 +478,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
           plateY(-py * 6);
           aim(py * 2.4);
           letters.forEach((letter, i) => {
-            const d = px - ((Number(letter.getAttribute('x')) / 800) * 2 - 1);
+            const d = px - ((Number(letter.dataset.x) / 800) * 2 - 1);
             const near = Math.max(0, 1 - Math.abs(d) * 2.4);
             lifts[i](-16 * near);
             leans[i](gsap.utils.clamp(-7, 7, -d * 30) * near);
@@ -567,7 +602,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
         type Hand = { leaf: HTMLElement; from: View; left: number; width: number; start: number; theta: number; leftward: boolean };
         let hand: Hand | null = null;
         let lastX = 0;
-        /** Pose the page-turning hand under the pointer (or where it let go) on the dragged leaf. */
+        // Pose the page-turning hand under the pointer (or where it let go) on the dragged leaf.
         const holdAt = (theta: number, x?: number, y?: number) => {
           const held = rig.current;
           if (!held) return;
@@ -720,6 +755,14 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
     { scope: rootRef },
   );
 
+  // Between the title of the page and the newspaper there is nothing to read.
+  useGlide(() => {
+    const root = rootRef.current;
+    const hero = root?.previousElementSibling;
+    if (!root || !hero) return [];
+    return [{ from: lastView(hero), to: scrollTo(root, 14), leave: window.innerHeight * 0.1, back: window.innerHeight * 0.25 }];
+  });
+
   const go = (next: View, clickY: number | null = null) => {
     if (next.section === view.section && next.page === page) return;
     // A turn in flight lands at once (its completion clears its leaf); an abandoned hand turn is cleared now.
@@ -760,7 +803,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
   };
 
   return (
-    <section ref={rootRef} className="gazette" aria-label={editionName} data-fx-hide="">
+    <section ref={rootRef} className="gazette" aria-label={editionName} data-shape="wheel" data-fx-hide="">
       <div className="gazette-sections" role="group" aria-label={t('filterLabel')}>
         {sections.map((s) => (
           <button
@@ -770,8 +813,7 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
             aria-pressed={view.section === s}
             onClick={() => go({ section: s, page: 0 })}
           >
-            <Scramble text={t(s)} delay={150} />
-            <span className="gazette-section-count">{inSection(s).length}</span>
+            {t(s)} <span className="gazette-section-count">{inSection(s).length}</span>
           </button>
         ))}
         <p className="gazette-status" aria-live="polite">
@@ -779,13 +821,14 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
         </p>
       </div>
 
-      <div ref={stageRef} className="gazette-stage">
+      <div ref={stageRef} className="gazette-stage" data-shape-anchor="">
         <div ref={hostRef} className="gazette-leaves no-print" aria-hidden="true" />
         <div ref={sheetRef} className={`gazette-sheet ${page === 0 ? 'is-front' : 'is-inner'}`}>
           {page === 0 ? (
             <header className="gazette-mast" data-mast="">
               <p className="mast-ear">{t('gazette.earStories', { count: edition.length })}</p>
-              <h2 className="mast-name" aria-label={nameplate}>
+              <h2 className="mast-name">
+                <span className="sr-only">{nameplate}</span>
                 <svg className="mast-name-svg" viewBox="0 0 800 190" aria-hidden="true" focusable="false">
                   <defs>
                     <pattern
@@ -808,50 +851,46 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
                     >
                       <circle cx="2.5" cy="2.5" r="1.3" />
                     </pattern>
-                    <linearGradient id={`${mastheadId}-wedge-ink`} gradientUnits="userSpaceOnUse" x1="50" y1="50" x2="750" y2="145">
-                      <stop offset="0" className="mast-wedge-tip" />
-                      <stop offset="1" className="mast-wedge-base" />
-                    </linearGradient>
                   </defs>
                   {/* The second colour: the name again as a red halftone screen, printed out of register. */}
                   <g transform="translate(5 4)">
                     <g className="mast-plate" data-mast-plate="" fill={`url(#${mastheadId}-screen)`}>
-                      {mastheadLetters.map((character, index) => mastLetter(character, index, true))}
+                      {NAMEPLATE.map((letter, index) => mastLetter(letter, index, true))}
                     </g>
                   </g>
                   {/* Painter's order pierces the name: the wedge lies over the even letters and under the odd ones. */}
-                  {mastheadLetters.map((character, index) => (index % 2 === 0 ? mastLetter(character, index) : null))}
+                  {NAMEPLATE.map((letter, index) => (index % 2 === 0 ? mastLetter(letter, index) : null))}
                   <g className="mast-wedge" data-mast-wedge="">
                     <path className="mast-wedge-shadow" d={WEDGE_PATH} transform="translate(8 10)" fill={`url(#${mastheadId}-screen)`} />
-                    <path d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-ink)`} />
+                    {WEDGE_STEPS.map((step) => (
+                      <path key={step} className="mast-wedge-step" d={wedgeUpTo(step)} style={{ '--step': step } as CSSProperties} />
+                    ))}
                     <path className="mast-wedge-dots" d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-screen)`} />
                   </g>
-                  {mastheadLetters.map((character, index) => (index % 2 === 1 ? mastLetter(character, index) : null))}
+                  {NAMEPLATE.map((letter, index) => (index % 2 === 1 ? mastLetter(letter, index) : null))}
                 </svg>
               </h2>
               <p className="mast-ear mast-ear-r">{t('gazette.earReels', { count: reels })}</p>
               <p className="mast-motto">{t('gazette.motto')}</p>
               <p className="mast-line">
-                <span>{t('gazette.volume', { count: projects.length })}</span>
-                <span>{t('gazette.dateline', { date: formatDate(issueDate, locale), weekday: weekday(issueDate, locale) })}</span>
-                <span>{editionName}</span>
-                <span>{t('gazette.price')}</span>
+                <span>{t('gazette.volume', { count: projects.length })}</span>{' '}
+                <span>{t('gazette.dateline', { date: formatDate(issueDate, locale), weekday: weekday(issueDate, locale) })}</span>{' '}
+                <span>{editionName}</span> <span>{t('gazette.price')}</span>
               </p>
             </header>
           ) : (
             <header className="gazette-folio">
-              <span className="folio-name">{t('gazette.nameplate')}</span>
-              <span>{editionName}</span>
+              <span className="folio-name">{nameplate}</span> <span>{editionName}</span>{' '}
               <span>{t('gazette.folio', { page: page + 1 })}</span>
             </header>
           )}
           <div className={`gazette-grid ${page === 0 ? 'grid-front' : 'grid-inner'} has-${stories.length}`}>
             {stories.map((p, i) => (
-              <Story key={p.id} project={p} role={page === 0 ? (i === 0 ? 'lead' : 'side') : i === 0 ? 'wide' : 'brief'} />
+              <Story key={p.id} project={p} facts={facts[p.id]} role={page === 0 ? (i === 0 ? 'lead' : 'side') : i === 0 ? 'wide' : 'brief'} />
             ))}
           </div>
           <footer className="gazette-foot">
-            <span>{t('gazette.folio', { page: page + 1 })}</span>
+            <span>{t('gazette.folio', { page: page + 1 })}</span>{' '}
             {page < last && <span className="foot-continued">{t('gazette.continued', { page: page + 2 })}</span>}
           </footer>
         </div>
@@ -874,9 +913,10 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
       </div>
 
       {pages.length > 1 && (
+        // The steps are never truly disabled: a button that is would drop the keyboard's focus just when the last page is reached.
         <nav className="gazette-pager no-print" aria-label={t('gazette.pageOf', { page: page + 1, total: pages.length })}>
-          <button type="button" className="pager-step" disabled={page === 0} onClick={() => go({ ...view, page: page - 1 })}>
-            <ArrowLeft size={14} aria-hidden="true" /> {t('gazette.previous')}
+          <button type="button" className="action-button pager-step pager-back" aria-disabled={page === 0} onClick={() => page > 0 && go({ ...view, page: page - 1 })}>
+            <ArrowLeft size={13} /> {t('gazette.previous')}
           </button>
           <ol className="pager-pages">
             {pages.map((_, i) => (
@@ -893,8 +933,8 @@ export default function ProjectsGazette({ projects, issueDate }: { projects: Pro
               </li>
             ))}
           </ol>
-          <button type="button" className="pager-step" disabled={page === last} onClick={() => go({ ...view, page: page + 1 })}>
-            {t('gazette.next')} <ArrowRight size={14} aria-hidden="true" />
+          <button type="button" className="action-button pager-step pager-on" aria-disabled={page === last} onClick={() => page < last && go({ ...view, page: page + 1 })}>
+            {t('gazette.next')} <ArrowRight size={13} />
           </button>
           <p className="sr-only" aria-live="polite">
             {t('gazette.pageOf', { page: page + 1, total: pages.length })}

@@ -1,17 +1,16 @@
 'use client';
 
-import { Printer } from 'lucide-react';
+import { Printer } from '@/components/icons';
 import { useTranslations } from 'next-intl';
 import Magnetic from './fx/Magnetic';
-import Scramble from './fx/Scramble';
 
 export default function PrintButton() {
   const t = useTranslations('controls');
   return (
     <Magnetic className="no-print">
       <button type="button" className="action-button" onClick={() => window.print()}>
-        <Printer size={16} strokeWidth={1.75} aria-hidden="true" />
-        <Scramble text={t('print')} delay={300} />
+        <Printer size={18} />
+        {t('print')}
       </button>
     </Magnetic>
   );

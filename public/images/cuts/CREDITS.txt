@@ -1,0 +1,51 @@
+Printers' cuts: the emblems of the case studies, the rocking horse and the hand of the landing poster, and the scissors of the
+cut-up poem.
+
+All of them were cut out of open museum pictures, or of photographs of the site's own 3D models, and printed as two-colour halftones
+by scripts/print_cuts.py. The originals are not kept in this repository. CC0 is Creative Commons Zero 1.0; PDM is the Public Domain
+Mark 1.0.
+
+horse.webp         Raoul Du Bois, "Hobby Horse Toy", 1935-1942, Index of American Design. National Gallery of Art, Washington. CC0.
+                   https://commons.wikimedia.org/wiki/File:Raoul_Du_Bois,_Hobby_Horse_Toy,_1935-1942,_NGA_27718.jpg
+
+toy.webp           David Ramage, "Toy Wooden Horse", 1935-1942, Index of American Design. National Gallery of Art, Washington. CC0.
+knight.webp        The head and neck of the same horse, pasted onto the plinth of the marble bust below.
+                   https://commons.wikimedia.org/wiki/File:David_Ramage,_Toy_Wooden_Horse,_1935-1942,_NGA_27682.jpg
+
+locomotive.webp    Chris Makrenos, "Toy Locomotive", 1935-1942, Index of American Design. National Gallery of Art, Washington. CC0.
+                   https://commons.wikimedia.org/wiki/File:Chris_Makrenos,_Toy_Locomotive,_1935-1942,_NGA_28907.jpg
+
+cup.webp           Cup from a tea service, 1934, BK-1981-22-14. Rijksmuseum, Amsterdam. CC0.
+                   https://commons.wikimedia.org/wiki/File:Theekop,_deel_van_een_theeservies,_BK-1981-22-14.jpg
+
+penguin.webp       Joseph Wolf (1820-1899), "Aptenodytes forsteri", plate 31 of the birds in "The Zoology of the Voyage of H.M.S.
+                   Erebus & Terror". Biodiversity Heritage Library. Public domain. Other penguins stand about it in the original.
+                   https://commons.wikimedia.org/wiki/File:The_zoology_of_the_voyage_of_the_H.M.S._Erebus_and_Terror_(6258385138).jpg
+
+pigeon.webp        Standing bird facing left, possibly a pigeon, RP-P-1939-1340. Rijksmuseum, Amsterdam. CC0.
+                   https://commons.wikimedia.org/wiki/File:Staande_vogel_naar_links,_mogelijk_een_duif,_RP-P-1939-1340.jpg
+
+ear.webp           One of the "Studies of ears", etching dated 1622, RP-P-OB-21.278. Rijksmuseum, Amsterdam. PDM.
+                   https://www.rijksmuseum.nl/nl/collectie/object/RP-P-OB-21.278--273d6b62a6f8cce25ac0c0e3ded63980
+
+eye.webp           Eye, a portrait miniature set in a brooch, 1961.327. Cleveland Museum of Art. CC0.
+                   https://clevelandart.org/art/1961.327
+
+fish.webp          Jean Bernard, "Fish", chalk drawing, 1775-1833, RP-T-1904-300. Rijksmuseum, Amsterdam. CC0.
+                   https://commons.wikimedia.org/wiki/File:Vis,_RP-T-1904-300.jpg
+
+typewriter.webp    Portable typewriter, about 1927-1930. Germanisches Nationalmuseum, Nuremberg; photograph by Daderot. CC0.
+                   The maker's name is inked over.
+                   https://commons.wikimedia.org/wiki/File:Portable_typewriter,_Remington_Rand,_Madison,_North_Carolina,_USA,_c._1927-1930,_iron,_steel,_wood_-_Germanisches_Nationalmuseum_-_Nuremberg,_Germany_-_DSC02400.jpg
+
+blade-lower.webp   One half of a pair of scissors of red copper, BK-NM-1010-267. Rijksmuseum, Amsterdam. PDM.
+blade-upper.webp   The other half, so that they can open and close.
+                   https://www.rijksmuseum.nl/nl/collectie/object/BK-NM-1010-267--2e3afc8b4766c8567ac90732aec1cc77
+
+hand-down.webp     Pointing hand, after an anonymous advertisement in Cine-Mundial, 1917, turned round. CC0.
+                   https://commons.wikimedia.org/wiki/File:Hand_pointing_up_and_to_right.svg
+
+spoon.webp         The wooden spoon, the spectacles, the telephone wall clock and the marble bust are photographs of 3D models from
+spectacles.webp    Poly Haven, all CC0: see public/models/CREDITS.txt. The figures in the lenses are set in the site's own headline
+clock.webp         face, and the strip over the eyes of the bust was added in print.
+bust.webp

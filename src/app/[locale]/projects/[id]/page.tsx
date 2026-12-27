@@ -1,31 +1,38 @@
 import type { Metadata } from 'next';
+import type { CSSProperties } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Radio } from 'lucide-react';
-import { PROJECTS, PROJECT_IDS, buildTimeline, getProject, videosNewestFirst } from '@/lib/projects';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Radio } from '@/components/icons';
+import { PROJECTS, PROJECT_IDS, buildTimeline, coverFilm, getProject } from '@/lib/projects';
 import { getCaseFile } from '@/lib/casefiles';
 import { getCourse } from '@/lib/education';
-import { formatDate, pick } from '@/lib/i18n-text';
+import { forDropCap, formatDate, pick } from '@/lib/i18n-text';
 import { alternates } from '@/lib/seo';
+import { projectData } from '@/lib/structured-data';
+import { CLEAN_SHEET } from '@/lib/theme-colour';
+import { fitTitle } from '@/lib/titleFit';
 import DadaTypography from '@/components/fx/DadaTypography';
-import HeroWedge from '@/components/fx/HeroWedge';
-import ReadingRule from '@/components/fx/ReadingRule';
 import Scatter from '@/components/fx/Scatter';
 import Magnetic from '@/components/fx/Magnetic';
 import Scramble from '@/components/fx/Scramble';
 import TransitionLink from '@/components/transition/TransitionLink';
 import DevTimeline from '@/components/DevTimeline';
 import DetailPhoto from '@/components/DetailPhoto';
+import CaseEmblem from '@/components/emblem/CaseEmblem';
 import FactSheet from '@/components/FactSheet';
-import { CaseDispatches, CaseExcerpts, CaseExhibits, CaseFlow, CaseHeading } from '@/components/CaseSections';
-import { Tape } from '@/components/collage/Paper';
+import { CaseDispatches, CaseExhibits, CaseFlow } from '@/components/CaseSections';
+import RevealHeading from '@/components/fx/RevealHeading';
 import ProjectAbstract from '@/components/abstracts';
 import { REPO_POSTERS } from '@/components/posters';
 import KeepCompounds from '@/components/KeepCompounds';
 import OrbitDiagram from '@/components/OrbitDiagram';
+import StructuredData from '@/components/StructuredData';
 
 export const dynamicParams = false;
+// The year in the footer is derived from the current date, so regenerate the pages daily.
+export const revalidate = 86400;
+export const viewport = CLEAN_SHEET;
 
 export function generateStaticParams() {
   return PROJECT_IDS.map((id) => ({ id }));
@@ -58,10 +65,18 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const caseFile = getCaseFile(id);
   // Measured facts from the case file replace the record's older highlights where both exist.
   const facts = caseFile?.facts ?? project.highlights;
-  let section = 0;
-  const index = () => `§ ${String(++section).padStart(2, '0')}`;
-  // The latest reel's still is pasted into the hero as a press photograph (Pour Rice shows its app icon).
-  const lead = id === 'pourrice' ? undefined : videosNewestFirst(project)[0];
+  // A short story is set in larger type, so that it can hold its own beside the emblem. A Chinese character counts for about two letters.
+  const story = L(project.description);
+  const weight = story.length * (locale === 'zh-hk' ? 2.2 : 1);
+  const storySize = weight < 260 ? 'is-brief' : weight < 620 ? 'is-short' : '';
+  // The title is set as large as the page allows, on a wide sheet and on a phone.
+  const titleFit = {
+    '--units-wide': fitTitle(title, { width: 1144, height: 340, largest: 260 }),
+    '--units-phone': fitTitle(title, { width: 350, height: 300, largest: 130 }),
+  } as CSSProperties;
+
+  // The still of one film is pasted into the hero as a press photograph (Pour Rice shows its app icon).
+  const lead = id === 'pourrice' ? undefined : coverFilm(project);
   // With no reel to show, a hand-drawn poster of the repository takes the photograph's place.
   const Poster = !lead && id !== 'pourrice' ? REPO_POSTERS[id] : undefined;
   // The neighbouring stories in the gazette's order, wrapping round at either end.
@@ -71,31 +86,30 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
 
   return (
     <div className="page page-detail">
-      <ReadingRule />
+      <StructuredData data={projectData(project, locale)} />
       <TransitionLink href="/projects" label={tn('projects')} className="back-link">
-        <ArrowLeft size={16} aria-hidden="true" />
-        <Scramble text={tc('back')} />
+        <span className="back-link-mark">
+          <ArrowLeft size={13} />
+        </span>
+        {tc('back')}
       </TransitionLink>
 
-      <section className={`detail-hero ${id === 'pourrice' ? 'detail-hero-pour-rice' : ''}`}>
-        <HeroWedge />
-        <div className={`detail-hero-layout ${lead || Poster ? 'has-photo' : ''}`}>
-          <div className="detail-hero-copy">
-            <p className="eyebrow">
-              <span className="eyebrow-dot" aria-hidden="true" />
-              <Scramble text={L(project.tagline)} />
-            </p>
-            <DadaTypography as="h1" text={title} className="hero-title detail-title font-title" colorShift intensity={0.9} />
+      <section className="case-hero" data-shape="bar">
+        <p className="eyebrow">
+          <span className="eyebrow-dot" aria-hidden="true" />
+          <Scramble text={L(project.tagline)} />
+        </p>
+        <div className="case-title-box" style={titleFit}>
+          <DadaTypography as="h1" text={title} className="case-title font-title" colorShift intensity={0.9} />
+        </div>
+        <div className="case-hero-foot">
+          <div className="case-hero-copy" data-shape-clear="">
             {(project.coauthored || project.categories.length > 0) && (
               <ul className="card-cats">
-                {project.coauthored && (
-                  <li className="badge badge-coauthored">
-                    <Scramble text={tp('coauthored')} delay={150} />
-                  </li>
-                )}
+                {project.coauthored && <li className="badge badge-coauthored">{tp('coauthored')}</li>}
                 {project.categories.map((c) => (
                   <li key={c} className={`badge badge-${c}`}>
-                    <Scramble text={tp(c)} delay={150} />
+                    {tp(c)}
                   </li>
                 ))}
               </ul>
@@ -106,25 +120,33 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 {project.live && (
                   <Magnetic>
                     <a href={project.live.url} target="_blank" rel="noopener noreferrer" className="action-button action-primary">
-                      <Radio size={16} aria-hidden="true" />
-                      <Scramble text={L(project.live.label)} delay={200} />
-                      <ArrowUpRight size={14} aria-hidden="true" />
+                      <Radio size={20} />
+                      {L(project.live.label)}
                     </a>
                   </Magnetic>
                 )}
-                {project.repos.map((r) => (
-                  <Magnetic key={r.url} strength={0.2}>
-                    <a href={r.url} target="_blank" rel="noopener noreferrer" className="action-button">
-                      <Github size={16} aria-hidden="true" />
-                      <Scramble text={L(r.label)} delay={200} />
-                    </a>
-                  </Magnetic>
-                ))}
+                {project.repos.length > 0 && (
+                  <div className="repo-strip">
+                    <span className="repo-strip-mark" aria-hidden="true">
+                      <Github size={27} />
+                    </span>
+                    <ul aria-label={t('repos')}>
+                      {project.repos.map((r) => (
+                        <li key={r.url}>
+                          <a href={r.url} target="_blank" rel="noopener noreferrer">
+                            {L(r.label)}
+                            <ArrowUpRight size={12} />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             )}
           </div>
           {id === 'pourrice' && (
-            <figure className="project-app-icon">
+            <figure className="project-app-icon" data-shape-anchor="">
               <Image
                 src="/images/pour-rice-app-light.png"
                 alt={locale === 'zh-hk' ? 'Pour Rice 倒米應用程式圖示' : 'Pour Rice app icon'}
@@ -149,14 +171,14 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               <DetailPhoto
                 video={lead}
                 caption={L(lead.title)}
-                credit={`${tp('gazette.credit', { count: project.videos.length })} · ${formatDate(lead.date, locale)}`}
+                credit={`${tp(project.cover ? 'gazette.creditChosen' : 'gazette.credit', { count: project.videos.length })} · ${formatDate(lead.date, locale)}`}
               />
             </Scatter>
           )}
           {Poster && (
             <Scatter as="div" className="detail-photo-wrap" variant="collage">
               <figure className="detail-photo">
-                <div className="detail-photo-plate">
+                <div className="detail-photo-plate" data-shape-anchor="">
                   <Poster locale={locale} />
                 </div>
                 <figcaption>
@@ -168,207 +190,188 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
       </section>
 
-      {facts && facts.length > 0 && <FactSheet facts={facts} />}
+      <div className="case-body" data-shape="thread">
+        {/* The margin that the red reading thread is drawn down. */}
+        <span className="thread-rail" data-shape-anchor="" aria-hidden="true" />
+        {/* The numbers cover the page while the hero's bar turns into the thread, so no red passes behind the text. */}
+        {facts && facts.length > 0 && <FactSheet facts={facts} />}
 
-      <div className="detail-grid">
-        <div className="detail-main">
-          <section className="section" aria-labelledby="overview-heading">
-            <CaseHeading id="overview-heading" text={t('overview')} index={index()} />
-            <p className="detail-description">{L(project.description)}</p>
-            {project.details && (
-              <Scatter as="ul" className="detail-points" variant="rise">
-                {project.details.map((d, i) => (
-                  <li key={i}>{L(d)}</li>
-                ))}
-              </Scatter>
-            )}
-          </section>
+        <section className="section case-overview" aria-labelledby="overview-heading">
+          <CaseEmblem id={id} />
+          <RevealHeading id="overview-heading" text={t('overview')} />
+          <p className={`detail-description ${storySize}`}>{forDropCap(story)}</p>
+          {project.details && (
+            <Scatter as="ul" className="detail-points" variant="rise">
+              {project.details.map((d, i) => (
+                <li key={i}>{L(d)}</li>
+              ))}
+            </Scatter>
+          )}
+        </section>
 
+        <div className="case-pair">
           <section className="section" aria-labelledby="abstract-heading">
-            <CaseHeading id="abstract-heading" text={t('abstract')} index={index()} />
+            <RevealHeading id="abstract-heading" text={t('abstract')} />
             <ProjectAbstract id={id} locale={locale} />
           </section>
 
-          {caseFile?.contributions && (
-            <section className="section" aria-labelledby="contributions-heading">
-              <CaseHeading id="contributions-heading" text={tp('contributions')} index={index()} />
-              <Scatter as="ul" className="detail-points" variant="rise">
-                {caseFile.contributions.map((c) => (
-                  <li key={c.en}>{L(c)}</li>
-                ))}
-              </Scatter>
-            </section>
-          )}
-
-          {project.platforms && (
-            <section className="section" aria-labelledby="platforms-heading">
-              <CaseHeading id="platforms-heading" text={t('platforms')} index={index()} />
-              <div className="platforms-layout">
-                <OrbitDiagram
-                  core="Firebase"
-                  services={[{ label: 'Vercel API' }, { label: 'Socket.IO' }]}
-                  clients={[
-                    { label: 'PWA', sub: 'Ionic', primary: true },
-                    { label: 'Android', sub: 'Flutter' },
-                    { label: 'iOS', sub: 'Swift' },
-                  ]}
-                />
-                <Scatter as="ul" className="platform-list" variant="rise">
-                  {project.platforms.map((p) => {
-                    const course = p.course ? getCourse(p.course) : undefined;
-                    return (
-                      <li key={p.name.en} className="platform-item">
-                        <p className="platform-name">
-                          <Scramble text={L(p.name)} />
-                          {p.primary && (
-                            <span className="badge badge-primary">
-                              <Scramble text={t('primary')} delay={150} />
-                            </span>
-                          )}
-                        </p>
-                        <p className="platform-stack">
-                          <Scramble text={p.stack} delay={120} />
-                        </p>
-                        {course && (
-                          <p className="platform-course">
-                            <Scramble text={`${course.code} · ${L(course.name)}`} delay={200} />
-                          </p>
-                        )}
-                      </li>
-                    );
-                  })}
-                </Scatter>
-              </div>
-            </section>
-          )}
-
-          {caseFile?.flow && (
-            <section className="section" aria-labelledby="flow-heading">
-              <CaseHeading id="flow-heading" text={t('howItWorks')} index={index()} />
-              <CaseFlow steps={caseFile.flow} />
-            </section>
-          )}
-
-          {caseFile?.exhibits && (
-            <section className="section" aria-labelledby="exhibits-heading">
-              <CaseHeading id="exhibits-heading" text={t('exhibits')} index={index()} />
-              <CaseExhibits exhibits={caseFile.exhibits} />
-            </section>
-          )}
-
-          {caseFile && caseFile.dispatches.length > 0 && (
-            <section className="section" aria-labelledby="dispatches-heading">
-              <CaseHeading id="dispatches-heading" text={t('dispatches')} index={index()} />
-              <CaseDispatches dispatches={caseFile.dispatches} />
-            </section>
-          )}
-
-          {caseFile?.excerpts && (
-            <section className="section" aria-labelledby="excerpts-heading">
-              <CaseHeading id="excerpts-heading" text={t('excerpts')} index={index()} />
-              <CaseExcerpts excerpts={caseFile.excerpts} />
-            </section>
-          )}
-
-          <section className="section" aria-labelledby="timeline-heading">
-            <CaseHeading id="timeline-heading" text={t('timeline')} index={index()} />
-            {project.videos.length === 0 && <p className="footnote">{t('noVideos')}</p>}
-            <DevTimeline entries={timeline} />
-          </section>
-        </div>
-
-        <aside className="detail-side">
-          <div className="side-panel">
-            <Tape className="tape-top no-print" />
+          {/* The imprint: who did what, with which tools, for which course, and where the source is. */}
+          <div className="imprint">
             {caseFile && (
-              <div className="side-block">
-                <h2 className="side-title">
-                  <Scramble text={t('role')} />
-                </h2>
-                <p className="side-role">{L(caseFile.role)}</p>
-              </div>
+              <section className="imprint-block imprint-role">
+                <h2>{t('role')}</h2>
+                <p>{L(caseFile.role)}</p>
+              </section>
             )}
             {project.tech.length > 0 && (
-              <div className="side-block">
-                <h2 className="side-title">
-                  <Scramble text={t('tech')} />
-                </h2>
-                <ul className="card-tech">
+              <section className="imprint-block imprint-tools">
+                <h2>{t('tech')}</h2>
+                <ul className="imprint-tech">
                   {project.tech.map((tech) => (
-                    <li key={tech} className="tech-chip">
-                      <Scramble text={tech} delay={100} />
-                    </li>
+                    <li key={tech}>{tech}</li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
             {project.courses.length > 0 && (
-              <div className="side-block">
-                <h2 className="side-title">
-                  <Scramble text={t('courses')} />
-                </h2>
-                <ul className="side-courses">
+              <section className="imprint-block">
+                <h2>{t('courses')}</h2>
+                <ul className="imprint-list">
                   {project.courses.map((code) => {
                     const course = getCourse(code);
                     return (
                       <li key={code}>
-                        <Scramble className="course-code" text={code} />
-                        <Scramble text={course ? L(course.name) : code} delay={120} />
+                        {course ? L(course.name) : code}
+                        {course && <> <span className="imprint-code">{code}</span></>}
                       </li>
                     );
                   })}
                 </ul>
-              </div>
+              </section>
             )}
-            <div className="side-block">
-              <h2 className="side-title">
-                <Scramble text={t('repos')} />
-              </h2>
-              {project.coauthored && <p className="side-muted">{tp('owner', { owner: project.coauthored.owner })}</p>}
+            <section className="imprint-block">
+              <h2>{t('repos')}</h2>
+              {project.coauthored && <p>{tp('owner', { owner: project.coauthored.owner })}</p>}
               {project.coauthored?.visibility === 'private' ? (
-                <p className="side-muted">{tp('privateRepo')}</p>
+                <p>{tp('privateRepo')}</p>
               ) : project.repos.length > 0 ? (
-                <ul className="side-links">
+                <ul className="imprint-list">
                   {project.repos.map((r) => (
                     <li key={r.url}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="soviet-link">
-                        <Github size={14} aria-hidden="true" />
-                        <Scramble text={L(r.label)} delay={200} />
+                      <a href={r.url} target="_blank" rel="noopener noreferrer">
+                        {L(r.label)}
+                        <ArrowUpRight size={11} />
                       </a>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="side-muted">{t('noRepo')}</p>
+                <p>{t('noRepo')}</p>
               )}
-            </div>
+            </section>
           </div>
-        </aside>
+        </div>
+
+        {caseFile?.contributions && (
+          <section className="section" aria-labelledby="contributions-heading">
+            <RevealHeading id="contributions-heading" text={tp('contributions')} />
+            <Scatter as="ul" className="detail-points" variant="rise">
+              {caseFile.contributions.map((c) => (
+                <li key={c.en}>{L(c)}</li>
+              ))}
+            </Scatter>
+          </section>
+        )}
+
+        {project.platforms && (
+          <section className="section" aria-labelledby="platforms-heading">
+            <RevealHeading id="platforms-heading" text={t('platforms')} />
+            <div className="platforms-layout">
+              <OrbitDiagram
+                core="Firebase"
+                services={[{ label: 'Vercel API' }, { label: 'Socket.IO' }]}
+                clients={[
+                  { label: 'PWA', sub: 'Ionic', primary: true },
+                  { label: 'Android', sub: 'Flutter' },
+                  { label: 'iOS', sub: 'Swift' },
+                ]}
+              />
+              <Scatter as="ul" className="platform-list" variant="rise">
+                {project.platforms.map((p) => {
+                  const course = p.course ? getCourse(p.course) : undefined;
+                  return (
+                    <li key={p.name.en} className="platform-item">
+                      <p className="platform-name">
+                        {L(p.name)}{' '}
+                        {p.primary && (
+                          <span className="badge badge-primary">
+                            {t('primary')}
+                          </span>
+                        )}
+                      </p>
+                      <p className="platform-stack">
+                        {p.stack}
+                      </p>
+                      {course && (
+                        <p className="platform-course">
+                          {`${course.code} · ${L(course.name)}`}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </Scatter>
+            </div>
+          </section>
+        )}
+
+        {caseFile?.flow && (
+          <section className="section" aria-labelledby="flow-heading">
+            <RevealHeading id="flow-heading" text={t('howItWorks')} />
+            <CaseFlow steps={caseFile.flow} />
+          </section>
+        )}
+
+        {caseFile?.exhibits && (
+          <section className="section" aria-labelledby="exhibits-heading">
+            <RevealHeading id="exhibits-heading" text={t('exhibits')} />
+            <CaseExhibits exhibits={caseFile.exhibits} />
+          </section>
+        )}
+
+        {caseFile && caseFile.dispatches.length > 0 && (
+          <section className="section" aria-labelledby="dispatches-heading">
+            <RevealHeading id="dispatches-heading" text={t('dispatches')} />
+            <CaseDispatches dispatches={caseFile.dispatches} />
+          </section>
+        )}
+
+        <section className="section" aria-labelledby="timeline-heading">
+          <RevealHeading id="timeline-heading" text={t('timeline')} />
+          {project.videos.length === 0 && <p className="footnote">{t('noVideos')}</p>}
+          <DevTimeline entries={timeline} />
+        </section>
       </div>
 
-      <nav className="story-nav-wrap" aria-label={t('moreStories')}>
-        <Scatter as="div" className="story-nav" variant="collage">
-          <TransitionLink href={`/projects/${prev.id}`} label={L(prev.title)} className="story-nav-link is-prev">
-            <span className="story-nav-kicker">
-              <ArrowLeft size={14} aria-hidden="true" />
-              {t('previousStory')}
-            </span>
-            <span className="story-nav-title font-title">
-              <KeepCompounds text={L(prev.title)} />
-            </span>
-            <span className="story-nav-deck">{L(prev.tagline)}</span>
-          </TransitionLink>
-          <TransitionLink href={`/projects/${next.id}`} label={L(next.title)} className="story-nav-link is-next">
-            <span className="story-nav-kicker">
-              {t('nextStory')}
-              <ArrowRight size={14} aria-hidden="true" />
-            </span>
-            <span className="story-nav-title font-title">
-              <KeepCompounds text={L(next.title)} />
-            </span>
-            <span className="story-nav-deck">{L(next.tagline)}</span>
-          </TransitionLink>
-        </Scatter>
+      <nav className="story-nav" aria-label={t('moreStories')}>
+        <TransitionLink href={`/projects/${prev.id}`} label={L(prev.title)} className="story-nav-link is-prev">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img className="story-nav-hand" src="/images/press/point-left.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
+          <span className="story-nav-kicker">{t('previousStory')}</span>{' '}
+          <span className="story-nav-title font-title">
+            <KeepCompounds text={L(prev.title)} />
+          </span>{' '}
+          <span className="story-nav-deck">{L(prev.tagline)}</span>
+        </TransitionLink>{' '}
+        <TransitionLink href={`/projects/${next.id}`} label={L(next.title)} className="story-nav-link is-next">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
+          <img className="story-nav-hand" src="/images/press/point-right.webp" alt="" width={1200} height={520} loading="lazy" draggable={false} />
+          <span className="story-nav-kicker">{t('nextStory')}</span>{' '}
+          <span className="story-nav-title font-title">
+            <KeepCompounds text={L(next.title)} />
+          </span>{' '}
+          <span className="story-nav-deck">{L(next.tagline)}</span>
+        </TransitionLink>
       </nav>
     </div>
   );

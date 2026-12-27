@@ -2,11 +2,12 @@
   "meta": {
     "siteName": "NG Yu Ham Baldwin",
     "cvTitle": "NG Yu Ham Baldwin — Curriculum Vitae",
-    "cvDescription": "Curriculum vitae of NG Yu Ham Baldwin, Software Developer and Computer Studies graduate (Mobile Applications & Game Development), Hong Kong College of Technology.",
+    "cvDescription": "NG Yu Ham Baldwin, software developer in Hong Kong: CGPA {cgpa}, {projects} projects across web, Android, iOS and games, and {videos} recorded demonstrations. Baldwin is hoping you could have a look at his portfolio and CV yourself.",
+    "shareAlt": "NG Yu Ham Baldwin in letters cut out of paper, Software Developer, with a red wedge and a rocking horse",
     "educationTitle": "Education",
     "educationDescription": "Higher Diploma in Computer Studies (Mobile Applications and Game Development) at HKCT: 19 courses across four semesters, final CGPA 3.8.",
     "projectsTitle": "Projects",
-    "projectsDescription": "Eleven academic projects across mobile, web, game and backend development, including the Pour Rice Final Year Project."
+    "projectsDescription": "{projects} projects across mobile, web, desktop, games, back end and AI, with measured figures, engineering notes and {videos} recorded demonstrations. They include Pour Rice, a restaurant platform with three client apps on one back end."
   },
   "nav": {
     "label": "Main navigation",
@@ -48,6 +49,7 @@
     "finalSemester": "Final semester",
     "contact": "Contact",
     "labels": {
+      "seeking": "Seeking",
       "email": "Email",
       "phone": "Phone",
       "discord": "Discord",
@@ -66,6 +68,7 @@
     "qfLevel": "QF Level {level}",
     "mode": "Study mode",
     "period": "Period",
+    "report": "Results",
     "statCgpa": "Final CGPA",
     "statTermGpa": "Final-term GPA",
     "statCourses": "Courses",
@@ -79,11 +82,12 @@
   "projects": {
     "eyebrow": "Portfolio",
     "title": "Projects",
-    "intro": "Coursework, capstone and co-authored projects, each filed with its measured facts, engineering notes and recorded demonstrations.",
+    "intro": "{projects} projects: coursework, a capstone and co-authored work. {caseFiles} come with measured figures and engineering notes, and there are {videos} recorded demonstrations between them.",
     "filterLabel": "Filter projects by category",
     "all": "All",
     "mobile": "Mobile",
     "web": "Web",
+    "desktop": "Desktop",
     "game": "Game",
     "backend": "Backend",
     "ai": "AI",
@@ -114,12 +118,13 @@
       "filedUnder": "Filed under",
       "place": "HONG KONG –",
       "credit": "Still from the {count, plural, one {only reel} other {latest of # reels}}",
+      "creditChosen": "Still from one of {count} reels",
       "poster": "Poster drawn from the repository"
-    }
+    },
+    "index": "Inside this edition"
   },
   "project": {
     "overview": "Overview",
-    "keyPoints": "Key points",
     "highlights": "Highlights",
     "platforms": "Platforms",
     "stampRing": "CHECKED AT SOURCE · MERZ · ",
@@ -135,8 +140,6 @@
     "problem": "The problem",
     "decision": "The decision",
     "result": "The result",
-    "excerpts": "From the source",
-    "excerptLabel": "Source excerpt",
     "role": "My role",
     "primary": "Primary",
     "timeline": "Development timeline",
@@ -157,30 +160,42 @@
   "footer": {
     "contact": "Contact",
     "source": "Source code",
-    "built": "Built with Next.js and GSAP. Hosted on Vercel."
+    "built": "Built with Next.js and GSAP. Hosted on Vercel.",
+    "notice": "Notice",
+    "plain": "Plain-text edition",
+    "top": "Back to the top",
+    "kinds": {
+      "phone": "Phone",
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "youtube": "YouTube",
+      "discord": "Discord"
+    }
   },
   "notFound": {
     "title": "Signal lost",
-    "body": "This page could not be found.",
+    "body": "This page could not be found. It seems to have bolted.",
     "home": "Return to the CV"
   },
   "hero": {
     "label": "Collage introduction",
-    "kicker": "Merz portfolio · № {year}",
     "typed": "{descriptor} · HKCT · CGPA {cgpa}",
     "cue": "Read the CV",
+    "cueProjects": "See the projects",
     "drag": "Every scrap can be picked up and moved.",
-    "stampRing": "HKCT ★ FINAL CGPA ★ {year} ★ ",
-    "stampSub": "Hong Kong",
-    "numCgpa": "Final CGPA",
-    "numTerm": "Final-term GPA",
-    "numFyp": "Final Year Project",
-    "numCourses": "Courses",
-    "numVideos": "Recorded videos",
-    "numProjects": "Projects",
     "numGrad": "Graduated",
-    "numDada": "Cabaret Voltaire",
-    "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ "
+    "sheetRing": "HKCT ★ HONG KONG ★ HKCT ★ ",
+    "notice": "Notice",
+    "beat": "da",
+    "entry": {
+      "word": "dada",
+      "sound": "/da.da/",
+      "kind": "n., French",
+      "one": "a child’s word for a horse; a hobby-horse.",
+      "two": "the subject one cannot stop talking about:",
+      "example": "software is his dada.",
+      "three": "an art of scissors, paste and chance; Zürich, 1916."
+    }
   },
   "cutup": {
     "title": "Make a Dadaist profile",
@@ -195,7 +210,7 @@
     "hausmann": {
       "artist": "After Raoul Hausmann",
       "title": "The Spirit of Our Time, 1920",
-      "note": "A head with no thoughts of its own, only the instruments fixed to it: a pocket watch, a tape measure, spectacles, a cup and a grade card reading 3.8.",
+      "note": "Hausmann’s wooden head has no thoughts of its own, only the instruments fixed to it: a pocket watch, a tape measure, spectacles, a cup and, in this copy, a grade card reading 3.8.",
       "action": "Refit the head"
     },
     "duchamp": {
@@ -231,7 +246,7 @@
     "skip": "Skip intro",
     "caption": "NG YU HAM BALDWIN",
     "slugTop": "Curriculum vitae · Hong Kong SAR",
-    "slugBottom": "Software developer · 2026",
+    "slugBottom": "Software developer · {year}",
     "strip": "Curriculum vitae"
   }
 }

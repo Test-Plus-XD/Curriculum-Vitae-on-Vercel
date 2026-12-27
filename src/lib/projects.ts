@@ -1,13 +1,13 @@
 import { bi, type Bilingual } from './i18n-text';
 
-export type Category = 'mobile' | 'web' | 'game' | 'backend' | 'ai';
-export const CATEGORIES: Category[] = ['mobile', 'web', 'game', 'backend', 'ai'];
+export type Category = 'mobile' | 'web' | 'desktop' | 'game' | 'backend' | 'ai';
+export const CATEGORIES: Category[] = ['mobile', 'web', 'desktop', 'game', 'backend', 'ai'];
 
 export type VideoKind = 'presentation' | 'operation' | 'demo';
 
 export interface Video {
   url: string;
-  /** ISO date (YYYY-MM-DD) the video was recorded or published. */
+  // ISO date (YYYY-MM-DD) the video was recorded or published.
   date: string;
   kind: VideoKind;
   title: Bilingual;
@@ -16,7 +16,7 @@ export interface Video {
 export interface Milestone {
   date: string;
   title: Bilingual;
-  /** The source marks this date as a placeholder; show it as approximate. */
+  // The source marks this date as a placeholder; show it as approximate.
   approximate?: boolean;
 }
 
@@ -51,7 +51,7 @@ export interface Project {
   coauthored?: CoAuthorship;
   tagline: Bilingual;
   categories: Category[];
-  /** One or two sentences for cards and the CV page. */
+  // One or two sentences for cards and the CV page.
   summary: Bilingual;
   description: Bilingual;
   details?: Bilingual[];
@@ -63,6 +63,8 @@ export interface Project {
   platforms?: Platform[];
   milestones: Milestone[];
   videos: Video[];
+  // The address of the film whose still stands for the project, where the latest one makes a poor picture.
+  cover?: string;
 }
 
 export const PROJECTS: Project[] = [
@@ -70,14 +72,14 @@ export const PROJECTS: Project[] = [
     id: 'pourrice',
     title: bi('Pour Rice', 'Pour Rice 倒米'),
     tagline: bi('Final Year Project · One developer, AI coding agents', '畢業專題・一位開發者與 AI 編碼代理合作'),
-    categories: ['mobile', 'backend'],
+    categories: ['mobile', 'web', 'backend'],
     summary: bi(
       'A full-stack, cross-platform vegetarian restaurant discovery, booking and promotion platform for Hong Kong, built by one human developer working with AI coding agents.',
       '為香港而設的全端跨平台素食餐廳搜尋、訂座及推廣平台，由一位開發者與 AI 編碼代理合作開發。',
     ),
     description: bi(
       'A full-stack, cross-platform vegetarian restaurant discovery, booking and promotion platform for Hong Kong, built as the Final Year Project by one human developer working with AI coding agents. It supports bilingual diner and restaurant-owner workflows across a web app (also packaged for Android), a Flutter Android app and a native iOS app on one shared backend, including Google sign-in through Firebase, reservation updates through push notifications, AI-assisted questions about restaurant menus, real-time diner–owner chat, QR-code menu scanning in every app (with menu deep links on iOS and in the web app’s Android build) and restaurant advertisements paid through Stripe-hosted checkout, with the post-payment status check built into the iOS app, plus location-based services.',
-      '一個全面的全端跨平台素食餐廳搜尋、訂座及推廣平台，為畢業專題，由一位開發者與 AI 編碼代理合作完成。平台為網頁應用程式（另有 Android 版本）、Flutter Android 應用程式及原生 iOS 應用程式提供雙語的食客及餐廳東主流程，三者共用同一後端，包括透過 Firebase 的 Google 登入、以推送通知更新訂座狀態、以 AI 解答餐牌相關問題、食客與東主之間的即時聊天、三個應用程式皆有的 QR 碼餐牌掃描（iOS 及網頁應用程式的 Android 版本另支援餐牌深層連結），以及以 Stripe 託管結帳頁面付款的餐廳廣告（付款後的狀態核實見於 iOS 應用程式），並提供定位服務。',
+      '一個全端跨平台素食餐廳搜尋、訂座及推廣平台，為畢業專題，由一位開發者與 AI 編碼代理合作完成。平台為網頁應用程式（另有 Android 版本）、Flutter Android 應用程式及原生 iOS 應用程式提供雙語的食客及餐廳東主流程，三者共用同一後端，包括透過 Firebase 的 Google 登入、以推送通知更新訂座狀態、以 AI 解答餐牌相關問題、食客與東主之間的即時聊天、三個應用程式皆有的 QR 碼餐牌掃描（iOS 及網頁應用程式的 Android 版本另支援餐牌深層連結），以及以 Stripe 託管結帳頁面付款的餐廳廣告（付款後的狀態核實見於 iOS 應用程式），並提供定位服務。',
     ),
     details: [
       bi(
@@ -132,6 +134,7 @@ export const PROJECTS: Project[] = [
       { url: 'https://youtu.be/r9jqsguKJlE', date: '2026-04-28', kind: 'operation', title: bi('Swift iOS Project Operation', 'Swift iOS 項目操作示範') },
       { url: 'https://youtu.be/DMCyLYqmvcw', date: '2026-05-07', kind: 'demo', title: bi('FYP PWA Demo', '畢業專題 PWA 示範') },
     ],
+    cover: 'https://youtube.com/shorts/c5yJIbbt8Wg',
   },
   {
     id: 'steam-platform',
@@ -187,6 +190,7 @@ export const PROJECTS: Project[] = [
       { url: 'https://youtu.be/lzrNLRafMHg', date: '2025-05-12', kind: 'presentation', title: bi('3D Game Presentation', '3D 遊戲簡報') },
       { url: 'https://youtu.be/Rf3YQ5JqGh8', date: '2025-05-12', kind: 'operation', title: bi('3D Shooter Gameplay', '3D 射擊遊戲實機') },
     ],
+    cover: 'https://youtu.be/Rf3YQ5JqGh8',
   },
   {
     id: '2d-puzzle',
@@ -319,7 +323,7 @@ export const PROJECTS: Project[] = [
       { date: '2025-12-23', title: bi('Hand-written database wrapper replaces the ORM library', '自行編寫的數據庫封裝層取代 ORM 程式庫') },
       { date: '2025-12-23', title: bi('Version 2 begins in Next.js; first failing-test commit', '第二版以 Next.js 展開；首次提交失敗測試') },
       { date: '2025-11-18', title: bi('Version 1 begins: SQLite schema and Express server', '第一版展開：SQLite 資料表結構及 Express 伺服器') },
-      { date: '2025-09-16', title: bi('Course repository created', '建立課程程式庫') },
+      { date: '2025-09-16', title: bi('Course repository created', '建立課程儲存庫') },
     ],
     videos: [
       { url: 'https://youtu.be/mgE3mYxxpYw', date: '2025-12-26', kind: 'operation', title: bi('Software Engineering Assignment 2 Operation', '軟件工程作業二操作示範') },
@@ -337,7 +341,7 @@ export const PROJECTS: Project[] = [
     ),
     description: bi(
       'A four-person HKMU final-year team is studying how well computer-vision models find objects underwater, in adverse weather, at small scale and under camouflage, in one shared repository with a four-tab demo app. My part, built with Claude Code, was the shared training, evaluation and results code and the first real-data baseline: YOLO26n on Brackish, 20 epochs, one seed, validation mAP50 0.584 and mAP50-95 0.345. Crab AP was 0.000 in that same run, and the cause is still unknown. I then ran the Phase 1 baselines of all four plans through a remote session on a teammate’s faster PC (PR #4, still open), seed 0 only: mAP50 0.635 on DAWN, 0.291 on VisDrone and S-measure 0.853 on COD10K. These are baselines: the team’s attention, distillation and edge methods have not yet been trained on real data.',
-      '一支四人香港都會大學畢業專題團隊正研究電腦視覺模型在水底、惡劣天氣、細小物件及偽裝情況下的偵測能力，所有工作集中於同一程式庫，並設有四分頁示範程式。本人借助 Claude Code 負責共用的訓練、評估及結果紀錄程式碼，並完成首個真實數據基準模型：YOLO26n 於 Brackish 訓練 20 個 epoch，單一隨機種子，驗證 mAP50 為 0.584、mAP50-95 為 0.345。同一次訓練中，蟹的 AP 為 0.000，原因至今未明。其後本人透過遙距連線，在隊友效能較佳的電腦上完成全部四個方案的第一階段基準訓練（PR #4，尚未合併），僅使用種子 0：DAWN 的 mAP50 為 0.635、VisDrone 為 0.291，COD10K 的 S-measure 為 0.853。這些只是基準模型：團隊的注意力、知識蒸餾及邊緣方法尚未以真實數據訓練。',
+      '一支四人香港都會大學畢業專題團隊正研究電腦視覺模型在水底、惡劣天氣、細小物件及偽裝情況下的偵測能力，所有工作集中於同一儲存庫，並設有四分頁示範程式。本人借助 Claude Code 負責共用的訓練、評估及結果紀錄程式碼，並完成首個真實數據基準模型：YOLO26n 於 Brackish 訓練 20 個 epoch，單一隨機種子，驗證 mAP50 為 0.584、mAP50-95 為 0.345。同一次訓練中，蟹的 AP 為 0.000，原因至今未明。其後本人透過遙距連線，在隊友效能較佳的電腦上完成全部四個方案的第一階段基準訓練（PR #4，尚未合併），僅使用種子 0：DAWN 的 mAP50 為 0.635、VisDrone 為 0.291，COD10K 的 S-measure 為 0.853。這些只是基準模型：團隊的注意力、知識蒸餾及邊緣方法尚未以真實數據訓練。',
     ),
     courses: [],
     tech: ['Python', 'PyTorch', 'Ultralytics YOLO26', 'OpenCV', 'Gradio', 'Matplotlib', 'timm', 'pycocotools', 'PySODMetrics', 'pytest'],
@@ -356,29 +360,30 @@ export const PROJECTS: Project[] = [
     videos: [],
   },
   {
-    id: 'gaming-ai-companion',
-    title: bi('Gaming AI Companion “Kaguya”', '遊戲 AI 伴侶「かぐや」'),
+    id: 'vtuberx',
+    title: bi('NØXELIA', 'NØXELIA'),
     coauthored: { owner: 'keithku321', visibility: 'private' },
-    tagline: bi('Python · avatar motion for VTube Studio', 'Python・VTube Studio 虛擬形象動作'),
+    tagline: bi('A Cantonese AI VTuber · Motion and Live2D', '廣東話 AI VTuber・動作及 Live2D'),
     categories: ['ai'],
     summary: bi(
-      'A local-first AI companion that watches gameplay, speaks and chats on Discord with memory and a Live2D avatar, using local models by default, with an optional cloud fallback. Built mainly by keithku321; I contributed the avatar’s motion and Discord picture reading.',
-      '一個以本地運行為先的 AI 伴侶，能觀看遊戲畫面、說話，並在 Discord 上以記憶及 Live2D 虛擬形象聊天；預設使用本地模型，並可選用雲端後備。項目主要由 keithku321 開發，本人負責虛擬形象的動作部分及 Discord 圖片理解。',
+      'A Cantonese-speaking AI character for streaming, built with keithku321. I made the engine that turns her words into movement, reading the six tones straight from the text, and rebuilt her Live2D rig. She is not on air yet.',
+      '與 keithku321 共同開發的廣東話 AI 角色，為直播而設。本人編寫了把文字化為動作的引擎，直接從文字讀出六個聲調，並重建她的 Live2D 綁定。角色尚未開播。',
     ),
     description: bi(
-      'A private Windows companion project, built mainly by keithku321, that watches a game on screen, talks about it, chats on Discord with memory and appears as an animated Live2D character, using local models by default, with an optional cloud fallback. My part is the motion layer that makes the character blink, look around and gesture as it talks, picture reading in Discord chats through a local vision model, and an install path for newer Python versions. The stack listed here is the whole project’s; I worked in Python against the VTube Studio API. The repository is private, so this page carries prose and counts only.',
-      '一個主要由 keithku321 開發的私人 Windows 伴侶項目，能觀看畫面上的遊戲並加以評論，在 Discord 上以記憶聊天，並以動態 Live2D 角色現身；預設使用本地模型，並可選用雲端後備。本人負責令角色眨眼、環顧及隨說話做出手勢的動作層、透過本地視覺模型理解 Discord 聊天中的圖片，以及較新 Python 版本的安裝路徑。此處列出的技術屬於整個項目；本人的工作以 Python 配合 VTube Studio API 進行。由於程式庫為私人性質，本頁只提供文字說明及統計數字。',
+      'NØXELIA is a mischievous AI character meant to stream in natural Hong Kong Cantonese. keithku321 trains her language model on a home computer. My part begins where the text ends: a motion engine reads the tones of every sentence, settles on one mood and its strength, and moves her face, head and hands to match. I also rebuilt her Live2D rig, wrote live Cantonese speech-to-text for Discord and share the work of testing the model. She has no voice of her own yet and is not on air: safety filters must come first. The repository is private, so this page carries prose and counts only.',
+      'NØXELIA 是一個鬼馬的 AI 角色，目標是以地道香港廣東話直播。keithku321 在家用電腦上訓練她的語言模型，而本人的工作由文字完成後開始：動作引擎讀出每句的聲調，定出一種語氣及其強度，再帶動相應的表情、頭部及雙手。本人亦重建了她的 Live2D 綁定、為 Discord 編寫即時廣東話語音轉文字，並分擔模型測試工作。她目前未有自己的聲音，亦尚未開播，因為必須先完成安全過濾。由於儲存庫為私人性質，本頁只提供文字說明及統計數字。',
     ),
     courses: [],
-    tech: ['Python', 'PyTorch', 'Ollama', 'GPT-SoVITS', 'faster-whisper', 'discord.py', 'VTube Studio API', 'OpenCV', 'pytest'],
+    tech: ['Python', 'VTube Studio API', 'Live2D', 'Swift', 'ToJyutping', 'Qwen3.5', 'QLoRA', 'PyTorch', 'Ollama', 'llama.cpp', 'pytest'],
     repos: [],
     milestones: [
-      { date: '2026-10-19', title: bi('Discord picture reading merged', 'Discord 圖片理解功能合併') },
-      { date: '2026-10-17', title: bi('Mouse glances made to give way to speech gestures', '視線跟隨滑鼠改為讓路給語音手勢') },
-      { date: '2026-10-17', title: bi('Text-driven mouth for lines nobody speaks aloud', '為無人讀出的台詞加入文字驅動口型') },
-      { date: '2026-10-17', title: bi('Motion engine added', '加入動作引擎') },
-      { date: '2026-10-16', title: bi('My first commit: install path for Python 3.13 and 3.14', '本人首次提交：Python 3.13 及 3.14 安裝路徑') },
-      { date: '2026-10-09', title: bi('keithku321 starts the project', 'keithku321 展開項目') },
+      { date: '2026-12-24', title: bi('Stress test with the pace of a real live chat', '以真實直播聊天室的節奏進行壓力測試') },
+      { date: '2026-12-23', title: bi('One mood drives her face, posture and gestures', '以一種語氣帶動表情、姿勢及手勢') },
+      { date: '2026-12-23', title: bi('Motion engine and gestures added', '加入動作引擎及手勢') },
+      { date: '2026-12-19', title: bi('Live2D rig rebuilt from the start', '從頭重建 Live2D 綁定') },
+      { date: '2026-11-15', title: bi('Live Cantonese speech-to-text for Discord', '加入 Discord 即時廣東話語音轉文字') },
+      { date: '2026-11-14', title: bi('My first commit: Discord audio capture', '本人首次提交：擷取 Discord 音訊') },
+      { date: '2026-11-01', title: bi('keithku321 starts the project', 'keithku321 展開項目') },
     ],
     videos: [],
   },
@@ -410,7 +415,7 @@ export const PROJECTS: Project[] = [
       ),
       bi(
         'Chat data stays out of the public repository: the style file and session state live in the user\'s home folder, and the project\'s rules forbid committing them.',
-        '聊天資料不會進入公開程式庫：風格檔及工作階段狀態存放於用戶的主資料夾，項目規則亦禁止提交這些內容。',
+        '聊天資料不會進入公開儲存庫：風格檔及工作階段狀態存放於用戶的主資料夾，項目規則亦禁止提交這些內容。',
       ),
       bi(
         'Written with AI assistance: Claude is the credited co-author on 8 of the 9 commits, all of which fall on one day.',
@@ -425,6 +430,44 @@ export const PROJECTS: Project[] = [
       { date: '2026-10-24', title: bi('Packaged as an installable plugin', '封裝為可安裝外掛') },
       { date: '2026-10-24', title: bi('Rewritten in TypeScript', '以 TypeScript 重寫') },
       { date: '2026-10-24', title: bi('First version', '首個版本') },
+    ],
+    videos: [],
+  },
+  {
+    id: 'quit-on-close',
+    title: bi('QuitOnClose', 'QuitOnClose'),
+    tagline: bi('Close the last window, quit the app', '關閉最後一個視窗，即結束程式'),
+    categories: ['desktop'],
+    summary: bi(
+      'A tiny macOS background app that quits an app when its last window is closed with the red button, and reopens an app in full screen if that is how it was last used.',
+      '一個細小的 macOS 背景程式：以紅色按鈕關閉應用程式的最後一個視窗時，會一併結束該程式；上次以全螢幕使用的程式，重新開啟時亦會回到全螢幕。',
+    ),
+    description: bi(
+      'On a Mac, closing the last window of an app usually leaves the app running. QuitOnClose watches for clicks on the red button through the Accessibility API, waits until the window has really closed, and asks the app to quit if nothing else is open. It also remembers which apps were last used in full screen and returns them to it. It has no window, menu or Dock icon, does nothing between events and never uses the network.',
+      '在 Mac 上，關閉應用程式的最後一個視窗後，程式通常仍會繼續執行。QuitOnClose 透過輔助使用 API 留意紅色按鈕的點按，待視窗確實關閉後，如再無其他視窗，便會要求該程式結束。它亦會記住哪些程式上次以全螢幕使用，並在重新開啟時還原。本程式沒有視窗、選單或 Dock 圖示，沒有事件時不作任何工作，亦從不使用網絡。',
+    ),
+    details: [
+      bi(
+        'It only ever asks an app to quit, so a prompt about unsaved work still appears, and it waits while that prompt is open.',
+        '只會要求程式結束，因此有關未儲存內容的提示仍會出現，而提示開啟期間亦會一直等候。',
+      ),
+      bi(
+        'An app keeps running if the window had several tabs, if it has windows on another desktop, or if it is on an exclusion list that the user can edit.',
+        '如視窗開啟了多個分頁、程式在其他桌面仍有視窗，或程式列於用戶可自行編輯的例外名單，便會繼續執行。',
+      ),
+      bi(
+        'Needs macOS 13 or later and the Accessibility permission. One command builds it, signs it and sets it to start at login.',
+        '須使用 macOS 13 或以上版本，並授予輔助使用權限。一個指令即可完成編譯、簽署及設定登入時啟動。',
+      ),
+    ],
+    courses: [],
+    tech: ['Swift', 'AppKit', 'Accessibility API', 'launchd', 'Make'],
+    repos: [{ label: bi('App source', '程式原始碼'), url: 'https://github.com/Test-Plus-XD/QuitOnClose' }],
+    milestones: [
+      { date: '2026-12-23', title: bi('Apps with windows on other desktops keep running; MIT licence', '在其他桌面仍有視窗的程式繼續執行；加入 MIT 授權條款') },
+      { date: '2026-12-23', title: bi('Apps last used in full screen reopen in full screen', '上次以全螢幕使用的程式，以全螢幕重新開啟') },
+      { date: '2026-12-23', title: bi('Apps with several tabs open are left running', '開啟了多個分頁的程式繼續執行') },
+      { date: '2026-12-22', title: bi('First version, a lightweight replacement for RedQuits', '首個版本，作為 RedQuits 的輕量替代品') },
     ],
     videos: [],
   },
@@ -451,7 +494,7 @@ export const PROJECTS: Project[] = [
     id: 'card-game',
     title: bi('Card Matching Game', '翻牌配對遊戲'),
     tagline: bi('Java Swing desktop game', 'Java Swing 桌面遊戲'),
-    categories: ['game'],
+    categories: ['game', 'desktop'],
     summary: bi(
       'A Java Swing memory game: flip numbered cards to find pairs across five levels of growing grids, with flip animations, a timer and background music.',
       '以 Java Swing 編寫的記憶遊戲：翻開數字卡牌尋找配對，共五個關卡，棋盤逐步擴大，設有翻牌動畫、計時及背景音樂。',
@@ -531,30 +574,33 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-/** Route ids for /projects/[id]. */
+// Route ids for /projects/[id].
 export const PROJECT_IDS: string[] = PROJECTS.map((p) => p.id);
 
-/** Projects shown on the CV landing page. */
+// Projects shown on the CV landing page.
 export const FEATURED_IDS = ['pourrice', 'steam-platform', '2d-chess'];
 
 export function getProject(id: string): Project | undefined {
   return PROJECTS.find((p) => p.id === id);
 }
 
-/** Newest videos first. */
+// Newest videos first.
 export function videosNewestFirst(project: Project): Video[] {
   return [...project.videos].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// The film whose still stands for a project: the one its record names, or else the latest.
+export function coverFilm(project: Project): Video | undefined {
+  return project.videos.find((video) => video.url === project.cover) ?? videosNewestFirst(project)[0];
 }
 
 export type TimelineEntry =
   | { type: 'milestone'; date: string; milestone: Milestone }
   | { type: 'video'; date: string; video: Video };
 
-/**
- * Milestones and videos merged into one list, newest first. On the same day, videos come before a
- * milestone (milestones mark where work started, so they sit below that day's results); otherwise the
- * order in the data is kept.
- */
+// Milestones and videos merged into one list, newest first. On the same day, videos come before a
+// milestone (milestones mark where work started, so they sit below that day's results); otherwise the
+// order in the data is kept.
 export function buildTimeline(project: Project): TimelineEntry[] {
   const entries: TimelineEntry[] = [
     ...project.milestones.map((m) => ({ type: 'milestone' as const, date: m.date, milestone: m })),
@@ -564,17 +610,15 @@ export function buildTimeline(project: Project): TimelineEntry[] {
   return entries.sort((a, b) => b.date.localeCompare(a.date) || rank(a) - rank(b));
 }
 
-/**
- * Lay a list out as newspaper pages: the front page carries `front` stories (a lead and its sidebar), every
- * page after it `inner`. Never returns an empty edition: no stories still makes one empty front page.
- */
+// Lay a list out as newspaper pages: the front page carries `front` stories (a lead and its sidebar), every
+// page after it `inner`. Never returns an empty edition: no stories still makes one empty front page.
 export function paginateEdition<T>(items: T[], front = 3, inner = 4): T[][] {
   const pages: T[][] = [items.slice(0, front)];
   for (let i = front; i < items.length; i += inner) pages.push(items.slice(i, i + inner));
   return pages;
 }
 
-/** The latest dated thing in a set of projects (a video or a milestone), as an ISO date. */
+// The latest dated thing in a set of projects (a video or a milestone), as an ISO date.
 export function latestFiling(projects: Project[]): string | undefined {
   const dates = projects.flatMap((p) => [...p.videos.map((v) => v.date), ...p.milestones.map((m) => m.date)]);
   return dates.sort().at(-1);

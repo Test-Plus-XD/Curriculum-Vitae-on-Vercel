@@ -9,17 +9,21 @@ import {
   PlaneGeometry,
   type Object3D,
 } from 'three';
+import { PROGRAMME } from '@/lib/education';
 import { gsap } from '@/lib/gsap';
-import { cssFont, eachMaterial, fontsReady, loadModel, measure, paint } from '../assets';
+import { cssFont, eachMaterial, fontsReady, loadScan, measure, paint } from '../assets';
 import type { Work } from './types';
 
-/** World height of the bust. */
-const HEIGHT = 2.5;
+// How high the bust stands, in the scene's units.
+export const HEAD_HEIGHT = 2.5;
 const BASE_YAW = 0.12;
+// How long an instrument flies, and how long after the last the next one is thrown, in seconds.
+const FLIGHT = 0.65;
+const GAP = 0.24;
 
 interface Part {
   group: Group;
-  /** Where it is thrown in from (bust units, relative to its place) and how much it spins on the way. */
+  // Where it is thrown in from (bust units, relative to its place) and how much it spins on the way.
   from: { x?: number; y?: number; z?: number; rx?: number; ry?: number; rz?: number };
 }
 
@@ -32,7 +36,7 @@ function part(child: Object3D, x: number, y: number, z: number, rx = 0, ry = 0, 
   return group;
 }
 
-/** A strip that hugs the head along an arc, for the measuring tape pulled across the forehead. */
+// A strip that hugs the head along an arc, for the measuring tape pulled across the forehead.
 function tapeRibbon(segments: number) {
   const cx = -0.004;
   const cz = 0.008;
@@ -48,7 +52,8 @@ function tapeRibbon(segments: number) {
     const z = cz + Math.sin(a) * 0.121;
     const y = 0.418 + Math.sin(t * Math.PI) * 0.022;
     positions.push(x, y - width / 2, z, x, y + width / 2, z);
-    uvs.push(t, 0, t, 1);
+    // The strip starts at the case, where a pulled-out tape shows its highest number, and ends at the zero.
+    uvs.push(1 - t, 0, 1 - t, 1);
     if (k < segments) {
       const i = k * 2;
       index.push(i, i + 2, i + 1, i + 1, i + 2, i + 3);
@@ -62,49 +67,47 @@ function tapeRibbon(segments: number) {
   return geometry;
 }
 
-/**
- * After Raoul Hausmann, "Der Geist unserer Zeit — Mechanischer Kopf" (1920): a head with no thoughts of its
- * own, only the instruments fixed to it. Here a scanned marble bust is fitted with the tools of a programme
- * of study — a pocket watch, a measuring tape pulled across the brow, spectacles, a collapsible cup and a
- * grade card reading 3.8 (Hausmann's read 22).
- */
-export const hausmann: Work = async (stage) => {
+export interface Head {
+  // The whole head, about its own middle, to be turned as one likes.
+  turn: Group;
+  body: Group;
+  // The instruments, and among them the case that the tape is pulled out of.
+  parts: Part[];
+  tapeCase: Group;
+  // How much of the tape has been pulled across the brow, from 0 to 1.
+  pullTape(share: number): void;
+  // Sets the watch, by the time in seconds since the piece began.
+  tick(time: number): void;
+}
+
+// After Raoul Hausmann, "Der Geist unserer Zeit — Mechanischer Kopf" (1920): a head with no thoughts of its
+// own, only the instruments fixed to it. Here a scanned marble bust is fitted with the tools of a programme
+// of study — a pocket watch, a measuring tape pulled across the brow, spectacles, a collapsible cup and a
+// grade card with the CGPA of the records (Hausmann's read 22). `cardSize` makes the card larger, for whoever sees it only for a moment.
+export async function mechanicalHead(cardSize = 1): Promise<Head> {
   const display = cssFont('--ff-display', 'sans-serif');
   const [bust, watch, tape, specs] = await Promise.all([
-    loadModel('marble_bust_01'),
-    loadModel('vintage_pocket_watch'),
-    loadModel('measuring_tape_01'),
-    loadModel('round_spectacles'),
+    loadScan('marble_bust_01'),
+    loadScan('vintage_pocket_watch'),
+    loadScan('measuring_tape_01'),
+    loadScan('round_spectacles'),
     fontsReady([`800 40px ${display}`]),
   ]);
 
   // Bust units are metres (the scan is life-size): `body` scales them to the stage and centres the bust.
   const { size, centre } = measure(bust);
-  const s = HEIGHT / size.y;
+  const s = HEAD_HEIGHT / size.y;
   const turn = new Group(); // idle sway, pointer and scroll
-  const rig = new Group(); // the entrance
   const body = new Group();
   body.scale.setScalar(s);
   body.position.set(-centre.x * s, -centre.y * s, -centre.z * s);
-  turn.add(rig);
-  rig.add(body);
+  turn.add(body);
   body.add(bust);
-  stage.root.add(turn);
 
   eachMaterial(bust, (m) => {
     m.roughness = 0.75;
     m.envMapIntensity = 0.6;
   });
-  // Glass barely there, so the watch dial and the eyes behind the lenses print clearly.
-  for (const object of [specs, watch]) {
-    eachMaterial(object, (m) => {
-      if (m.transparent) {
-        m.opacity = 0.06;
-        m.depthWrite = false;
-      }
-    });
-  }
-
   // A grade card pinned to the forehead.
   const cardTexture = paint(384, 256, (ctx, w, h) => {
     ctx.fillStyle = '#efe5d2';
@@ -112,11 +115,11 @@ export const hausmann: Work = async (stage) => {
     ctx.strokeStyle = '#17120f';
     ctx.lineWidth = 6;
     ctx.strokeRect(10, 10, w - 20, h - 20);
-    // Heavy red numerals: thin strokes would vanish in the halftone.
+    // Heavy red numerals, to be read at a glance.
     ctx.fillStyle = '#c8231a';
     ctx.font = `800 150px ${display}`;
     ctx.textAlign = 'center';
-    ctx.fillText('3.8', w / 2, 186);
+    ctx.fillText(PROGRAMME.cgpa.toFixed(1), w / 2, 186);
     ctx.fillStyle = '#17120f';
     ctx.font = `800 26px ${display}`;
     ctx.fillText('CGPA', w / 2, 238);
@@ -124,7 +127,7 @@ export const hausmann: Work = async (stage) => {
   const card = new Mesh(new PlaneGeometry(0.09, 0.06), new MeshStandardMaterial({ map: cardTexture, roughness: 0.9, side: DoubleSide }));
 
   // The tape pulled out of its case and across the brow, with real centimetre marks.
-  // Pale enough that the halftone leaves it nearly paper, so the solid-printed marks stand out.
+  // Pale enough to print almost as bare paper, so that the marks stand out.
   const tapeTexture = paint(1024, 64, (ctx, w, h) => {
     ctx.fillStyle = '#f7e6a6';
     ctx.fillRect(0, 0, w, h);
@@ -166,15 +169,34 @@ export const hausmann: Work = async (stage) => {
   const secondHand = watch.getObjectByName('vintage_pocket_watch_second_hand');
   const minuteHand = watch.getObjectByName('vintage_pocket_watch_minute_hand');
 
+  const tapeCase = part(tape, 0.116, 0.39, 0.02, 0, -0.45, -0.18, 1.05);
   const parts: Part[] = [
     { group: part(cup, -0.008, 0.507, 0.004, 0.05, 0, 0.1), from: { y: 0.55, ry: 4 } },
     { group: part(watch, -0.112, 0.402, 0.04, 0, -0.55, 0.2, 1.5), from: { x: -0.7, y: 0.12, rz: 3 } },
-    { group: part(tape, 0.116, 0.39, 0.02, 0, -0.45, -0.18, 1.05), from: { x: 0.75, y: -0.08, rx: 2.4 } },
+    { group: tapeCase, from: { x: 0.75, y: -0.08, rx: 2.4 } },
     { group: part(specs, -0.012, 0.384, 0.14, 0.06, -0.22, 0.11), from: { z: 0.6, y: 0.1, ry: 2.6 } },
-    { group: part(card, 0.014, 0.488, 0.124, -0.5, 0.06, 0.16), from: { y: 0.45, z: 0.3, rz: -2.2 } },
+    { group: part(card, 0.014, 0.488, 0.124, -0.5, 0.06, 0.16, cardSize), from: { y: 0.45, z: 0.3, rz: -2.2 } },
   ];
   parts.forEach((p) => body.add(p.group));
 
+  return {
+    turn,
+    body,
+    parts,
+    tapeCase,
+    pullTape: (share) => ribbon.geometry.setDrawRange(0, Math.round(share * RIBBON_SEGMENTS) * 6),
+    // The watch keeps time: the second hand ticks once a second.
+    tick(time) {
+      if (secondHand) secondHand.rotation.z = -Math.floor(time) * (Math.PI / 30);
+      if (minuteHand) minuteHand.rotation.z = -time * (Math.PI / 1800);
+    },
+  };
+}
+
+// The head as a readymade: thrown up bare, then fitted with its instruments one by one. It follows the pointer and the scroll a little.
+export const hausmann: Work = async (stage) => {
+  const { turn, body, parts, tapeCase, pullTape, tick } = await mechanicalHead();
+  stage.root.add(turn);
   stage.camera.position.set(0, 0.15, 6.2);
   stage.camera.lookAt(0, 0.1, 0);
 
@@ -184,17 +206,12 @@ export const hausmann: Work = async (stage) => {
     const lookY = gsap.quickTo(look, 'y', { duration: 0.9, ease: 'power3' });
     const scrolled = { p: 0.5 };
     const drawn = { v: 1 };
-    const showRibbon = () => ribbon.geometry.setDrawRange(0, Math.round(drawn.v * RIBBON_SEGMENTS) * 6);
+    const showRibbon = () => pullTape(drawn.v);
 
-    const intro = gsap.timeline({ paused: true, defaults: { duration: 0.75, ease: 'soviet' } });
-    intro
-      .addLabel('arrive')
-      .from(rig.position, { y: -3.4, duration: 1.3, ease: 'expo.out' }, 'arrive')
-      .from(rig.rotation, { y: -1.5, duration: 1.6, ease: 'expo.out' }, 'arrive')
-      .addLabel('parts', 'arrive+=0.8');
-    // Each instrument is thrown at the head and sticks with a knock.
+    // The seesaw throws up a bare head. Each instrument is then thrown at it and sticks with a knock.
+    const intro = gsap.timeline({ paused: true, defaults: { duration: FLIGHT } });
     parts.forEach(({ group, from }, i) => {
-      const at = `parts+=${i * 0.3}`;
+      const at = i * GAP;
       intro
         .from(
           group.position,
@@ -206,13 +223,10 @@ export const hausmann: Work = async (stage) => {
           { x: `+=${from.rx ?? 0}`, y: `+=${from.ry ?? 0}`, z: `+=${from.rz ?? 0}`, ease: 'power2.out' },
           at,
         )
-        .to(body.rotation, { z: i % 2 ? 0.04 : -0.04, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, `${at}+=0.75`);
+        .to(body.rotation, { z: i % 2 ? 0.04 : -0.04, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + FLIGHT);
     });
-    // Once the tape case has landed (the third part), the tape is pulled across the brow.
-    intro
-      .addLabel('tape', 'parts+=1.4')
-      .from(drawn, { v: 0, duration: 1.1, ease: 'power2.inOut', onUpdate: showRibbon }, 'tape')
-      .addLabel('settled');
+    // As soon as the tape case has landed, the tape is pulled across the brow.
+    intro.from(drawn, { v: 0, duration: 1, ease: 'power2.inOut', onUpdate: showRibbon }, parts.findIndex(({ group }) => group === tapeCase) * GAP + FLIGHT + 0.05);
     showRibbon();
 
     return {
@@ -221,9 +235,7 @@ export const hausmann: Work = async (stage) => {
         showRibbon();
         turn.rotation.y = BASE_YAW + Math.sin(time * 0.33) * 0.3 + look.x * 0.55 + (scrolled.p - 0.5) * 0.7;
         turn.rotation.x = -look.y * 0.12 + Math.sin(time * 0.21) * 0.02;
-        // The watch keeps time: the second hand ticks once a second.
-        if (secondHand) secondHand.rotation.z = -Math.floor(time) * (Math.PI / 30);
-        if (minuteHand) minuteHand.rotation.z = -time * (Math.PI / 1800);
+        tick(time);
       },
       look(x, y) {
         lookX(x);
@@ -238,7 +250,7 @@ export const hausmann: Work = async (stage) => {
           intro.play();
           return;
         }
-        intro.tweenTo('parts', { duration: 0.6, ease: 'power2.in', onComplete: () => void intro.play('parts') });
+        intro.tweenTo(0, { duration: 0.6, ease: 'power2.in', onComplete: () => void intro.play() });
       },
     };
   };

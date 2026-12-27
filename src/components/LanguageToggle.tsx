@@ -9,7 +9,7 @@ const OPTIONS = [
   { locale: 'zh-hk', label: '繁', cover: '繁體中文' },
 ] as const;
 
-/** EN / 繁 segmented switch that keeps the current page and plays the page transition. */
+// EN / 繁 segmented switch that keeps the current page and plays the page transition.
 export default function LanguageToggle() {
   const t = useTranslations('controls');
   const locale = useLocale();
@@ -20,7 +20,7 @@ export default function LanguageToggle() {
       {OPTIONS.map((o) =>
         o.locale === locale ? (
           <span key={o.locale} className="lang-option is-active" aria-current="true" lang={o.locale}>
-            {o.label}
+            {o.label}{' '}
           </span>
         ) : (
           <TransitionLink
@@ -32,7 +32,7 @@ export default function LanguageToggle() {
             lang={o.locale}
             hrefLang={o.locale}
           >
-            {o.label}
+            {o.label}{' '}
           </TransitionLink>
         ),
       )}

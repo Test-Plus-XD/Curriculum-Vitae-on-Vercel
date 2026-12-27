@@ -5,11 +5,9 @@ import { gsap, useGSAP, FULL_MOTION } from '@/lib/gsap';
 import type { Video } from '@/lib/projects';
 import InlineVideo from './InlineVideo';
 
-/**
- * A case study's lead photograph: the latest reel's still, taped onto the page as a halftone press print
- * (full colour on hover; a click opens the reel). The still drifts inside its frame as the hero scrolls,
- * so the paper reads as a window onto the footage. Static under reduced motion.
- */
+// A case study's lead photograph: the still of one of its films, taped onto the page as a halftone press print
+// (full colour on hover; a click opens the reel). The still drifts inside its frame as the hero scrolls,
+// so the paper reads as a window onto the footage. Static under reduced motion.
 export default function DetailPhoto({ video, caption, credit }: { video: Video; caption: string; credit: string }) {
   const ref = useRef<HTMLElement>(null);
 
@@ -32,12 +30,11 @@ export default function DetailPhoto({ video, caption, credit }: { video: Video; 
 
   return (
     <figure ref={ref} className="detail-photo">
-      <div className="detail-photo-plate">
+      <div className="detail-photo-plate" data-shape-anchor="">
         <InlineVideo video={video} variant="press" />
       </div>
       <figcaption>
-        <span>{caption}</span>
-        <span className="detail-photo-credit">{credit}</span>
+        <span>{caption}</span> <span className="detail-photo-credit">{credit}</span>
       </figcaption>
     </figure>
   );

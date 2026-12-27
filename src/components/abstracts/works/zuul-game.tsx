@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -103,9 +104,9 @@ export default function Abstract({ locale }: { locale: string }) {
       {ROOMS.map(([x, y], index) => (
         <rect key={index} className="room" x={x - 26} y={y - 19} width="52" height="38" fill={index === 3 ? PRESS.kraft : PRESS.newsprint} stroke={PRESS.ink} strokeWidth="3" />
       ))}
-      <text className="tag poster-type" x="250" y="86" textAnchor="middle" fontSize="15" fill={PRESS.ink}>HEARTH</text>
-      <text className="tag poster-type" x="340" y="224" textAnchor="middle" fontSize="15" fill={PRESS.ink}>{pick(VAULT, locale)}</text>
-      <text className="tag poster-type" x="430" y="224" textAnchor="middle" fontSize="15" fill={PRESS.ink}>SANCTUM</text>
+      <Label className="tag poster-type" x="250" y="86" textAnchor="middle" fontSize="15" fill={PRESS.ink}>HEARTH</Label>
+      <Label className="tag poster-type" x="340" y="224" textAnchor="middle" fontSize="15" fill={PRESS.ink}>{pick(VAULT, locale)}</Label>
+      <Label className="tag poster-type" x="430" y="224" textAnchor="middle" fontSize="15" fill={PRESS.ink}>SANCTUM</Label>
       <circle className="fruit" cx="372" cy="150" r="7" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="2" />
       <polygon className="warden" points="354,141 362,159 346,159" fill={PRESS.ink} />
       <polygon className="relic" points="445,175 455,185 445,195 435,185" fill={PRESS.red} stroke={PRESS.ink} strokeWidth="2.5" />
@@ -116,16 +117,16 @@ export default function Abstract({ locale }: { locale: string }) {
       <g className="console">
         <rect x="24" y="238" width="530" height="104" fill={PRESS.ink} />
         {COMMANDS.map((text, index) => (
-          <text key={text + index} className="cmd poster-type" x={index < 4 ? 44 : 300} y={262 + (index % 4) * 22} fontSize="17" fill={PRESS.paper}>
+          <Label key={text + index} className="cmd poster-type" x={index < 4 ? 44 : 300} y={262 + (index % 4) * 22} fontSize="17" fill={PRESS.pale}>
             {text}
-          </text>
+          </Label>
         ))}
         <rect className="cursor" x="300" y="318" width="9" height="16" fill={PRESS.red} />
       </g>
       <g className="stamp">
         <g transform="rotate(-6 591 168)">
           <rect x="556" y="150" width="70" height="36" fill="none" stroke={PRESS.red} strokeWidth="4" />
-          <text className="poster-display" x="591" y="177" textAnchor="middle" fontSize="22" fill={PRESS.red}>{pick(WIN, locale)}</text>
+          <Label className="poster-display" x="591" y="177" textAnchor="middle" fontSize="22" fill={PRESS.red}>{pick(WIN, locale)}</Label>
         </g>
       </g>
     </AbstractStage>

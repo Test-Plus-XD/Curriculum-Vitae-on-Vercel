@@ -6,8 +6,8 @@ import type { CaseFile } from '../casefile';
 // Nothing here claims passing tests or continuous integration, and the Stripe advertising check is described for iOS alone.
 const caseFile: CaseFile = {
   role: bi(
-    'Sole human developer across the web, Android and iOS apps and their shared back end, working with Claude and Codex coding agents. All 104 merged pull requests in the five repositories were opened and merged from one human account, and 103 of them came from branches named for Claude or Codex. The history cannot tell hand-written code from agent-written code, so no share is claimed.',
-    '網頁、Android 及 iOS 應用程式及其共用後端的唯一人類開發者，與 Claude 及 Codex 編碼代理合作。五個儲存庫中全部 104 個已合併的拉取請求，均由同一個人類帳戶開啟並合併，其中 103 個來自以 Claude 或 Codex 命名的分支。版本記錄無法分辨手寫與代理撰寫的程式碼，因此不聲稱任何比例。',
+    'Sole human developer across the web, Android and iOS apps and their shared back end, working with Claude and Codex coding agents. All 104 merged pull requests in the five repositories (the three apps linked here, and the private ones of the API and the real-time server) were opened and merged from one human account, and 103 of them came from branches named for Claude or Codex. The history cannot tell hand-written code from agent-written code, so no share is claimed.',
+    '網頁、Android 及 iOS 應用程式及其共用後端的唯一人類開發者，與 Claude 及 Codex 編碼代理合作。五個儲存庫（此處連結的三個應用程式，以及不公開的 API 及即時伺服器）中全部 104 個已合併的拉取請求，均由同一個人類帳戶開啟並合併，其中 103 個來自以 Claude 或 Codex 命名的分支。版本記錄無法分辨手寫與代理撰寫的程式碼，因此不聲稱任何比例。',
   ),
   facts: [
     { value: 572, label: bi('commits across five repositories', '個提交（涵蓋五個儲存庫）') },
@@ -147,54 +147,6 @@ const caseFile: CaseFile = {
       result: bi(
         'A payment misconfiguration now costs payments only, and the other routes keep answering. The cause is as the fixing commits record it and was not reproduced. The fixes landed on 25 and 26 March 2026.',
         '付款設定出錯現在只會影響付款，其他路由照常回應。成因依修正提交的記錄，並未重現。兩次修正分別在 2026 年 3 月 25 日及 26 日完成。',
-      ),
-    },
-  ],
-  excerpts: [
-    {
-      title: bi('Three checks on a Checkout session', '對 Checkout 工作階段的三項檢查'),
-      path: 'Pour Rice/Core/Services/AdvertisementService.swift',
-      language: 'swift',
-      url: 'https://github.com/Test-Plus-XD/iOS-Assignment/blob/126ec0336286705f57e71f2b74f7a222559c573e/Pour%20Rice/Core/Services/AdvertisementService.swift#L171-L185',
-      code: `        let session = try await fetchStripeCheckoutSession(id: sessionId)
-
-        guard session.isPaid else {
-            throw AdvertisementPaymentError.unpaid
-        }
-
-        guard session.paymentType == "advertisement" || session.metadata?["paymentType"] == "advertisement" else {
-            throw AdvertisementPaymentError.wrongPaymentType
-        }
-
-        guard session.metadata?["restaurantId"] == restaurantId else {
-            throw AdvertisementPaymentError.wrongRestaurant
-        }
-
-        return session`,
-      note: bi(
-        'The session is fetched from the API, then must be paid, must be an advertisement payment and must belong to the restaurant being advertised. These checks run in the iOS app.',
-        '應用程式先向 API 取得工作階段，其後須已付款、屬廣告付款，並屬於正在刊登廣告的餐廳。這些檢查在 iOS 應用程式內執行。',
-      ),
-    },
-    {
-      title: bi('Waiting for registration, not just connection', '等待登記，而不只是連線'),
-      path: 'Pour Rice/ViewModels/ChatRoomViewModel.swift',
-      language: 'swift',
-      url: 'https://github.com/Test-Plus-XD/iOS-Assignment/blob/126ec0336286705f57e71f2b74f7a222559c573e/Pour%20Rice/ViewModels/ChatRoomViewModel.swift#L187-L197',
-      code: `        // Wait for socket to register (up to ~5 seconds)
-        // Must wait for isRegistered, not just isConnected, because the server
-        // rejects join-room requests from unregistered sockets
-        var registered = false
-        for _ in 0..<50 {
-            try? await Task.sleep(nanoseconds: 100_000_000) // 100ms
-            if socketService.isRegistered {
-                registered = true
-                break
-            }
-        }`,
-      note: bi(
-        'The loop checks every 100 ms for up to about five seconds. A registered socket joins the room; otherwise the screen falls back to polling the REST API.',
-        '此循環每 100 毫秒檢查一次，最多約五秒；登記成功便加入聊天室，否則改為輪詢 REST API。',
       ),
     },
   ],

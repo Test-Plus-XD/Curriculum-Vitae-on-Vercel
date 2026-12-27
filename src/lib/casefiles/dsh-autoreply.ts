@@ -5,7 +5,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     "Committed and published the plugin as the repository's only contributor, with AI coding assistance: Claude is the credited co-author on 8 of the 9 commits, and the README also credits DeepSeek Harness. All nine commits fall on one day.",
-    '以程式庫唯一貢獻者的身分提交及發佈此外掛，並使用 AI 編程輔助：9 次提交中有 8 次列明 Claude 為共同作者，README 亦註明 DeepSeek Harness 的協助。全部 9 次提交均在同一天完成。',
+    '以儲存庫唯一貢獻者的身分提交及發佈此外掛，並使用 AI 編程輔助：9 次提交中有 8 次列明 Claude 為共同作者，README 亦註明 DeepSeek Harness 的協助。全部 9 次提交均在同一天完成。',
   ),
   facts: [
     { value: 872, label: bi('lines of TypeScript code', '行 TypeScript 程式碼') },
@@ -107,57 +107,6 @@ const caseFile: CaseFile = {
       result: bi(
         'The package still has no npm dependencies. The costs are that dist must be committed with the sources and that nothing type-checks the code: the types serve editors only.',
         '套件仍然沒有任何 npm 依賴。代價是 dist 須與原始碼一併提交，而且沒有任何工具檢查型別：型別只供編輯器使用。',
-      ),
-    },
-  ],
-  excerpts: [
-    {
-      title: bi('A draft reaches the message box', '草稿進入訊息輸入框'),
-      path: 'page-bridge.ts',
-      language: 'typescript',
-      url: 'https://github.com/Test-Plus-XD/DSH-Discord-AutoReply/blob/c15dc0809b49f9d335601568ea632965945f323f/page-bridge.ts#L100-L112',
-      code: [
-        "    state.draft = (channelId, text) => {",
-        "      const existing: string = drafts.getDraft(channelId, 0) ?? ''",
-        "      const addition = existing.trim() ? `\\n${text}` : text",
-        "      const box = selected.getChannelId() === channelId ? componentDispatch() : undefined",
-        "      if (box) {",
-        "        // The open message box: type at the cursor, like a paste.",
-        "        box.dispatchToLastSubscribed('INSERT_TEXT', { plainText: addition, rawText: addition })",
-        "        return 'inserted'",
-        "      }",
-        "      // Another chat: append to its saved draft, shown when you open it.",
-        "      draftActions.changeDraft(channelId, existing + addition, 0)",
-        "      return 'drafted'",
-        "    }",
-      ].join('\n'),
-      note: bi(
-        'Draft delivery in full: the text is inserted into the open box or saved to another chat, and no send call appears. Sending is a separate method, used only when send mode is on.',
-        '這就是草稿傳遞的全部：文字插入當前的輸入框，或儲存至其他聊天室，當中沒有任何發送呼叫。發送是另一個方法，只在開啟發送模式時使用。',
-      ),
-    },
-    {
-      title: bi('The tool guard', '工具防護'),
-      path: 'index.ts',
-      language: 'typescript',
-      url: 'https://github.com/Test-Plus-XD/DSH-Discord-AutoReply/blob/c15dc0809b49f9d335601568ea632965945f323f/index.ts#L241-L252',
-      code: [
-        "  // Friends' messages must never drive tools (shell, files, memory, teammates...).",
-        "  // The guard is the hard stop; hiding the tools also keeps prompts small.",
-        "  const isDiscordSession = (id: string): boolean => {",
-        "    if (state.owned.includes(id)) return true",
-        "    try {",
-        "      const session = ctx.get('sessions')?.get(id)",
-        "      const preset = session ? controller().agents.presetForSession(session) : undefined",
-        "      return (typeof preset === 'object' ? preset.id : preset) === config.agentPreset",
-        "    } catch { return false }",
-        "  }",
-        "  ctx.effect(() => ctx.tools.guard(exec => exec.agent !== undefined && isDiscordSession(exec.agent.id)",
-        "    ? 'Tools are disabled in Discord auto-reply sessions.' : undefined), 'discord-autoreply: tool guard')",
-      ].join('\n'),
-      note: bi(
-        "The guard refuses any tool call from a Discord session, recognised by the plugin's own session list or by its agent preset. Hiding the tools is the second layer, a few lines further down the file.",
-        '工具防護會拒絕 Discord 工作階段的任何工具呼叫，並按外掛自身的工作階段清單或代理預設加以識別。隱藏工具是第二層防線，就在檔案下方數行。',
       ),
     },
   ],

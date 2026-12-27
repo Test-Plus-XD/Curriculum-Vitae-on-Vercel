@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from 'react';
 import { gsap, useGSAP, FULL_MOTION, FINE_POINTER } from '@/lib/gsap';
 
-/** Pulls its child gently towards the pointer and springs back on leave. */
+// Pulls its child gently towards the pointer and springs back on leave.
 export default function Magnetic({ children, strength = 0.35, className }: { children: ReactNode; strength?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
 

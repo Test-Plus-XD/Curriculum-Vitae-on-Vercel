@@ -1,23 +1,27 @@
 import { Box3, CanvasTexture, SRGBColorSpace, Vector3, type Material, type Mesh, type MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { fetchFile, scanAddress } from './ahead';
 
 let loader: GLTFLoader | null = null;
 
-/** Load one of the CC0 models in /public/models (see CREDITS.txt there). */
-export async function loadModel(name: string): Promise<Object3D> {
+// Unpacks a model from /public/models (see CREDITS.txt there), which has been sent for before if the page knew that it would need it.
+export async function loadModel(address: string): Promise<Object3D> {
   loader ??= new GLTFLoader();
-  const gltf = await loader.loadAsync(`/models/${name}/${name}.gltf`);
+  const gltf = await loader.parseAsync(await fetchFile(address), '');
   return gltf.scene;
 }
 
-/** Bounding box of an object in its parent's space. */
+// Loads one of the CC0 scans, in the detail that the visitor's screen can show.
+export const loadScan = (name: string) => loadModel(scanAddress(name));
+
+// Bounding box of an object in its parent's space.
 export function measure(object: Object3D) {
   object.updateMatrixWorld(true);
   const box = new Box3().setFromObject(object);
   return { box, size: box.getSize(new Vector3()), centre: box.getCenter(new Vector3()) };
 }
 
-/** Run `fn` on every mesh material of an object. */
+// Run `fn` on every mesh material of an object.
 export function eachMaterial(object: Object3D, fn: (material: MeshStandardMaterial, mesh: Mesh) => void) {
   object.traverse((o) => {
     const mesh = o as Mesh;
@@ -26,13 +30,13 @@ export function eachMaterial(object: Object3D, fn: (material: MeshStandardMateri
   });
 }
 
-/** The value of a font-family custom property set by next/font (e.g. --ff-display). */
+// The value of a font-family custom property set by next/font (e.g. --ff-display).
 export function cssFont(variable: string, fallback: string) {
   const value = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();
   return value || fallback;
 }
 
-/** Wait for the given fonts (CSS font shorthands), but never longer than `timeout` ms. */
+// Wait for the given fonts (CSS font shorthands), but never longer than `timeout` ms.
 export async function fontsReady(specs: string[], timeout = 1500) {
   await Promise.race([
     Promise.all(specs.map((s) => document.fonts.load(s))).catch(() => undefined),
@@ -40,7 +44,7 @@ export async function fontsReady(specs: string[], timeout = 1500) {
   ]);
 }
 
-/** Draw on a canvas and return it as an sRGB texture. */
+// Draw on a canvas and return it as an sRGB texture.
 export function paint(width: number, height: number, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
   const canvas = document.createElement('canvas');
   canvas.width = width;

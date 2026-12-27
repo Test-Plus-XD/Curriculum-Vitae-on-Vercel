@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -79,9 +80,9 @@ export default function Abstract({ locale }: { locale: string }) {
         <rect className="msg-bar" x="44" y="83" width="72" height="8" fill={PRESS.ink} />
         <rect className="msg-bar" x="44" y="100" width="52" height="8" fill={PRESS.ink} />
       </g>
-      <text x="30" y="148" className="poster-display" fontSize="16" fill={PRESS.ink}>
+      <Label x="30" y="148" className="poster-display" fontSize="16" fill={PRESS.ink}>
         {pick(bi("Friend's message", '朋友的訊息'), locale)}
-      </text>
+      </Label>
 
       <path className="path-in" d="M154 85 L244 85" fill="none" stroke={PRESS.ink} strokeWidth="6" />
       <polygon className="head-in" points="258,85 242,75 242,95" fill={PRESS.ink} />
@@ -89,37 +90,37 @@ export default function Abstract({ locale }: { locale: string }) {
       <g className="brain">
         <rect x="268" y="60" width="120" height="66" fill={PRESS.red} />
         <rect x="260" y="52" width="120" height="66" fill={PRESS.ink} />
-        <text x="320" y="93" textAnchor="middle" className="poster-type" fontSize="22" fill={PRESS.paper}>
+        <Label x="320" y="93" textAnchor="middle" className="poster-type" fontSize="22" fill={PRESS.pale}>
           DeepSeek
-        </text>
+        </Label>
       </g>
 
       <path className="path-draft" d="M352 132 L403.2 210.9" fill="none" stroke={PRESS.red} strokeWidth="6" />
       <polygon className="head-draft" points="413,226 410.7,206 395.6,215.8" fill={PRESS.red} />
 
-      <text x="150" y="218" className="poster-display" fontSize="16" fill={PRESS.ink}>
+      <Label x="150" y="218" className="poster-display" fontSize="16" fill={PRESS.ink}>
         {pick(bi('Message box', '訊息輸入框'), locale)}
-      </text>
+      </Label>
       <rect x="150" y="228" width="350" height="64" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="4" />
       <rect className="draft-bar" x="170" y="243" width="240" height="8" fill={PRESS.ink} />
       <rect className="draft-bar" x="170" y="261" width="150" height="8" fill={PRESS.ink} />
       <rect className="caret" x="328" y="257" width="3" height="16" fill={PRESS.red} />
 
       <rect className="gate" x="514" y="200" width="20" height="120" fill={PRESS.red} />
-      <text className="stop-label poster-display" x="500" y="338" textAnchor="end" fontSize="20" fill={PRESS.deep}>
+      <Label className="stop-label poster-display" x="500" y="338" textAnchor="end" fontSize="20" fill={PRESS.deep}>
         {pick(bi('Stops here', '到此為止'), locale)}
-      </text>
+      </Label>
 
       <g className="key">
-        <text x="530" y="36" textAnchor="middle" className="poster-display" fontSize="16" fill={PRESS.ink}>
+        <Label x="530" y="36" textAnchor="middle" className="poster-display" fontSize="16" fill={PRESS.ink}>
           {pick(bi('You decide', '由你決定'), locale)}
-        </text>
+        </Label>
         <rect x="470" y="58" width="120" height="60" fill={PRESS.ink} />
         <g className="key-top">
           <rect x="470" y="52" width="120" height="60" fill={PRESS.newsprint} stroke={PRESS.ink} strokeWidth="4" />
-          <text x="530" y="92" textAnchor="middle" className="poster-type" fontSize="24" fill={PRESS.ink}>
+          <Label x="530" y="92" textAnchor="middle" className="poster-type" fontSize="24" fill={PRESS.ink}>
             Enter
-          </text>
+          </Label>
         </g>
       </g>
       <path className="link" d="M524 120 L524 182" fill="none" stroke={PRESS.ink} strokeWidth="4" />

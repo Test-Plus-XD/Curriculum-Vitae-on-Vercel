@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import fc from 'fast-check';
-import { cutUp, hashSeed, ransomGlyphs, rng, shuffled, tornCirclePath, tornClipPath, tornPolygonPath, tornSlab } from './collage';
+import * as fc from 'fast-check';
+import { cutUp, hashSeed, ransomGlyphs, rippedHalves, rng, shuffled, tornCirclePath, tornClipPath, tornPolygonPath, tornSlab } from './collage';
 
 describe('rng', () => {
   it('is deterministic and stays in [0, 1)', () => {
@@ -16,8 +16,8 @@ describe('rng', () => {
 });
 
 describe('shuffled', () => {
-  it('returns a permutation and leaves the input alone', () => {
-    fc.assert(
+  it('returns a permutation and leaves the input alone', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.integer(), { maxLength: 40 }), fc.integer({ min: 1 }), (items, seed) => {
         const copy = [...items];
         const out = shuffled(items, seed);
@@ -57,8 +57,8 @@ describe('ransomGlyphs', () => {
     expect(ransomGlyphs('NG YU HAM', hashSeed('name'))).toEqual(glyphs);
   });
 
-  it('never repeats a paper on adjacent letters', () => {
-    fc.assert(
+  it('never repeats a paper on adjacent letters', async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 2, maxLength: 30 }), fc.integer({ min: 1 }), (text, seed) => {
         const letters = ransomGlyphs(text, seed).filter((g) => !g.space);
         return letters.every((g, i) => i === 0 || g.paper !== letters[i - 1].paper);
@@ -81,6 +81,13 @@ describe('cutUp', () => {
     expect(slips.join('')).toBe(text);
     expect(slips.every((s) => Array.from(s).length <= 5)).toBe(true);
   });
+
+  it('never cuts a Latin word in half, even among Chinese', () => {
+    const text = '曾獨立設計、開發並部署 PourRice（倒米），具備涵蓋網頁、Android 及 iOS 平台的全端開發實務經驗。';
+    const slips = cutUp(text, 'zh-hk');
+    for (const word of ['PourRice', 'Android', 'iOS']) expect(slips.some((slip) => slip.includes(word)), word).toBe(true);
+    expect(slips.join('').replace(/ /g, '')).toBe(text.replace(/ /g, ''));
+  });
 });
 
 describe('tornSlab', () => {
@@ -95,12 +102,32 @@ describe('tornSlab', () => {
   });
 });
 
-/** The numbers of an SVG path made only of M/L/Z commands, as [x, y] pairs. */
+// The numbers of an SVG path made only of M/L/Z commands, as [x, y] pairs.
 const pathPoints = (d: string) =>
   d
     .replace(/[MZ]/g, '')
     .split('L')
     .map((p) => p.trim().split(' ').map(Number) as [number, number]);
+
+describe('rippedHalves', () => {
+  // The points along the rip, without the corners of the sheet.
+  const rip = (outline: string) => outline.slice('polygon('.length, -1).split(', ').slice(1, -1);
+
+  it('gives both halves the same ragged line, so they join without a gap', () => {
+    const [left, right] = rippedHalves(7, [57, 44]);
+    expect(rip(left)).toEqual(rip(right));
+    expect(rip(left)).toHaveLength(65);
+    expect(rippedHalves(7, [57, 44])).toEqual([left, right]);
+  });
+
+  it('leans each half outwards for the white core', () => {
+    const [left, right] = rippedHalves(7, [57, 44], { lean: 8 });
+    const [plain] = rippedHalves(7, [57, 44]);
+    const offset = (point: string) => Number(/\+ (-?[\d.]+)px/.exec(point)![1]);
+    expect(offset(rip(left)[3])).toBeCloseTo(offset(rip(plain)[3]) + 8, 0);
+    expect(offset(rip(right)[3])).toBeCloseTo(offset(rip(plain)[3]) - 8, 0);
+  });
+});
 
 describe('tornPolygonPath', () => {
   const square: [number, number][] = [[0, 0], [100, 0], [100, 100], [0, 100]];

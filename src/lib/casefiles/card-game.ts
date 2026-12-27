@@ -5,7 +5,7 @@ import type { CaseFile } from '../casefile';
 const caseFile: CaseFile = {
   role: bi(
     'I wrote this game in Java and Swing and am the only contributor to its repository: the game logic, the self-painting card component and the audio class. All seven commits in that repository fall within 37 minutes on 25 February 2025; five of them are bulk uploads of this game, so they date the publication, not the work.',
-    '本人以 Java 及 Swing 編寫此遊戲，亦是程式庫唯一的貢獻者：遊戲邏輯、自繪卡牌元件及音效類別均出自本人。該程式庫的七次提交全部在 2025 年 2 月 25 日的 37 分鐘內完成，其中五次為此遊戲的批次上載，因此只反映發佈日期，並非開發過程。',
+    '本人以 Java 及 Swing 編寫此遊戲，亦是儲存庫唯一的貢獻者：遊戲邏輯、自繪卡牌元件及音效類別均出自本人。該儲存庫的七次提交全部在 2025 年 2 月 25 日的 37 分鐘內完成，其中五次為此遊戲的批次上載，因此只反映發佈日期，並非開發過程。',
   ),
   facts: [
     { value: 517, label: bi('lines of Java', '行 Java 程式碼') },
@@ -58,7 +58,7 @@ const caseFile: CaseFile = {
       ),
       result: bi(
         'Compiled output left in the repository shows the change: the old class file holds a grid of JButtons, the current one a grid of CardPanels. A flip runs 41 ticks of a 5 ms timer, nominally 205 ms, and CardPanel.java is 158 lines.',
-        '程式庫中遺留的編譯檔記錄了這次改動：舊類別檔保存的是 JButton 陣列，現行版本則是 CardPanel 陣列。一次翻牌為 5 毫秒計時器的 41 個週期，名義上 205 毫秒；CardPanel.java 共 158 行。',
+        '儲存庫中遺留的編譯檔記錄了這次改動：舊類別檔保存的是 JButton 陣列，現行版本則是 CardPanel 陣列。一次翻牌為 5 毫秒計時器的 41 個週期，名義上 205 毫秒；CardPanel.java 共 158 行。',
       ),
     },
     {
@@ -89,56 +89,6 @@ const caseFile: CaseFile = {
       result: bi(
         'The reveal delay needs no extra thread and does not hold the event-dispatch thread. The flip sound is a separate case: clip.drain() still waits on that thread until the 0.395-second effect ends, as read from the source, not timed.',
         '這段延遲毋須額外執行緒，也不會佔住事件分派執行緒。翻牌音效則是另一回事：clip.drain() 仍會在該執行緒上等待 0.395 秒的音效播完；此點由原始碼讀出，並未實測。',
-      ),
-    },
-  ],
-  excerpts: [
-    {
-      title: bi('The flip state machine', '翻牌狀態機'),
-      path: 'CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardPanel.java',
-      language: 'java',
-      url: 'https://github.com/Test-Plus-XD/NetBeans-Projects/blob/ae7098a88f61bd9df0388ca139d31a7d0589cf94/CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardPanel.java#L62-L78',
-      code: `        timer.addActionListener(e -> {
-            if (animationStep > 0 && !isFlipped) {
-                // Shrink phase
-                animationStep -= 5; // Decrease width percentage
-            } else if (animationStep <= 0 && !isFlipped) {
-                // Flip to the front
-                isFlipped = true;
-                animationStep = 5; // Start expanding
-            } else if (animationStep < 100 && isFlipped) {
-                // Expand phase
-                animationStep += 5; // Increase width percentage
-            } else {
-                // Stop the animation when fully expanded
-                ((Timer) e.getSource()).stop();
-            }
-            repaint(); // Repaint the panel for the next animation frame
-        });`,
-      note: bi(
-        'One integer and one flag fake the turn: the face changes at zero width, where the player cannot see it.',
-        '只用一個整數及一個旗標模擬翻轉：牌面在寬度歸零時更換，玩家看不見這一刻。',
-      ),
-    },
-    {
-      title: bi('The odd-card check', '單數卡牌檢查'),
-      path: 'CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardMatchingGame.java',
-      language: 'java',
-      url: 'https://github.com/Test-Plus-XD/NetBeans-Projects/blob/ae7098a88f61bd9df0388ca139d31a7d0589cf94/CardMatchingGame/src/main/java/com/mycompany/cardmatchinggame/CardMatchingGame.java#L241-L251',
-      code: `        // Alternate between increasing ROWS and COLS
-        if (level % 2 == 1) {
-           COLS++;
-        } else {
-           ROWS++;
-        }
-        
-        // Ensure ROWS * COLS is always even
-        if ((ROWS * COLS) % 2 != 0) {
-            COLS++; // Increment COLS to make the total even
-        }`,
-      note: bi(
-        'The grid grows by one fixed step, and the second test keeps the card count even for a deck dealt in pairs.',
-        '棋盤按固定步驟擴大，第二項檢查則確保卡牌總數為雙數，配合成對發牌。',
       ),
     },
   ],

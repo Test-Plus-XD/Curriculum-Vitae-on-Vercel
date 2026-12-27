@@ -2,6 +2,7 @@
 
 import { gsap } from '@/lib/gsap';
 import { bi, pick } from '@/lib/i18n-text';
+import Label from '../Label';
 import AbstractStage, { type AbstractSelector } from '../stage';
 import { PRESS } from '../../posters/press';
 
@@ -70,9 +71,9 @@ export default function Abstract({ locale }: { locale: string }) {
       <circle cx="350" cy="130" r="40" fill={PRESS.paper} />
       <circle className="pulse" cx="350" cy="130" r="48" fill="none" stroke={PRESS.paper} strokeWidth="3" />
       <line className="hand" x1="350" y1="130" x2="378" y2="102" stroke={PRESS.ink} strokeWidth="5" strokeLinecap="square" />
-      <text className="caption poster-display" x="350" y="208" textAnchor="middle" fontSize="18" fill={PRESS.paper}>
+      <Label className="caption poster-display" x="350" y="208" textAnchor="middle" fontSize="18" fill={PRESS.pale}>
         {pick(UPDATE, locale)}
-      </text>
+      </Label>
       {[302, 338, 374].map((x) => (
         <rect key={x} className="cell" x={x} y="232" width="24" height="24" fill={PRESS.paper} />
       ))}
@@ -86,20 +87,20 @@ export default function Abstract({ locale }: { locale: string }) {
           <circle className="state" cx="130" cy={row + 10} r="7" fill={PRESS.ink} />
         </g>
       ))}
-      <text className="caption poster-display" x="30" y="334" fontSize="18" fill={PRESS.ink}>
+      <Label className="caption poster-display" x="30" y="334" fontSize="18" fill={PRESS.ink}>
         {pick(CLIENT, locale)}
-      </text>
-      <text className="caption poster-display" x="270" y="334" fontSize="18" fill={PRESS.ink}>
+      </Label>
+      <Label className="caption poster-display" x="270" y="334" fontSize="18" fill={PRESS.ink}>
         {pick(SERVER, locale)}
-      </text>
+      </Label>
       <rect x="456" y="196" width="16" height="16" fill={PRESS.red} />
-      <text className="caption poster-type" x="482" y="210" fontSize="16" fill={PRESS.ink}>
+      <Label className="caption poster-type" x="482" y="210" fontSize="16" fill={PRESS.ink}>
         {pick(INPUT, locale)}
-      </text>
+      </Label>
       <circle cx="464" cy="244" r="8" fill={PRESS.ink} />
-      <text className="caption poster-type" x="482" y="250" fontSize="16" fill={PRESS.ink}>
+      <Label className="caption poster-type" x="482" y="250" fontSize="16" fill={PRESS.ink}>
         {pick(STATE, locale)}
-      </text>
+      </Label>
     </AbstractStage>
   );
 }

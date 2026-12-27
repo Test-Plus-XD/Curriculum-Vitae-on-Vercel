@@ -58,6 +58,18 @@ export const SKILL_GROUPS: SkillGroup[] = [
     ],
   },
   {
+    id: 'enterprise',
+    label: bi('Enterprise IT & support', '企業 IT 及用戶支援'),
+    items: [
+      bi('Microsoft Configuration Manager (SCCM)', 'Microsoft Configuration Manager（SCCM）'),
+      bi('Windows 10 / 11 Enterprise', 'Windows 10／11 企業版'),
+      bi('BeyondTrust'),
+      bi('PowerShell'),
+      bi('Command Prompt (cmd)', '命令提示字元（cmd）'),
+      bi('Remote user support', '遙距用戶支援'),
+    ],
+  },
+  {
     id: 'tools',
     label: bi('Tools', '開發及創作工具'),
     items: same(['Claude Code / Codex', 'Visual Studio', 'Android Studio', 'Xcode', 'Git', 'pytest', 'Google Colab', 'Autodesk 3ds Max', 'Photoshop']),
@@ -85,29 +97,36 @@ export interface Experience {
   organisation: Bilingual;
   period: Bilingual;
   points: Bilingual[];
-  /** Work agreed for a later phase of the contract, shown apart from current duties. */
-  upcoming?: Bilingual;
 }
 
 export const EXPERIENCE: Experience[] = [
+  // Clients stay unnamed here, with no head counts or fleet sizes: this file is public.
   {
-    id: 'field-project-engineer',
-    role: bi('Field Project Engineer', '現場項目工程師'),
-    organisation: bi('Primetech (intermediary) · end user HKT (PCCW)', 'Primetech（中介）・最終客戶：香港電訊（電訊盈科）'),
+    id: 'field-project-it-engineer',
+    role: bi('Field Project IT Engineer', '現場項目 IT 工程師'),
+    organisation: bi(
+      'HKT (PCCW Group) · full-time, contracted through Primetech',
+      '香港電訊（電訊盈科集團）・全職，經 Primetech 以合約形式受聘',
+    ),
     period: bi('Sept 2026 – Present', '2026年9月 – 至今'),
     points: [
       bi(
-        'Record IT device information (brand, model, serial number and related details) across the project.',
-        '記錄 IT 項目中的設備資料（品牌、型號、序號等）。',
+        'Since December 2026, deploying Windows 11 Enterprise 24H2 to a Hong Kong bank’s computers through Microsoft Configuration Manager (SCCM) in three stages: disk decryption, system upgrade and Chinese language packs.',
+        '2026年12月起：透過 Microsoft Configuration Manager（SCCM），為本港一間銀行的電腦部署 Windows 11 企業版 24H2，分磁碟解密、系統升級及安裝中文語言套件三個階段進行。',
       ),
-      bi('Track and record co-workers’ progress within the IT project.', '記錄 IT 項目團隊成員的工作進度。'),
-      bi('Prepare documentation and reports in Microsoft Excel and Word.', '以 Microsoft Excel 及 Word 編製文件及報告。'),
-      bi('Answer user enquiries by telephone.', '透過電話解答用戶查詢。'),
+      bi(
+        'Supporting the bank’s users remotely through BeyondTrust or direct remote access, fixing problems such as missing input methods, and handling everyday helpdesk requests over Microsoft Teams.',
+        '透過 BeyondTrust 或直接遙距連線支援銀行用戶，處理輸入法缺失等問題，並以 Microsoft Teams 跟進日常技術支援查詢。',
+      ),
+      bi(
+        'From September to mid-December 2026, visited a retail group’s stores across Hong Kong to check the telephone lines each one used, and recorded them for the project.',
+        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，核查各店使用的電話線路，並為項目作記錄。',
+      ),
+      bi(
+        'Used tools to cut the manual work: KML routes in Google My Maps to find each day’s stores quickly, and a PowerShell script to sort the site photos by store.',
+        '善用工具減省人手工序：以 KML 路線檔配合 Google 我的地圖，快速找到每日到訪的門市，並以 PowerShell 指令碼將現場照片按門市分類。',
+      ),
     ],
-    upcoming: bi(
-      'Next phase: installing and debugging Wi-Fi access points, Windows upgrades and computer data migration.',
-      '下一階段：安裝及調試 Wi-Fi 無線接入點、Windows 系統升級及電腦數據遷移。',
-    ),
   },
   {
     id: 'hotel-icon',
@@ -155,14 +174,14 @@ export const ACHIEVEMENTS: Achievement[] = [
     ),
     year: '2026',
     award: bi('Semi-finalist · College Student Group', '準決賽入圍・大專學生組'),
-    detail: bi('Organised by HKITJS.', '由 HKITJS 主辦。'),
+    detail: bi('Organised by HKITJC.', '由 HKITJC 主辦。'),
   },
   {
     id: 'scmp-journalist',
     title: bi('South China Morning Post “Experience as a Journalist” Course', '南華早報《記者體驗》課程'),
     year: '2021–2022',
     award: bi('Certificate of Participation', '參與證書'),
-    detail: bi('Learned foundational English newspaper writing and interview techniques.', '學習英文編寫報章及採訪的基本技巧。'),
+    detail: bi('Learned foundational English newspaper writing and interview techniques.', '學習英文新聞寫作及採訪的基本技巧。'),
   },
   {
     id: 'skh-robot',
