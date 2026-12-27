@@ -12,10 +12,12 @@ const FACE_HEIGHT = 0.15;
 // How it rests: the face tipped towards the reader, turned enough to show two sides of the body.
 const REST_PITCH = 0.86;
 const REST_YAW = 0.52;
+// How much higher it stands while it turns over. Its body swings down then, and would be cut off at the edge of the canvas.
+const LIFT = 0.36;
 
 // A piece of Hong Kong lead type, mirrored as type is, so that it prints the right way round. It is built from a block, a
-// nick and a face cut from the page's own Ming headline font. It drops onto the page and makes one impression by itself;
-// after that a click turns it face down, presses it and lifts it again.
+// nick and a face cut from the page's own Ming headline font. It falls onto the page from above the window and makes one impression
+// by itself; after that a click turns it face down, presses it and lifts it again.
 export const sort: Work = async (stage) => {
   const family = cssFont('--ff-title-zh', 'serif');
   await Promise.race([
@@ -76,26 +78,34 @@ export const sort: Work = async (stage) => {
     const emit = () => void stage.renderer.domElement.dispatchEvent(new CustomEvent(PRESS_EVENT, { bubbles: true }));
 
     // One impression: up and over until only the foot shows, down hard, a moment's weight, and back.
-    const press = (timeline: gsap.core.Timeline, at: string | number) =>
-      timeline
-        .to(idle, { amount: 0, duration: 0.25, ease: 'power1.out' }, at)
-        .to(rig.rotation, { x: -Math.PI / 2, duration: 0.42, ease: 'power2.inOut' }, '<')
-        .to(turn.rotation, { y: 0, duration: 0.42, ease: 'power2.inOut' }, '<')
-        .to(rig.scale, { x: 1.2, y: 1.2, z: 1.2, duration: 0.36, ease: 'power2.out' }, '<')
-        .to(rig.scale, { x: 0.94, y: 0.94, z: 0.94, duration: 0.13, ease: 'power4.in' }, '>')
-        .add(emit)
-        .to(rig.scale, { x: 1.08, y: 1.08, z: 1.08, duration: 0.32, ease: 'power2.out' }, '>0.12')
-        .to(rig.rotation, { x: REST_PITCH, duration: 0.6, ease: 'back.out(1.5)' }, '<0.05')
-        .to(turn.rotation, { y: REST_YAW, duration: 0.6, ease: 'power3.out' }, '<')
-        .to(rig.scale, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'power2.out' }, '<0.1')
-        .to(idle, { amount: 1, duration: 0.8 }, '<');
+    const press = () =>
+      gsap
+        .timeline()
+        .to(idle, { amount: 0, duration: 0.25, ease: 'power1.out' }, 0)
+        .to(rig.rotation, { x: -Math.PI / 2, duration: 0.42, ease: 'power2.inOut' }, 0)
+        .to(turn.rotation, { y: 0, duration: 0.42, ease: 'power2.inOut' }, 0)
+        .to(rig.position, { y: LIFT, duration: 0.2, ease: 'power2.out' }, 0)
+        .to(rig.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.36, ease: 'power2.out' }, 0)
+        .to(rig.position, { y: 0, duration: 0.19, ease: 'power2.in' }, 0.3)
+        .to(rig.scale, { x: 0.94, y: 0.94, z: 0.94, duration: 0.13, ease: 'power4.in' }, 0.36)
+        .add(emit, 0.49)
+        .to(rig.position, { y: LIFT, duration: 0.22, ease: 'power2.out' }, 0.61)
+        .to(rig.scale, { x: 1.05, y: 1.05, z: 1.05, duration: 0.15, ease: 'power2.out' }, 0.61)
+        .to(rig.rotation, { x: REST_PITCH, duration: 0.6, ease: 'back.out(1.5)' }, 0.66)
+        .to(turn.rotation, { y: REST_YAW, duration: 0.6, ease: 'power3.out' }, 0.66)
+        .to(rig.scale, { x: 1, y: 1, z: 1, duration: 0.4, ease: 'power2.out' }, 0.76)
+        .to(idle, { amount: 1, duration: 0.8 }, 0.76)
+        .to(rig.position, { y: 0, duration: 0.45, ease: 'power2.inOut' }, 0.9);
 
+    // It falls with its whole canvas, because nothing can be drawn beyond the edge of one.
+    const picture = stage.renderer.domElement;
+    const height = Math.max(picture.getBoundingClientRect().bottom, window.innerHeight * 0.3) + 40;
     const intro = gsap.timeline({ paused: true });
     intro
-      .from(rig.position, { y: 4.4, duration: 0.75, ease: 'power3.in' })
-      .from(turn.rotation, { y: 5.4, duration: 0.95, ease: 'power2.out' }, 0)
-      .to(rig.position, { y: 0.16, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.75);
-    press(intro, '>0.25');
+      .from(picture, { y: -height, duration: 0.55, ease: 'power1.in' })
+      .from(turn.rotation, { y: 5.4, duration: 0.8, ease: 'power2.out' }, 0)
+      .to(rig.position, { y: 0.16, duration: 0.12, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.55)
+      .add(press(), 1);
     let pressing: gsap.core.Timeline | null = null;
 
     return {
@@ -115,7 +125,7 @@ export const sort: Work = async (stage) => {
           return;
         }
         if (intro.isActive() || pressing?.isActive()) return;
-        pressing = press(gsap.timeline(), 0);
+        pressing = press();
       },
     };
   };

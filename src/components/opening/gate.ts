@@ -2,7 +2,10 @@
 // robot, and an assistant's own app may show the site to a person, so the bare names of the assistants are not enough.
 const MACHINES = '(^|[^u])bot|youbot|crawl|spider|slurp|headless|lighthouse|google-inspection|googleother|chatgpt-user|claude-|perplexity-user';
 
-/// The pre-paint gate. It runs as an inline script in <head>, before the first paint, and settles two things.
+// How long the page's own scripts may take before everything that they were to bring in is shown without them, in milliseconds.
+export const ALIVE_MS = 10000;
+
+/// The pre-paint gate. It runs as an inline script in <head>, before the first paint, and settles three things.
 ///
 /// First, whether the visitor is a machine: an automated browser, a crawler or an assistant looking on somebody's behalf. It gets
 /// the same page in its finished state, as a visitor who prefers reduced motion does: `<html>` is marked `data-still`, and
@@ -15,7 +18,11 @@ const MACHINES = '(^|[^u])bot|youbot|crawl|spider|slurp|headless|lighthouse|goog
 ///   origin). Language switches, links opened in a new tab from the site and back/forward loads all have a same-origin referrer
 ///   or a `back_forward` type, so they skip it.
 ///
-/// When it plays, `<html>` gets `data-opening="on"` (CSS shows the overlay and locks the scroll) and `data-cover="on"`, so every
+/// Third, what becomes of a page whose scripts never come, because the connection breaks or somebody blocks them. The page change marks
+/// `<html>` with `data-alive` as soon as it runs. If that has not happened after `ALIVE_MS`, the class `js-fx` goes, and with it every rule
+/// that hides something in favour of an entrance: the baked prints then stand in the places of the 3D pieces.
+///
+/// When the title sequence plays, `<html>` gets `data-opening="on"` (CSS shows the overlay and locks the scroll) and `data-cover="on"`, so every
 /// entrance animation waits for the opening's `fx:reveal`. It also preloads the two images the overlay paints first. Any error
 /// leaves the page as it is: no opening. The body is a plain function body (it returns early) so tests can run it against stubs.
 export const OPENING_GATE_BODY = `
@@ -26,6 +33,7 @@ if (navigator.webdriver || /${MACHINES}/i.test(navigator.userAgent)) {
   h.setAttribute('data-still', '');
   return;
 }
+setTimeout(function () { if (!h.hasAttribute('data-alive')) h.classList.remove('js-fx'); }, ${ALIVE_MS});
 var play;
 if (q) {
   play = q[1] === '1';

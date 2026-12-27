@@ -36,7 +36,11 @@ export function bakedEnds(width: number, height: number) {
   return BAKED_ENDS[width < NARROW_STAGE ? 'narrow' : 'wide'].map(([x, y]) => ({ x: x * width, y: y * height }));
 }
 
-// Takes hold of a rig in the page and returns the function that ties it, in CSS pixels of the stage. A string without an end is hidden.
+// How long a string has to be before its tag has its full size, in CSS pixels.
+const TAG_ROOM = 40;
+
+// Takes hold of a rig in the page and returns the function that ties it, in CSS pixels of the stage. A string without an end is hidden, and so is
+// one whose object is still above the wire.
 export function takeRig(rig: SVGSVGElement) {
   const arm = rig.querySelector<SVGPathElement>('.objets-arm');
   const lines = Array.from(rig.querySelectorAll<SVGLineElement>('[data-sling]'));
@@ -57,7 +61,9 @@ export function takeRig(rig: SVGSVGElement) {
     });
     lines.forEach((line, index) => {
       const sling = slings[index];
-      for (const part of [line, tags[index], clamps[index]]) if (part) part.style.display = sling ? '' : 'none';
+      const length = sling ? sling.end - sling.wire : 0;
+      if (clamps[index]) clamps[index].style.display = sling ? '' : 'none';
+      for (const part of [line, tags[index]]) if (part) part.style.display = length > 0 ? '' : 'none';
       if (!sling) return;
       line.setAttribute('x1', String(sling.x));
       line.setAttribute('x2', String(sling.x));
@@ -65,7 +71,7 @@ export function takeRig(rig: SVGSVGElement) {
       line.setAttribute('y2', String(sling.end));
       clamps[index]?.setAttribute('x', String(sling.x - 4));
       clamps[index]?.setAttribute('y', String(sling.wire - 5));
-      tags[index]?.setAttribute('transform', `translate(${sling.x} ${sling.tag}) rotate(-4) scale(${scale})`);
+      tags[index]?.setAttribute('transform', `translate(${sling.x} ${sling.tag}) rotate(-4) scale(${scale * Math.min(1, Math.max(0, length / TAG_ROOM))})`);
     });
   };
 }

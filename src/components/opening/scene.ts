@@ -73,7 +73,7 @@ function chain(bones: Map<string, Bone>, names: readonly string[], root: Object3
 
 // Load and pose the hand, build Sputnik; returns a factory that adds the hand's tweens to the master timeline.
 export async function buildHand(stage: Stage, { narrow }: HandOptions): Promise<(master: gsap.core.Timeline) => HandPiece> {
-  const model = await loadModel('generic_hand');
+  const model = await loadModel('/models/generic_hand.glb');
   model.updateMatrixWorld(true);
 
   const bones = new Map<string, Bone>();

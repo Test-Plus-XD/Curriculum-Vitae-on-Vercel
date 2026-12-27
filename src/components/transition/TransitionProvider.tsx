@@ -9,6 +9,8 @@ import { REVEAL_EVENT, UNCOVERED_EVENT, onPageSettled } from '@/lib/reveal';
 import { pageShape } from '@/lib/pageShape';
 import { bestTurn, canGrow, circleOutline, floodOutline, mixOutlines, outlinePoints, scaleOutline, tearOutline, turnOutline } from '@/lib/shapes';
 import { hashSeed, ransomGlyphs, rippedHalves } from '@/lib/collage';
+import { sendAhead } from '../readymade/ahead';
+import { ARRIVE_EVENT } from '../readymade/show';
 
 interface NavigateOptions {
   label?: string;
@@ -30,6 +32,9 @@ const COVER_FAILSAFE_MS = 900;
 const REVEAL_FAILSAFE_MS = 1500;
 // The other language is a new document, which takes longer. If this one is still here by then, the visitor has stopped the browser.
 const LANGUAGE_FAILSAFE_MS = 7000;
+// How long the entrance of a 3D piece has the graphics card to itself, and how long it is waited for at most.
+const SHOW_MS = 3500;
+const NO_SHOW_MS = 9000;
 // Where the wall rips, from the top edge to the bottom one, in per cent of the width.
 const RIP_LINE: [number, number] = [57, 44];
 const SHEET_HALVES = rippedHalves(1919, RIP_LINE);
@@ -182,6 +187,7 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   const navigate = useCallback(
     (href: string, options: NavigateOptions = {}) => {
       targetRef.current = { href, options };
+      sendAhead(href);
       const go = () => {
         const target = targetRef.current;
         if (target.options.locale && target.options.locale !== locale) {
@@ -263,7 +269,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
 
   // The first time a browser draws the cover it has to fetch and prepare the wall's picture and the letters' faces, which would show
   // as a pause in the first page change of a visit. So once the settled page is idle they are fetched and drawn once in advance,
-  // too faint to see. Until then the cover asks for nothing, so that it never competes with the page itself.
+  // too faint to see. Until then the cover asks for nothing, so that it never competes with the page itself, nor with a 3D piece that is on
+  // its way or making its entrance.
   useEffect(() => {
     const cover = coverRef.current;
     if (!cover || prefersReducedMotion()) return;
@@ -289,10 +296,26 @@ export default function TransitionProvider({ children }: { children: ReactNode }
       if (address) picture.src = address;
       picture.decode().then(show, () => {});
     };
-    return onPageSettled(() => {
+    let planned = false;
+    const plan = () => {
+      if (planned) return;
+      planned = true;
       if (idle.requestIdleCallback) idle.requestIdleCallback(rehearse, { timeout: 4000 });
       else later(rehearse, 2500);
+    };
+    const onArrive = () => later(plan, SHOW_MS);
+    const offSettled = onPageSettled(() => {
+      if (!document.querySelector('.readymade, .lead-type')) {
+        plan();
+        return;
+      }
+      window.addEventListener(ARRIVE_EVENT, onArrive, { once: true });
+      later(plan, NO_SHOW_MS);
     });
+    return () => {
+      offSettled();
+      window.removeEventListener(ARRIVE_EVENT, onArrive);
+    };
   }, []);
 
   // The route rendered: measure the page, then rip the wall away once it has painted. The header, the reading rule and the closing name
@@ -313,6 +336,8 @@ export default function TransitionProvider({ children }: { children: ReactNode }
   }, [rawPathname, reveal]);
 
   useEffect(() => {
+    // Tells the gate in <head> that the page's scripts have come.
+    document.documentElement.dataset.alive = '';
     // The opening sequence holds the cover on a fresh visit and lifts it itself.
     if (document.documentElement.dataset.opening !== 'on') setCover('off');
     const cover = coverRef.current;

@@ -53,6 +53,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
   const [tilts, setTilts] = useState<number[]>(() => slips.map((s, i) => tilt(hashSeed(s) + i)));
   const rootRef = useRef<HTMLElement>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
+  const fallRef = useRef<gsap.core.Timeline | null>(null);
   const joiner = locale === 'zh-hk' ? '' : ' ';
   const shaken = order.some((v, i) => v !== i);
   // What the last toss spelled, for screen readers: nothing until somebody has asked for it.
@@ -81,7 +82,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
           onEnter: () => q('.cutup-scissors img').forEach((blade) => blade.setAttribute('loading', 'eager')),
         });
         return playOnReveal(safe, () => {
-          gsap
+          fallRef.current = gsap
             .timeline({ scrollTrigger: { trigger: q('.cutup-slips')[0], start: 'top 82%', once: true } })
             .to(q('.cutup-scissors'), { x: 0, y: 0, duration: 1.25, ease: 'power2.out' }, 0)
             .add(snip(blades(), 6), 0.05)
@@ -116,17 +117,25 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
   const rearrange = contextSafe((next: number[], nextTilts: number[]) => {
     const root = rootRef.current;
     if (root && !prefersReducedMotion()) {
+      // Words that are still falling land first, so that they are thrown from where they belong.
+      fallRef.current?.progress(1);
       flipState.current = Flip.getState(root.querySelectorAll('[data-slip]'));
       snip(blades(), 2);
-      // A toss as they fall: the paper inside each slip jumps while Flip moves the slip itself.
-      gsap.to(root.querySelectorAll('[data-slip-paper]'), {
-        y: () => gsap.utils.random(-30, -10),
-        duration: 0.2,
-        yoyo: true,
-        repeat: 1,
-        ease: 'power2.out',
-        stagger: { each: 0.01, from: 'random' },
-      });
+      // A toss as they fall: the paper inside each slip jumps while Flip moves the slip itself. It always jumps from the ground, even if the bag is
+      // shaken again in the middle of it, and through a custom property, because GSAP would take the slip's own tilt over into its transform.
+      gsap.fromTo(
+        root.querySelectorAll('[data-slip-paper]'),
+        { '--toss': '0px' },
+        {
+          '--toss': () => `${gsap.utils.random(-30, -10)}px`,
+          duration: 0.2,
+          yoyo: true,
+          repeat: 1,
+          ease: 'power2.out',
+          stagger: { each: 0.01, from: 'random' },
+          overwrite: true,
+        },
+      );
     }
     setOrder(next);
     setTilts(nextTilts);
@@ -164,7 +173,7 @@ export default function CutUpPoem({ text, title, hint, shake, restore, credit, r
           const { paper, face, size, drop } = looks[index];
           return (
             <span key={index} data-slip="" data-flip-id={`slip-${index}`} className={`slip ${paper} ${face}`} style={{ '--size': size, '--drop': drop } as CSSProperties}>
-              <span data-slip-paper="" data-glyphs={slips[index]} style={{ rotate: `${tilts[index] ?? 0}deg` }} />
+              <span data-slip-paper="" data-glyphs={slips[index]} style={{ '--lean': `${tilts[index] ?? 0}deg` } as CSSProperties} />
             </span>
           );
         })}

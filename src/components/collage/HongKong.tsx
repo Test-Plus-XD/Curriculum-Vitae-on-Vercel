@@ -7,11 +7,22 @@ import TransitionLink from '../transition/TransitionLink';
 
 // Stage numbers down the two edges of the ticket; the conductor's punch has gone through one of them.
 const STAGES = [1, 2, 3, 4, 5, 6, 7, 8];
+// The ticket's size in the style sheet, and where the punch has gone through it, in design pixels.
+const TICKET = { width: 124, height: 196 };
+const PUNCH = { x: 116, y: 118, radius: 8 };
+// The outline of the ticket and then that of the hole, twenty short cuts that pass for a circle. A mask with a gradient would do the same, but
+// the first one on a tilted sheet holds the whole page up for more than a second.
+const HOLE = Array.from({ length: 21 }, (_, cut) => {
+  const angle = (cut / 20) * Math.PI * 2;
+  const share = (value: number, whole: number) => `${((value / whole) * 100).toFixed(2)}%`;
+  return `${share(PUNCH.x + PUNCH.radius * Math.cos(angle), TICKET.width)} ${share(PUNCH.y + PUNCH.radius * Math.sin(angle), TICKET.height)}`;
+});
+const PUNCHED = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${HOLE.join(', ')})`;
 
 // A tram ticket: a slip of thin paper overprinted in red, with its fare stage punched out. Decorative.
 export function TramTicket() {
   return (
-    <div className="tram-ticket" aria-hidden="true">
+    <div className="tram-ticket" aria-hidden="true" style={{ clipPath: PUNCHED }}>
       <span className="tram-ticket-edge">{STAGES.map((stage) => <i key={stage} data-glyphs={stage} />)}</span>
       <span className="tram-ticket-body">
         <b lang="zh-HK" data-glyphs="電車" />

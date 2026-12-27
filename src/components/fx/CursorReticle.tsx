@@ -108,8 +108,9 @@ export default function CursorReticle() {
           markCursor();
           place = { x: e.clientX, y: e.clientY };
           look();
-          // Appear at once: the system cursor is already hidden, so it must not fade in from nothing.
-          gsap.set(el, { autoAlpha: 1 });
+          // Appear at once: the system cursor is already hidden, so it must not fade in from nothing. If the pointer was away for a moment only,
+          // it is still fading out, and that has to stop.
+          gsap.set(el, { autoAlpha: 1, overwrite: true });
         }
         place = { x: e.clientX, y: e.clientY };
         stir();

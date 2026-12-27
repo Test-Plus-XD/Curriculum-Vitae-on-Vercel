@@ -2,8 +2,8 @@
 (src/components/objets/) and the opening sequence (src/components/opening/).
 
 Poly Haven (https://polyhaven.com), released under CC0 1.0 (public domain). Textures were downscaled
-for the web; some maps were removed. The folder light/ of each model holds a copy with fewer triangles
-(scripts/lighten_models.mjs).
+for the web; maps and glass that the print does not show were left out, and each model was packed into one
+file (scripts/pack_models.mjs). The folder light/ holds copies with fewer triangles (scripts/lighten_models.mjs).
 
 marble_bust_01        Rico Cilliers      https://polyhaven.com/a/marble_bust_01
 measuring_tape_01     Kuutti Siitonen    https://polyhaven.com/a/measuring_tape_01
@@ -24,7 +24,7 @@ ladder.webp           wooden_ladder, by Miroslav Turura  https://polyhaven.com/a
 generic_hand          WebXR Input Profiles, "generic-hand" right hand
                       https://github.com/immersive-web/webxr-input-profiles
                       (npm @webxr-input-profiles/assets 1.0.19, dist/profiles/generic-hand/right.glb,
-                      split from GLB into glTF + .bin, otherwise unchanged). Released under the MIT licence:
+                      packed again, otherwise unchanged). Released under the MIT licence:
 
   MIT License
 

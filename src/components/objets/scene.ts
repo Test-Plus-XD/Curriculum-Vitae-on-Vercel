@@ -107,6 +107,8 @@ interface Hung {
   below: number;
   breadth: number;
   spot: Spot;
+  // How far above its place it still is, in world units, while it is let down.
+  lift: { height: number };
   phase: number;
   // Damped springs set off by a tap, each an angle and its velocity: the swing of the pendulum, and the twist of the string, which turns
   // the object back to its known side.
@@ -129,6 +131,9 @@ export interface ObjetsPiece {
   scroll(progress: number): void;
   // A breath of wind, on arrival and at every tap, sets the prints swinging and twirls them on their strings.
   gust(): void;
+  // Pulls everything up out of the stage; and lets it all down on its strings again, one after the other, into the wind.
+  raise(): void;
+  letDown(): void;
   // Where object `index` hangs, in CSS px inside the stage.
   anchor(index: number, out: { x: number; y: number }): void;
 }
@@ -195,6 +200,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
       below: grip.y - box.min.y,
       breadth: Math.max(size.x, size.z),
       spot,
+      lift: { height: 0 },
       phase: index * 1.73,
       push: { angle: 0, vel: 0 },
       twist: { angle: 0, vel: 0 },
@@ -250,6 +256,7 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
         stage.camera.lookAt(0, framing.lookY, 0);
         stage.camera.updateMatrixWorld();
         for (const h of hung) {
+          h.hang.position.y = h.spot.y + h.lift.height;
           // A tap arrives as two damped springs: the print swings, and it twirls until its string has turned it back.
           h.push.vel += (-28 * h.push.angle - 3.4 * h.push.vel) * dt;
           h.push.angle += h.push.vel * dt;
@@ -273,6 +280,13 @@ export async function buildObjets(stage: Stage): Promise<() => ObjetsPiece> {
           h.push.vel += dir * (1.5 + (i % 3) * 0.35);
           h.twist.vel += dir * 3.4;
         });
+      },
+      raise() {
+        for (const h of hung) h.lift.height = framing.z;
+      },
+      letDown() {
+        hung.forEach((h, index) => gsap.to(h.lift, { height: 0, duration: 0.9, delay: index * 0.12, ease: 'back.out(1.2)' }));
+        gsap.delayedCall(0.5, piece.gust);
       },
       anchor(index, out) {
         const h = hung[index];

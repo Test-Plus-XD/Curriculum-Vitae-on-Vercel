@@ -70,14 +70,14 @@ export function watchView(element: Element, onChange: (visible: boolean) => void
 
 // Frames that have to come in time, one after the other, before the page counts as calm; how late one may be; and how long to wait for that at
 // most, both in milliseconds.
-const CALM_FRAMES = 14;
+const CALM_FRAMES = 3;
 const LATE = 40;
-const PATIENCE = 6000;
+const PATIENCE = 600;
 
 // Runs `callback` as soon as the frames flow and nobody is scrolling. A new WebGL context has to wait for everything that the graphics card
 // still has to draw, and the whole page stands still with it, so its best moment is not when the script is idle but when nothing is left in
-// the queue. In a hidden tab there are no frames, and it waits. Returns a cleanup function.
-export function whenCalm(callback: () => void): () => void {
+// the queue. Whoever is in no hurry can be more patient. In a hidden tab there are no frames, and it waits. Returns a cleanup function.
+export function whenCalm(callback: () => void, patience = PATIENCE): () => void {
   let began = 0;
   let last = 0;
   let place = 0;
@@ -87,11 +87,55 @@ export function whenCalm(callback: () => void): () => void {
     inTime = last && now - last < LATE && window.scrollY === place ? inTime + 1 : 0;
     last = now;
     place = window.scrollY;
-    if (inTime >= CALM_FRAMES || now - began > PATIENCE) callback();
+    if (inTime >= CALM_FRAMES || now - began > patience) callback();
     else request = requestAnimationFrame(look);
   };
   let request = requestAnimationFrame(look);
   return () => cancelAnimationFrame(request);
+}
+
+// Runs `callback` in the first moment in which a new WebGL scene disturbs nobody. Behind the wall of a page change that is at once, because
+// nothing moves there and nobody sees the page; otherwise it is when the page has settled and is calm. Returns a cleanup function.
+export function whenFree(callback: () => void, patience?: number): () => void {
+  if (isCovered() && !isOpening()) {
+    callback();
+    return () => {};
+  }
+  let offCalm = () => {};
+  const offSettled = onPageSettled(() => {
+    offCalm = whenCalm(callback, patience);
+  });
+  return () => {
+    offSettled();
+    offCalm();
+  };
+}
+
+// Runs `callback` once the visitor has had the page in front of them for `time` milliseconds. Nothing is drawn in a tab that lies in the
+// background, so its time there does not count. Returns a cleanup function.
+export function afterWatching(callback: () => void, time: number): () => void {
+  let left = time;
+  let since = 0;
+  let clock = 0;
+  const stop = () => {
+    window.clearTimeout(clock);
+    document.removeEventListener('visibilitychange', turn);
+  };
+  const run = () => {
+    since = Date.now();
+    clock = window.setTimeout(() => {
+      stop();
+      callback();
+    }, left);
+  };
+  function turn() {
+    window.clearTimeout(clock);
+    if (document.hidden) left -= Date.now() - since;
+    else run();
+  }
+  document.addEventListener('visibilitychange', turn);
+  if (!document.hidden) run();
+  return stop;
 }
 
 // Mark an element as initialised so the pre-hide CSS (`.js-fx [data-fx-hide]`) stops applying.

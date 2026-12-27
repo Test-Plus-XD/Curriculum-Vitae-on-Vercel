@@ -3,23 +3,26 @@
 import { useEffect, useRef } from 'react';
 import { useLocale } from 'next-intl';
 import { gsap, ScrollTrigger, Draggable, prefersReducedMotion, removeDraggable } from '@/lib/gsap';
-import { isCovered, watchView } from '@/lib/reveal';
+import { isCovered, onPageSettled, watchView } from '@/lib/reveal';
+import { THROW_EVENT } from './show';
 import { createStage, type Stage } from './stage';
 import { WORKS, type WorkName } from './works';
 import type { Piece } from './works/types';
 
 interface Props {
   work: WorkName;
+  // Whether the baked print stands in the piece's place at this moment.
+  printed: () => boolean;
   // Receives the piece's action once it is running (null again on unmount).
   onReady: (act: (() => void) | null) => void;
   onFail: () => void;
 }
 
-// The WebGL side of a readymade: creates the stage, builds the piece and drives it every frame while it is visible. The piece takes over from
-// its own baked print in the same pose, so nobody sees the exchange, and then greets with its own action, once, as soon as it is seen: the
-// wheel turns, the head is refitted. All GSAP work lives in one context, reverted on unmount; the stage disposes every geometry, material
-// and texture.
-export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
+// The WebGL side of a readymade: creates the stage, builds the piece and drives it every frame while it is visible. The piece makes its entrance
+// as soon as it is ready and in the window; one that stands on a seesaw waits until that throws it into the air. If its baked print had to stand
+// in for it, the piece takes over in the same pose, so that nobody sees the exchange, and then greets with its own action. All GSAP work lives
+// in one context, reverted on unmount; the stage disposes every geometry, material and texture.
+export default function ReadymadeCanvas({ work, printed, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const locale = useLocale();
 
@@ -28,6 +31,8 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
     const host = canvas?.parentElement;
     if (!canvas || !host) return;
     const entry = WORKS[work];
+    // The seesaw moves the piece itself, so what is measured is the place where it belongs.
+    const place = host.closest<HTMLElement>('.readymade-stage') ?? host;
 
     let stage: Stage;
     try {
@@ -44,9 +49,10 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
     let piece: Piece | null = null;
     let disposed = false;
     let visible = false;
-    let greeted = false;
     let time = 0;
     let pending = 0;
+    // What the piece does by itself as soon as it can be seen.
+    let entrance: (() => void) | null = null;
     // How far the figure has come through the window. The piece follows gently from the middle, which is the pose of the baked print.
     const passage = { reached: 0.5, shown: 0.5, velocity: 0 };
     const cleanups: (() => void)[] = [];
@@ -70,17 +76,20 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       piece.update(time, dt);
       stage.render();
     };
-    // It waits until the print has faded, and until the figure is in the window.
-    const greet = () => {
-      if (greeted || !piece || !visible) return;
-      greeted = true;
-      const { greet: hello, act } = piece;
-      ctx.add(() => gsap.delayedCall(reduced ? 0 : 0.4, hello ?? act));
+    const enter = () => {
+      if (!visible || !entrance) return;
+      ctx.add(entrance);
+      entrance = null;
     };
 
-    const offView = watchView(host, (inView) => {
+    const offView = watchView(place, (inView) => {
       visible = inView;
-      greet();
+      enter();
+    });
+    // The first picture of a piece costs the page a moment, which would show while the wall of a page change is being ripped away.
+    let offSettled = () => {};
+    const settled = new Promise<void>((resolve) => {
+      offSettled = onPageSettled(resolve);
     });
     const ro = new ResizeObserver(() => {
       if (stage.resize()) draw();
@@ -91,6 +100,7 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       .build(stage, { locale })
       .then(async (animate) => {
         if (!disposed) await stage.prepare();
+        await settled;
         return animate;
       })
       .then((animate) => {
@@ -114,7 +124,7 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
           });
 
           ScrollTrigger.create({
-            trigger: host,
+            trigger: place,
             start: 'top bottom',
             end: 'bottom top',
             onUpdate: (self) => {
@@ -141,12 +151,23 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
             cleanups.push(() => host.removeEventListener('click', act));
           }
 
-          // The first frame is drawn before the print steps aside. Under reduced motion it is the only one.
-          piece.intro.progress(1, true);
+          // The first frame is drawn before the figure hears of it. Under reduced motion it is the only one.
+          const { intro, greet } = current;
+          const quiet = reduced || printed();
+          intro.progress(quiet ? 1 : 0, true);
           draw();
           if (!reduced) gsap.ticker.add(frame);
           onReady(act);
-          greet();
+          if (quiet) {
+            entrance = () => void gsap.delayedCall(reduced ? 0 : 0.4, greet ?? current.act);
+          } else if (entry.thrown) {
+            const onThrow = (event: Event) => void ((event as CustomEvent<boolean>).detail ? intro.play() : intro.progress(1));
+            host.addEventListener(THROW_EVENT, onThrow, { once: true });
+            cleanups.push(() => host.removeEventListener(THROW_EVENT, onThrow));
+          } else {
+            entrance = () => void intro.play();
+          }
+          enter();
         });
       })
       .catch(() => {
@@ -157,13 +178,14 @@ export default function ReadymadeCanvas({ work, onReady, onFail }: Props) {
       disposed = true;
       onReady(null);
       gsap.ticker.remove(frame);
+      offSettled();
       offView();
       ro.disconnect();
       cleanups.forEach((fn) => fn());
       ctx.revert();
       stage.dispose();
     };
-  }, [work, locale, onReady, onFail]);
+  }, [work, locale, printed, onReady, onFail]);
 
   return <canvas ref={canvasRef} className="readymade-canvas" aria-hidden="true" />;
 }

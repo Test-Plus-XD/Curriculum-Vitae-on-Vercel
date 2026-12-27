@@ -95,10 +95,12 @@ export const manRay: Work = async (stage) => {
     const lookX = gsap.quickTo(look, 'x', { duration: 1, ease: 'power3' });
     const lookY = gsap.quickTo(look, 'y', { duration: 1, ease: 'power3' });
 
+    // The nought of 404 is a hole with the stars behind it, and the iron comes tumbling out of that depth. From above it would be cut off by the
+    // edge of its canvas.
     const intro = gsap.timeline({ paused: true, defaults: { duration: 0.8, ease: 'soviet' } });
     intro
       .addLabel('iron')
-      .from(rig.position, { y: 2.6, duration: 1.1, ease: 'expo.out' }, 'iron')
+      .from(stage.root.position, { z: -80, duration: 1.1, ease: 'expo.out' }, 'iron')
       .from(rig.rotation, { x: '+=3.3', z: 0.8, duration: 1.4, ease: 'expo.out' }, 'iron')
       .addLabel('tacks', 'iron+=0.85');
     // Hammered through the sole one by one, each blow jolting the iron.

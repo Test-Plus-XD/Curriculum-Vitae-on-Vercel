@@ -111,8 +111,10 @@ export const viewport = OLD_PAPER;
 const EMAIL_PLAIN = '<!--email_off-->';
 const EMAIL_PLAIN_END = '<!--/email_off-->';
 
-// Without JavaScript, everything that it would have brought in is shown, and the buttons, which could do nothing, are left out.
-const NO_SCRIPT_CSS = '[data-fx-hide]{opacity:1!important;animation:none!important}button{display:none!important}';
+// Without JavaScript, everything that it would have brought in is shown, with the baked prints in the place of the 3D pieces, and the buttons,
+// which could do nothing, are left out.
+const NO_SCRIPT_CSS =
+  '[data-fx-hide]{opacity:1!important;animation:none!important}.readymade-print,.objets-prints{display:block!important}.objets-string,.objets-tag{visibility:visible!important}button{display:none!important}';
 
 // The document around every page. `js-fx` lets CSS pre-hide elements that GSAP will animate in, so nothing flashes before hydration.
 // The one inline script is the gate: before the first paint it decides whether the visitor is a machine, which gets the finished page

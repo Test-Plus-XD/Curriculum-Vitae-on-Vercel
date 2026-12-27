@@ -26,7 +26,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - **Rare means loud.** Ransom letters are only for the name, the 404 and page changes.
 - **The margins hold one sign and one press.** On the left the page's name in the other language, a huge outlined shop sign that is lit at night; on the right a pale printing press that turns with the scroll. Nothing else goes there, and nothing of it reaches the text.
 - **Old paper is for the CV, the newspaper and the scraps.** The other pages stand on a clean, flat, cool sheet, so that paper looks pasted on. At night every scrap has the grey of the newspaper; a bright one glares.
-- **The work comes before the decoration.** On Projects the title and the newspaper outweigh the readymade, whose label is one quiet line. The readymades move by themselves, but stay smaller and quieter than the work, and their dots are soft: the owner could not make them out in hard ones. Figures about a project stand in one low strip, never as a poster: the owner finds that too much self-promotion.
+- **The work comes before the decoration.** On Projects the title and the newspaper outweigh the readymade, whose label is one quiet line. The readymades move by themselves, but stay smaller and quieter than the work. In the light their dots are soft, because the owner could not read the numbers on them in hard ones; only the shade breaks up into crisp dots, as in a newspaper photograph. Until a living piece comes its place stays empty: the baked print is for whoever cannot have the piece, never a placeholder. Figures about a project stand in one low strip, never as a poster: the owner finds that too much self-promotion.
 - **One emblem per project.** A single object stands for the project, as large as a poster and hanging over the edge of the window, with the story set round its outline. It has no caption, and no small pictures stand beside headings.
 
 ## Tech Stack
@@ -35,7 +35,7 @@ How everything works is in [`ARCHITECTURE.md`](./ARCHITECTURE.md). This file hol
 - next-intl 4.17 (`src/i18n/routing.ts`, `navigation.ts`, `request.ts`; locale routing in `src/proxy.ts` — Next 16's replacement for `middleware.ts`)
 - next-themes 0.4 (class strategy, `enableColorScheme={false}`)
 - **gsap 3.15 + @gsap/react 2.1** — plugins: ScrollTrigger, Flip, DrawSVG, MotionPath, CustomEase, Draggable, Inertia (all free, from the public `gsap` package)
-- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's hand. Each piece is its own baked print until the page has settled, and then comes alive by itself (`readymade/useLive.ts`). A sharp screen gets the full scans, any other their lighter copies (`readymade/detail.ts`). CC0 glTF models from Poly Haven in `public/models/`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
+- **three 0.188** — the readymades, the lead type, the found-object mobile and the opening's hand. Everything a page opens with is sent for before React starts (`src/instrumentation-client.ts`, `readymade/ahead.ts`), and for the next page as soon as the pointer reaches its link. A piece is mounted in the first moment that disturbs nobody and makes an entrance (`readymade/useLive.ts`); its baked print shows only without WebGL, motion or JavaScript, or after 8 seconds. A sharp screen gets the full scans, any other their lighter copies (`readymade/detail.ts`). CC0 models from Poly Haven in `public/models/`, each packed into one `.glb`, plus the MIT WebXR generic hand (credits in `public/models/CREDITS.txt`)
 - Icons are drawn for this site (`src/components/icons.tsx`); no icon package
 - @vercel/analytics, @vercel/speed-insights
 - vitest 5 + @testing-library + fast-check 5 (`npm test`; `fc.assert` returns a promise, so await it)
@@ -74,10 +74,11 @@ src/
 ├── i18n/          # routing.ts · navigation.ts · request.ts
 ├── lib/           # Data modules, pure helpers (+ *.test.ts), plain/ (the Markdown edition)
 ├── messages/      # en.json · zh-hk.json
+├── instrumentation-client.ts   # Runs before React: sends for the 3D piece that the page opens with
 └── proxy.ts
 public/images/     # cuts/ printers' cuts, press/ baked prints of the 3D pieces, wall/ the wall of old papers, share/ pictures for shared links, opening/, projects/<id>/ exhibits
-public/models/     # glTF models + CREDITS.txt
-scripts/           # How the pictures were made: print_cuts, shrink_prints, paste_wall, outline_letters (Python), bake_room, bake_prints, lighten_models (Node)
+public/models/     # One .glb per model, lighter copies in light/, room.bin, CREDITS.txt
+scripts/           # How the pictures were made: print_cuts, shrink_prints, paste_wall, outline_letters (Python), bake_room, bake_prints, pack_models, lighten_models with glb (Node)
 ```
 
 ## Content: where to edit
@@ -93,7 +94,7 @@ scripts/           # How the pictures were made: print_cuts, shrink_prints, past
 - **UI labels** → `src/messages/*.json` (keep keys identical in both files — tested). In Hong Kong Chinese a repository is 儲存庫; 程式庫 is a code library.
 - **Printers' cuts** → `scripts/print_cuts.py` makes them and works out their outlines, `src/lib/cuts.ts` lists them, `public/images/cuts/CREDITS.txt` credits them (tested).
 - **The wall of old papers** → `scripts/paste_wall.py` sets it from the summaries in the records; run it again after larger changes to them.
-- **The 3D objects** → `readymade/works/` and `objets/objects.ts`. After a change to one of them, to the lights or to the print pass, bake their prints again with `scripts/bake_prints.mjs`, because the live piece takes over from its print in the same pose. `scripts/lighten_models.mjs` makes the lighter copy of a new scan (tested).
+- **The 3D objects** → `readymade/works/` and `objets/objects.ts`. After a change to one of them, to the lights or to the print pass, bake their prints again with `scripts/bake_prints.mjs`, because a piece that comes late takes over from its print in the same pose. `scripts/pack_models.mjs` packs a downloaded glTF into one file, and `scripts/lighten_models.mjs` makes its lighter copy (tested). Every material goes through `conform()` in `readymade/print.ts`, so that all pieces share one shader program: a kind of surface that it does not know, such as glass, costs each new visitor half a second more.
 - **The room that the 3D objects reflect** → `scripts/bake_room.mjs` makes `public/models/room.bin`; run it again if an update of three.js changes its `RoomEnvironment` or its filter.
 - **Pictures for shared links** → `public/images/share/<locale>.jpg`, 1200 × 630: photographs of the landing poster (`/<locale>?intro=0`, light, header hidden, a 1600 × 840 window at 0.75 pixels to the pixel). Take them again when the poster changes.
 - **Opening sequence** → copy is the `opening` namespace in `src/messages/*.json`; timing is `src/components/opening/labels.ts`.
@@ -147,10 +148,11 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Use `useGSAP` with a `scope`; branch with `gsap.matchMedia()` on `FULL_MOTION` / `REDUCED_MOTION` / `FINE_POINTER`.
 - **Inside a `mm.add()` handler, use the handler's own second argument (`contextSafe`)** for deferred callbacks — never `useGSAP`'s `contextSafe`. Mixing them makes two GSAP contexts reference each other and revert recursion crashes the page ("Maximum call stack size exceeded"). `playOnReveal(contextSafe, fn)` in `src/lib/reveal.ts` wraps this correctly; return its result from the handler.
 - **GSAP runs tween and ScrollTrigger callbacks inside the context that created them.** Never call another component's context-bound code (or `ScrollTrigger.refresh()`) from inside such a callback or a `useGSAP` body — defer it to a fresh task/frame, or send an event (as the poster does to the rocking horse). The page change's tweens live outside any context for this reason.
-- Entrance animations must wait for the page-transition cover: use `playOnReveal` (it runs immediately when nothing is covering). Heavy work (WebGL, canvas painting) waits for `onPageSettled`, and a 3D stage calls `prepare()` before its first frame, so that its shaders are built in the background.
-- Elements animated in from hidden carry `data-fx-hide`; CSS hides them before first paint (`html.js-fx`) and a 3 s CSS failsafe reveals them if hydration fails; a `<noscript>` style un-hides everything without JavaScript. Call `markReady(element)` after setting the initial GSAP state.
+- Entrance animations must wait for the page-transition cover: use `playOnReveal` (it runs immediately when nothing is covering). Heavy work (WebGL, canvas painting) waits for `onPageSettled`, or happens behind the wall of a page change (`whenFree`), and a 3D stage calls `prepare()` before its first frame, so that its shaders are built in the background.
+- **Fade one element once in a timeline that can run backwards.** An `autoAlpha` tween that starts while the opacity is 0 remembers `hidden` as its beginning, and the element stays missing on the way back up (this took the foot of the landing poster; tested in `CollageHero.test.tsx`).
+- Elements animated in from hidden carry `data-fx-hide`; CSS hides them before first paint (`html.js-fx`) and a 3 s CSS failsafe reveals them if hydration fails; whatever else waits under `js-fx`, such as the place of a 3D piece, the gate reveals after 10 s if no script has marked `<html>` with `data-alive`; a `<noscript>` style un-hides everything without JavaScript. Call `markReady(element)` after setting the initial GSAP state.
 - GSAP leaves inline `transform`s on animated elements, so CSS hover lifts use the separate `translate` / `rotate` properties. Never put a CSS `transform` on something GSAP animates.
-- GSAP takes an element's CSS `translate`, `rotate` and `scale` into its own transform and switches them off. An element that keeps a tilt from the style sheet is therefore moved through a custom property (the seesaw's `--sway`, `--flight`, `--twist`).
+- GSAP takes an element's CSS `translate`, `rotate` and `scale` into its own transform and switches them off. An element that keeps a tilt from the style sheet is therefore moved through a custom property (the seesaw's `--sway`, `--flight`, `--twist`, a paper slip's `--toss`).
 - **Gliding**: where there is nothing to read between two views, the page takes a visitor who stops there on in their own direction. A component names those stretches with `useGlide` (`fx/useGlide.ts`; the decision is in `lib/passages.ts`, tested). Never let one cover anything that can only be read inside it, never pull back against the direction of travel, and never use CSS scroll-snap: it fights the pinned scenes.
 - Use DrawSVG only on solid strokes.
 - Take a `Draggable` away with `removeDraggable()` from `@/lib/gsap`, and a WebGL renderer with `releaseRenderer()` from `readymade/release.ts`; `kill()` and `dispose()` alone leave memory behind.
@@ -168,6 +170,7 @@ Education: HKCT Higher Diploma in Computer Studies (Mobile Applications and Game
 - Component styles are plain CSS in `@layer components`; Tailwind supplies preflight, the theme and occasional utilities.
 - **One design pixel**: `--px` is 1 px in a 1440 px window and grows to 1.4 px on large screens. Write sizes of type, and of boxes that are measured by their text, as `calc(16 * var(--px))`, never as bare pixels; in print it is 1 px. Reading text starts at 15 to 17, and nothing that is read goes below 11.
 - Avoid `mix-blend-mode` on large animated layers (it cost most of the frame budget on the grain layer).
+- **A new kind of drawing can stop a first visit.** The browser builds a shader for each, and some hold the whole page up for 0.3 to 1.3 seconds, just when something is to move. So: no blur that changes and none under 2 px, and no gradient on a round, torn or drawn shape, with `color-mix()` in it or with more than four stops (the browser adds one at either end if yours do not reach it). Flat ink, borders and `clip-path` cost nothing.
 - **Mobile stability**: `html` has `overflow-x: clip`, so content sliding in from off-screen never widens the phone's layout viewport. The fixed background is `100lvh` tall (mobile toolbars don't resize it). Parallax and hover effects ignore touch pointers.
 
 ## Fonts
@@ -202,7 +205,7 @@ npm run test:ui
 - British English in all copy and comments.
 - Data files may be edited by the owner while you work — make targeted edits, never rewrite them wholesale.
 - The owner reviews motion himself: run the tests and the build and take still photographs, but do not film animations frame by frame.
-- Headless Chromium and the in-app browser pane throttle `requestAnimationFrame`. An automated browser also gets the still edition (`data-still`): start it with `--disable-blink-features=AutomationControlled` and an ordinary user agent to see the motion.
+- Headless Chromium and the in-app browser pane throttle `requestAnimationFrame`. An automated browser also gets the still edition (`data-still`): start it with `--disable-blink-features=AutomationControlled` and an ordinary user agent to see the motion. The first screenshots in a fresh browser stop the page for a second or two, so measure how smooth it is without taking any.
 - A Node 27 alpha makes `next dev` and `next start` answer 500; use Node 24.
 - `next dev` and `next build` may rewrite `AGENTS.md`; leave that change out of commits.
 - In `next dev`, the 404 page logs a next-themes "script tag" warning (the not-found boundary renders client-side); production is clean.

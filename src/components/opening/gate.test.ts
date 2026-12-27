@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { OPENING_GATE, OPENING_GATE_BODY } from './gate';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ALIVE_MS, OPENING_GATE, OPENING_GATE_BODY } from './gate';
 
 interface Visit {
   type?: 'navigate' | 'reload' | 'back_forward' | 'prerender';
@@ -27,6 +27,30 @@ function visit({ type = 'navigate', referrer = '', search = '', reduced = false,
     preloads: html.head.querySelectorAll('link[rel="preload"]').length,
   };
 }
+
+describe('a page whose scripts never come', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  // Runs the gate in a document that hides things in favour of an entrance, and says whether it still does so after the time is up.
+  const hides = (come: boolean) => {
+    const html = document.implementation.createHTMLDocument('gate');
+    html.documentElement.className = 'js-fx light';
+    const doc = { documentElement: html.documentElement, head: html.head, referrer: '', createElement: (t: string) => html.createElement(t) };
+    const performance = { getEntriesByType: () => [{ type: 'navigate' }] };
+    new Function('document', 'location', 'performance', 'matchMedia', 'navigator', OPENING_GATE_BODY)(doc, { search: '', origin: 'https://cv.example' }, performance, () => ({ matches: false }), { userAgent: PERSON });
+    vi.advanceTimersByTime(ALIVE_MS - 100);
+    expect(html.documentElement.className).toBe('js-fx light');
+    if (come) html.documentElement.dataset.alive = '';
+    vi.advanceTimersByTime(200);
+    return html.documentElement.classList.contains('js-fx');
+  };
+
+  it('shows everything after a while, and leaves a page alone whose scripts have come', () => {
+    expect(hides(false)).toBe(false);
+    expect(hides(true)).toBe(true);
+  });
+});
 
 describe('stillness for machines', () => {
   // Whether the gate gives this browser the finished page instead of the performance.

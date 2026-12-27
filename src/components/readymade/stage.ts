@@ -8,6 +8,7 @@ import {
   WebGLRenderer,
   type Material,
   type Mesh,
+  type Object3D,
   type Texture,
 } from 'three';
 import { densityFor } from './detail';
@@ -30,14 +31,28 @@ export interface Stage {
   root: Group;
   width: number;
   height: number;
-  // Hangs the reflected room in the scene and has all its shaders built in the background, once the work has added everything to it. The
-  // first frame drawn after this does not hold up the page.
+  // Makes everything ready to be drawn, once the work has added all its parts: their pictures go to the graphics card a few at a time, and the
+  // programs, begun when the stage was made, are waited for. The first frame drawn after this does not hold up the page.
   prepare(): Promise<void>;
   // Render one frame through the print pass.
   render(): void;
   // Measure the host again; returns true if the size changed.
   resize(): boolean;
   dispose(): void;
+}
+
+// How long the page may be held up at a time while pictures go to the graphics card, in milliseconds.
+const HANDFUL = 6;
+
+// The pictures of everything that stands under an object, each once.
+function picturesOf(root: Object3D): Set<Texture> {
+  const pictures = new Set<Texture>();
+  root.traverse((part) => {
+    for (const surface of ([] as (Material | undefined)[]).concat((part as Mesh).material as Material | Material[] | undefined)) {
+      for (const value of Object.values(surface ?? {})) if ((value as Texture | null)?.isTexture) pictures.add(value as Texture);
+    }
+  });
+  return pictures;
 }
 
 // A small Three.js stage for one readymade: transparent canvas, studio lighting with a soft room reflection
@@ -69,6 +84,14 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
 
   const print = createPrintPass(renderer, options.print);
   let disposed = false;
+  // The programs are the same whatever will stand on the stage, so they are begun at once, while its models are still on their way.
+  const begun = roomReflection().then(async (reflection) => {
+    // The page may have been left while the file was on its way.
+    if (disposed) return reflection.dispose();
+    scene.environment = reflection;
+    await print.begin(scene, camera);
+  });
+  begun.catch(() => {});
   const stage: Stage = {
     renderer,
     scene,
@@ -77,14 +100,18 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
     width: 0,
     height: 0,
     async prepare() {
-      const reflection = await roomReflection();
-      // The page may have been left while the file was on its way.
-      if (disposed) {
-        reflection.dispose();
-        return;
+      await begun;
+      if (disposed) return;
+      const inked = print.ink(root, scene, camera);
+      let since = performance.now();
+      for (const picture of picturesOf(root)) {
+        renderer.initTexture(picture);
+        if (performance.now() - since < HANDFUL) continue;
+        await new Promise(requestAnimationFrame);
+        if (disposed) return;
+        since = performance.now();
       }
-      scene.environment = reflection;
-      await print.prepare(scene, camera);
+      await inked;
     },
     render() {
       print.render(scene, camera);
@@ -104,15 +131,11 @@ export function createStage(canvas: HTMLCanvasElement, host: HTMLElement, option
     },
     dispose() {
       disposed = true;
-      root.traverse((o) => {
-        const mesh = o as Mesh;
-        mesh.geometry?.dispose();
-        const materials = ([] as (Material | undefined)[]).concat(mesh.material as Material | Material[] | undefined);
-        for (const m of materials) {
-          if (!m) continue;
-          for (const value of Object.values(m)) if ((value as Texture | null)?.isTexture) (value as Texture).dispose();
-          m.dispose();
-        }
+      picturesOf(root).forEach((picture) => picture.dispose());
+      root.traverse((part) => {
+        const { geometry, material } = part as Mesh;
+        geometry?.dispose();
+        for (const surface of ([] as (Material | undefined)[]).concat(material)) surface?.dispose();
       });
       scene.environment?.dispose();
       print.dispose();

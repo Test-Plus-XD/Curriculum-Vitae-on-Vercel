@@ -16,6 +16,9 @@ import type { Work } from './types';
 // World height of the bust.
 const HEIGHT = 2.5;
 const BASE_YAW = 0.12;
+// How long an instrument flies, and how long after the last the next one is thrown, in seconds.
+const FLIGHT = 0.65;
+const GAP = 0.24;
 
 interface Part {
   group: Group;
@@ -81,12 +84,10 @@ export const hausmann: Work = async (stage) => {
   const { size, centre } = measure(bust);
   const s = HEIGHT / size.y;
   const turn = new Group(); // idle sway, pointer and scroll
-  const rig = new Group(); // the entrance
   const body = new Group();
   body.scale.setScalar(s);
   body.position.set(-centre.x * s, -centre.y * s, -centre.z * s);
-  turn.add(rig);
-  rig.add(body);
+  turn.add(body);
   body.add(bust);
   stage.root.add(turn);
 
@@ -94,16 +95,6 @@ export const hausmann: Work = async (stage) => {
     m.roughness = 0.75;
     m.envMapIntensity = 0.6;
   });
-  // Glass barely there, so the watch dial and the eyes behind the lenses print clearly.
-  for (const object of [specs, watch]) {
-    eachMaterial(object, (m) => {
-      if (m.transparent) {
-        m.opacity = 0.06;
-        m.depthWrite = false;
-      }
-    });
-  }
-
   // A grade card pinned to the forehead.
   const cardTexture = paint(384, 256, (ctx, w, h) => {
     ctx.fillStyle = '#efe5d2';
@@ -165,10 +156,11 @@ export const hausmann: Work = async (stage) => {
   const secondHand = watch.getObjectByName('vintage_pocket_watch_second_hand');
   const minuteHand = watch.getObjectByName('vintage_pocket_watch_minute_hand');
 
+  const tapeCase = part(tape, 0.116, 0.39, 0.02, 0, -0.45, -0.18, 1.05);
   const parts: Part[] = [
     { group: part(cup, -0.008, 0.507, 0.004, 0.05, 0, 0.1), from: { y: 0.55, ry: 4 } },
     { group: part(watch, -0.112, 0.402, 0.04, 0, -0.55, 0.2, 1.5), from: { x: -0.7, y: 0.12, rz: 3 } },
-    { group: part(tape, 0.116, 0.39, 0.02, 0, -0.45, -0.18, 1.05), from: { x: 0.75, y: -0.08, rx: 2.4 } },
+    { group: tapeCase, from: { x: 0.75, y: -0.08, rx: 2.4 } },
     { group: part(specs, -0.012, 0.384, 0.14, 0.06, -0.22, 0.11), from: { z: 0.6, y: 0.1, ry: 2.6 } },
     { group: part(card, 0.014, 0.488, 0.124, -0.5, 0.06, 0.16), from: { y: 0.45, z: 0.3, rz: -2.2 } },
   ];
@@ -185,15 +177,10 @@ export const hausmann: Work = async (stage) => {
     const drawn = { v: 1 };
     const showRibbon = () => ribbon.geometry.setDrawRange(0, Math.round(drawn.v * RIBBON_SEGMENTS) * 6);
 
-    const intro = gsap.timeline({ paused: true, defaults: { duration: 0.75, ease: 'soviet' } });
-    intro
-      .addLabel('arrive')
-      .from(rig.position, { y: -3.4, duration: 1.3, ease: 'expo.out' }, 'arrive')
-      .from(rig.rotation, { y: -1.5, duration: 1.6, ease: 'expo.out' }, 'arrive')
-      .addLabel('parts', 'arrive+=0.8');
-    // Each instrument is thrown at the head and sticks with a knock.
+    // The seesaw throws up a bare head. Each instrument is then thrown at it and sticks with a knock.
+    const intro = gsap.timeline({ paused: true, defaults: { duration: FLIGHT } });
     parts.forEach(({ group, from }, i) => {
-      const at = `parts+=${i * 0.3}`;
+      const at = i * GAP;
       intro
         .from(
           group.position,
@@ -205,13 +192,10 @@ export const hausmann: Work = async (stage) => {
           { x: `+=${from.rx ?? 0}`, y: `+=${from.ry ?? 0}`, z: `+=${from.rz ?? 0}`, ease: 'power2.out' },
           at,
         )
-        .to(body.rotation, { z: i % 2 ? 0.04 : -0.04, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, `${at}+=0.75`);
+        .to(body.rotation, { z: i % 2 ? 0.04 : -0.04, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.inOut' }, at + FLIGHT);
     });
-    // Once the tape case has landed (the third part), the tape is pulled across the brow.
-    intro
-      .addLabel('tape', 'parts+=1.4')
-      .from(drawn, { v: 0, duration: 1.1, ease: 'power2.inOut', onUpdate: showRibbon }, 'tape')
-      .addLabel('settled');
+    // As soon as the tape case has landed, the tape is pulled across the brow.
+    intro.from(drawn, { v: 0, duration: 1, ease: 'power2.inOut', onUpdate: showRibbon }, parts.findIndex(({ group }) => group === tapeCase) * GAP + FLIGHT + 0.05);
     showRibbon();
 
     return {
@@ -237,7 +221,7 @@ export const hausmann: Work = async (stage) => {
           intro.play();
           return;
         }
-        intro.tweenTo('parts', { duration: 0.6, ease: 'power2.in', onComplete: () => void intro.play('parts') });
+        intro.tweenTo(0, { duration: 0.6, ease: 'power2.in', onComplete: () => void intro.play() });
       },
     };
   };

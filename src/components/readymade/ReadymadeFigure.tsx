@@ -1,13 +1,10 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Turn } from '../icons';
+import { loadReadymade } from './ahead';
 import { useLive } from './useLive';
 import type { ReadymadeName } from './works';
-
-const loadCanvas = () => import('./ReadymadeCanvas');
-const ReadymadeCanvas = dynamic(loadCanvas, { ssr: false });
 
 interface Props {
   work: ReadymadeName;
@@ -16,20 +13,20 @@ interface Props {
   className?: string;
 }
 
-// A "readymade": a 3D object printed as a halftone photomontage cut-out. It is a baked print of itself until the live one is ready, and
-// stays one for good if WebGL is unavailable (see useLive). Its museum label is one line that opens to tell the story on request, with the
+// A "readymade": a 3D object printed as a halftone photomontage cut-out. It comes as soon as it can and makes an entrance of its own; a baked
+// print of it is only for whoever cannot have it (see useLive). Its museum label is one line that opens to tell the story on request, with the
 // piece's own action beside it. The stage is measured by the page's red shape, so it never moves; what moves is the piece inside. Screen only.
 export default function ReadymadeFigure({ work, number, className = '' }: Props) {
   const t = useTranslations('readymade');
-  const { boxRef, state, live, touch, onReady, onFail } = useLive(loadCanvas);
+  const { boxRef, state, Canvas, printed, touch, onReady, onFail } = useLive(work, loadReadymade);
 
   return (
     <figure className={`readymade readymade-${work} no-print ${className}`} data-state={state}>
       <div ref={boxRef} className="readymade-stage" data-shape-anchor="" data-cursor="" onClick={state === 'ready' ? undefined : touch}>
         <div className="readymade-piece">
-          {live && <ReadymadeCanvas work={work} onReady={onReady} onFail={onFail} />}
+          {Canvas && <Canvas work={work} printed={printed} onReady={onReady} onFail={onFail} />}
           {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
-          <img className="readymade-print" src={`/images/press/${work}.webp`} alt="" draggable={false} />
+          <img className="readymade-print" loading="lazy" src={`/images/press/${work}.webp`} alt="" draggable={false} />
         </div>
       </div>
       <figcaption className="readymade-label">

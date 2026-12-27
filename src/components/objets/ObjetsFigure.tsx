@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { loadMobile } from '../readymade/ahead';
 import { useLive } from '../readymade/useLive';
 import Stamp from '../collage/Stamp';
 import { TAG_NUMBERS } from '@/lib/outlines';
 import { FOUND_OBJECTS } from './objects';
 import { bakedEnds, layOut, takeRig, wirePath } from './rig';
 
-const loadCanvas = () => import('./ObjetsCanvas');
-const ObjetsCanvas = dynamic(loadCanvas, { ssr: false });
+// It stands far down the page, so its canvas can wait for a moment in which nobody scrolls.
+const PATIENCE = 3000;
 
 // The stage that the server draws the rig for, in the proportions of the wide one.
 const WIDTH = 1050;
@@ -20,11 +20,11 @@ interface Props {
   className?: string;
 }
 
-// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. A baked print of the four hangs there
-// until the live ones are ready, and stays for good if WebGL is unavailable (see useLive). Screen only.
+// The found-object mobile: four hung readymades printed as halftone cut-outs, on a wire drawn in the page. The wire is empty until the live ones
+// are let down from it; a baked print of the four is only for whoever cannot have them (see useLive). Screen only.
 export default function ObjetsFigure({ className = '' }: Props) {
   const t = useTranslations('objets');
-  const { boxRef, state, live, touch, onReady, onFail } = useLive(loadCanvas);
+  const { boxRef, state, Canvas, printed, touch, onReady, onFail } = useLive('mobile', loadMobile, { patience: PATIENCE });
   const rigRef = useRef<SVGSVGElement>(null);
 
   // Until the live mobile takes the rig over, its strings are tied to the baked print, in a stage of any size.
@@ -57,11 +57,11 @@ export default function ObjetsFigure({ className = '' }: Props) {
             </g>
           ))}
         </svg>
-        {live && <ObjetsCanvas onReady={onReady} onFail={onFail} />}
+        {Canvas && <Canvas printed={printed} onReady={onReady} onFail={onFail} />}
         <picture className="objets-prints" aria-hidden="true">
           <source media="(max-width: 671px)" srcSet="/images/press/mobile-narrow.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element -- a baked halftone print, already at its final size */}
-          <img src="/images/press/mobile-wide.webp" alt="" loading="lazy" draggable={false} />
+          <img loading="lazy" src="/images/press/mobile-wide.webp" alt="" draggable={false} />
         </picture>
         <Stamp
           className="objets-stamp"

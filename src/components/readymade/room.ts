@@ -1,4 +1,5 @@
 import { CompressedCubeTexture, DataUtils, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, LinearSRGBColorSpace, RGBAFormat } from 'three';
+import { ROOM, fetchFile } from './ahead';
 
 /// Everything three-dimensional on the site reflects the same soft room, so that metal reads as metal. three.js can draw and filter that
 /// room in the browser, but the graphics driver takes more than a second to prepare the shaders for it, and the page stands still
@@ -12,18 +13,10 @@ export const SMALLEST = 8;
 const LIGHT = Uint16Array.from({ length: 256 }, (_, byte) => DataUtils.toHalfFloat(byte ? 2 ** ((byte / 255) * 16 - 8) : 0));
 const OPAQUE = DataUtils.toHalfFloat(1);
 
-let file: Promise<Uint8Array> | undefined;
-
-// The bytes of the file, fetched once for all the objects of a visit. A failed attempt is forgotten, so the next object tries again.
-function room() {
-  file ??= fetch('/models/room.bin')
-    .then((response) => {
-      if (!response.ok || !response.body) throw new Error(`room.bin: ${response.status}`);
-      return new Response(response.body.pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-    })
-    .then((buffer) => new Uint8Array(buffer));
-  file.catch(() => (file = undefined));
-  return file;
+// The bytes of the room, which is kept deflated.
+async function room() {
+  const packed = new Blob([await fetchFile(ROOM)]);
+  return new Uint8Array(await new Response(packed.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
 }
 
 // The room as an environment for one scene, which has to dispose of it.

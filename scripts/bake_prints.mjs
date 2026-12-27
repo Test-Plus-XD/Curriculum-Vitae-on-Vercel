@@ -1,4 +1,6 @@
-// Photographs the first frame of every live 3D piece: that is what its baked print has to show, so that nobody sees the one replace the other.
+// Photographs every live 3D piece in the pose in which it takes the place of its baked print, so that nobody sees the one replace the other. A
+// piece does that where the connection was too slow for its entrance and the print already stands in for it. So the room that all of them reflect
+// is held back here until that has happened.
 //
 //     npx next build, then npx next start -p 3100
 //     node scripts/bake_prints.mjs http://localhost:3100 [part of a name]      needs playwright-core and Microsoft Edge
@@ -20,8 +22,11 @@ const PIECES = [
 ].filter(([name]) => name.includes(wanted));
 
 // Runs in the page. Keeps what the figure's canvas has drawn, and takes the picture in the moment in which the piece reports that it is ready.
-// From the birth of that canvas on, the clock by which GSAP moves everything stands still, or the piece would already be a few frames on.
+// From the birth of that canvas on, the clock by which GSAP moves everything stands still, or the piece would already be a few frames on. Long
+// waits are cut short, above all the one for the print.
 function watch(selector) {
+  const wait = window.setTimeout;
+  window.setTimeout = (callback, time = 0, ...rest) => wait(callback, Math.min(time, 1200), ...rest);
   const getContext = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (kind, options) {
     if (!/webgl/.test(kind)) return getContext.call(this, kind, options);
@@ -49,10 +54,20 @@ const userAgent = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 for (const [name, path, selector, width, height] of PIECES) {
   const context = await browser.newContext({ viewport: { width, height }, screen: { width, height }, deviceScaleFactor: 2, userAgent });
   await context.addInitScript(watch, selector);
+  let letIn = () => {};
+  const stoodIn = new Promise((resolve) => {
+    letIn = resolve;
+  });
+  await context.route('**/models/room.bin', async (route) => {
+    await stoodIn;
+    await route.continue();
+  });
   const page = await context.newPage();
   await page.goto(`${origin}${path}?intro=0`, { waitUntil: 'load' });
   await page.waitForTimeout(500);
   await page.evaluate((figure) => document.querySelector(figure).scrollIntoView({ block: 'center', behavior: 'instant' }), selector);
+  await page.waitForFunction((figure) => document.querySelector(figure).dataset.state === 'late', selector, { timeout: 40000 });
+  letIn();
   await page.waitForFunction(() => window.bakedPrint, null, { timeout: 40000 });
   const { picture, ends } = await page.evaluate(() => window.bakedPrint);
   const bytes = Buffer.from(picture.split(',')[1], 'base64');

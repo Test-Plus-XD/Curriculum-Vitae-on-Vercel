@@ -54,16 +54,7 @@ export default function Header() {
       if (!header) return;
       const mm = gsap.matchMedia();
       mm.add(FULL_MOTION, (_context, contextSafe) => {
-        gsap.from(header.querySelectorAll('[data-header-item]'), {
-          y: -24,
-          opacity: 0,
-          filter: 'blur(6px)',
-          duration: 0.8,
-          stagger: 0.06,
-          ease: 'expo.out',
-          delay: 0.1,
-          clearProps: 'filter',
-        });
+        gsap.from(header.querySelectorAll('[data-header-item]'), { y: -24, opacity: 0, duration: 0.8, stagger: 0.06, ease: 'expo.out', delay: 0.1 });
         let hidden = false;
         const slide = (away: boolean) => {
           if (away === hidden) return;

@@ -8,6 +8,8 @@ import { takeRig } from './rig';
 import { buildObjets, type ObjetsPiece } from './scene';
 
 interface Props {
+  // Whether the baked print hangs from the wire at this moment.
+  printed: () => boolean;
   // Receives the mobile's action, a gust of wind, once it is running (null again on unmount).
   onReady: (act: (() => void) | null) => void;
   onFail: () => void;
@@ -18,14 +20,15 @@ interface Anchor {
   y: number;
 }
 
-// The WebGL side of the found-object mobile: creates the readymade stage, hangs the live prints exactly where the baked ones hung, and
-// drives the mobile every frame while it is visible. A breath of wind greets whoever arrives. The strings and catalogue tags live in the
-// figure's SVG; every frame their ends are moved to the projected hanging points, so the wire and the prints stay tied together through
-// the swing and the pointer parallax.
+// The WebGL side of the found-object mobile: creates the readymade stage and drives the mobile every frame while it is visible. The objects are
+// let down on their strings as soon as somebody can see it, and a breath of wind sets them turning. If the baked print had to hang there
+// before, the live objects take its place in the same pose, and only the wind comes. The strings and catalogue tags live in the figure's SVG;
+// every frame their ends are moved to the projected hanging points, so the wire and the prints stay tied together through the swing and the
+// pointer parallax.
 //
 // All GSAP work lives in the useGSAP context (reverted on unmount); the stage disposes every geometry,
 // material and texture.
-export default function ObjetsCanvas({ onReady, onFail }: Props) {
+export default function ObjetsCanvas({ printed, onReady, onFail }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useGSAP(
@@ -56,7 +59,6 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
       let piece: ObjetsPiece | null = null;
       let disposed = false;
       let visible = false;
-      let greeted = false;
       let time = 0;
       let pending = 0;
       const cleanups: (() => void)[] = [];
@@ -88,19 +90,24 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         stage.render();
       };
 
-      // The wind comes once, when the mobile is first seen, and not before the baked print has faded: until then the two have to agree.
-      const blow = () => void gsap.delayedCall(0.4, () => piece?.gust());
-      const safeBlow = contextSafe ? contextSafe(blow) : blow;
-      const greet = () => {
-        if (greeted || !piece || !visible) return;
-        greeted = true;
-        safeBlow();
+      // What the mobile does by itself as soon as a part of it can be seen.
+      let seen = false;
+      let entrance: (() => void) | null = null;
+      const enter = () => {
+        if (!seen || !entrance) return;
+        entrance();
+        entrance = null;
       };
 
-      const offView = watchView(host, (inView) => {
-        visible = inView;
-        greet();
-      });
+      const offView = watchView(host, (inView) => (visible = inView));
+      const offSight = watchView(
+        host,
+        (inView) => {
+          seen = inView;
+          enter();
+        },
+        '-18% 0px',
+      );
       const ro = new ResizeObserver(() => {
         if (!stage.resize()) return;
         // Browser zoom and rotation change the stage box: re-frame the mobile, and re-hang it if the box
@@ -151,12 +158,16 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
               onUpdate: (self) => piece!.scroll(self.progress),
             });
 
-            // The first frame is drawn before the prints step aside. Under reduced motion it is the only one, and there is no wind.
+            // The first frame is drawn before the figure hears of it. Under reduced motion it is the only one, and there is no wind.
+            const quiet = reduced || printed();
+            if (!quiet) piece.raise();
             draw();
             onReady(reduced ? () => {} : onTap);
             if (reduced) return;
             gsap.ticker.add(frame);
-            greet();
+            const arrive = quiet ? () => void gsap.delayedCall(0.4, onTap) : piece.letDown;
+            entrance = contextSafe ? (contextSafe(arrive) as () => void) : arrive;
+            enter();
           };
           const safe = contextSafe ? contextSafe(run) : run;
           safe();
@@ -170,6 +181,7 @@ export default function ObjetsCanvas({ onReady, onFail }: Props) {
         onReady(null);
         gsap.ticker.remove(frame);
         offView();
+        offSight();
         ro.disconnect();
         cleanups.forEach((fn) => fn());
         stage.dispose();

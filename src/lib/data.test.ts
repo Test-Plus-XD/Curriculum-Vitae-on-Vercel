@@ -149,21 +149,35 @@ describe('readymade models', () => {
     'generic_hand',
   ];
 
-  it('ships every glTF with its buffers and textures, and no transmission pass', () => {
+  // The description at the head of a packed model, which says what the rest of the file holds.
+  const read = (name: string, folder = '') => {
+    const file = readFileSync(join(process.cwd(), 'public', 'models', folder, `${name}.glb`));
+    expect(file.toString('latin1', 0, 4), name).toBe('glTF');
+    expect(file.readUInt32LE(8), name).toBe(file.length);
+    return JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12)));
+  };
+
+  it('ships every model as one file, with its numbers and its pictures inside', () => {
     for (const name of MODELS) {
-      const dir = join(process.cwd(), 'public', 'models', name);
-      const gltf = JSON.parse(readFileSync(join(dir, `${name}.gltf`), 'utf8'));
-      for (const { uri } of [...gltf.buffers, ...(gltf.images ?? [])]) expect(existsSync(join(dir, uri)), `${name}: ${uri}`).toBe(true);
-      expect(gltf.extensionsUsed ?? []).not.toContain('KHR_materials_transmission');
+      const model = read(name);
+      for (const { uri } of [...model.buffers, ...(model.images ?? [])]) expect(uri, name).toBeUndefined();
+      for (const { byteOffset = 0, byteLength } of model.bufferViews) expect(byteOffset + byteLength, name).toBeLessThanOrEqual(model.buffers[0].byteLength);
+    }
+  });
+
+  // Glass and clear coats would cost programs of their own (readymade/print.ts), and the print does not show them.
+  it('leaves out what a print does not show', () => {
+    for (const name of MODELS) {
+      const model = read(name);
+      expect((model.extensionsUsed ?? []).filter((extension: string) => extension.startsWith('KHR_materials')), name).toEqual([]);
+      for (const material of model.materials ?? []) expect(material.alphaMode ?? 'OPAQUE', name).toBe('OPAQUE');
     }
   });
 
   // The pieces are composed by measure, so a copy may differ from its scan in nothing but the number of triangles.
   it('keeps a lighter copy of every scan with the same parts and the same size', () => {
-    const read = (name: string, folder: string) => JSON.parse(readFileSync(join(process.cwd(), 'public', 'models', name, folder, `${name}.gltf`), 'utf8'));
     for (const name of MODELS.filter((model) => model !== 'generic_hand')) {
-      const [scan, copy] = [read(name, ''), read(name, 'light')];
-      for (const { uri } of [...copy.buffers, ...copy.images]) expect(existsSync(join(process.cwd(), 'public', 'models', name, 'light', uri)), `${name}: ${uri}`).toBe(true);
+      const [scan, copy] = [read(name), read(name, 'light')];
       expect(copy.nodes, name).toEqual(scan.nodes);
       expect(copy.materials, name).toEqual(scan.materials);
       const parts = (model: typeof scan) => model.meshes.flatMap((mesh: typeof scan) => mesh.primitives);

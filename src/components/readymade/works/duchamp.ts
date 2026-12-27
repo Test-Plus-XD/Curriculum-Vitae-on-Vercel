@@ -3,14 +3,9 @@ import {
   CatmullRomCurve3,
   CircleGeometry,
   CylinderGeometry,
-  DoubleSide,
   Group,
-  InstancedMesh,
-  Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
-  Quaternion,
   TorusGeometry,
   TubeGeometry,
   Vector3,
@@ -45,12 +40,10 @@ export const duchamp: Work = async (stage) => {
   const s = HEIGHT / (top - box.min.y);
 
   const turn = new Group();
-  const rig = new Group();
   const body = new Group();
   body.scale.setScalar(s);
   body.position.set(-centre.x * s, -((top + box.min.y) / 2) * s, -centre.z * s);
-  turn.add(rig);
-  rig.add(body);
+  turn.add(body);
   body.add(stool);
   stage.root.add(turn);
 
@@ -64,10 +57,11 @@ export const duchamp: Work = async (stage) => {
   const wheel = new Group();
   assembly.add(wheel);
 
-  // A photograph's backdrop inside the rim, so the cut-out reads as a disc rather than a cobweb of spokes.
+  // A photograph's backdrop inside the rim, so the cut-out reads as a disc rather than a cobweb of spokes. It shines by itself,
+  // because no light or shadow may show on it, and a black metal reflects nothing either.
   const backdrop = new Mesh(
     new CircleGeometry(R - 0.004, 96),
-    new MeshBasicMaterial({ color: '#e3dccf', side: DoubleSide, depthWrite: false }),
+    new MeshStandardMaterial({ color: '#000', emissive: '#e3dccf', roughness: 1, metalness: 1, depthWrite: false }),
   );
   backdrop.rotation.y = Math.PI / 2;
   backdrop.renderOrder = -1;
@@ -88,10 +82,8 @@ export const duchamp: Work = async (stage) => {
   }
 
   // Tangentially laced spokes, alternating flanges.
-  const spokes = new InstancedMesh(new CylinderGeometry(0.0024, 0.0024, 1, 5), ink, SPOKES);
+  const wire = new CylinderGeometry(0.0024, 0.0024, 1, 5);
   const up = new Vector3(0, 1, 0);
-  const m = new Matrix4();
-  const q = new Quaternion();
   for (let i = 0; i < SPOKES; i++) {
     const a = (i / SPOKES) * Math.PI * 2;
     const side = i % 2 ? 1 : -1;
@@ -99,12 +91,12 @@ export const duchamp: Work = async (stage) => {
     const rimPoint = new Vector3(0, Math.cos(a) * (R - 0.007), Math.sin(a) * (R - 0.007));
     const hubPoint = new Vector3(side * 0.034, Math.cos(a + lace) * 0.027, Math.sin(a + lace) * 0.027);
     const dir = rimPoint.clone().sub(hubPoint);
-    const length = dir.length();
-    q.setFromUnitVectors(up, dir.normalize());
-    m.compose(hubPoint.clone().add(rimPoint).multiplyScalar(0.5), q, new Vector3(1, length, 1));
-    spokes.setMatrixAt(i, m);
+    const spoke = new Mesh(wire, ink);
+    spoke.scale.y = dir.length();
+    spoke.quaternion.setFromUnitVectors(up, dir.normalize());
+    spoke.position.copy(hubPoint).add(rimPoint).multiplyScalar(0.5);
+    wheel.add(spoke);
   }
-  wheel.add(spokes);
 
   // The fork, upside down: blades from the axle ends down to the crown sitting on the seat.
   const crownY = -(R + 0.045);
@@ -134,18 +126,14 @@ export const duchamp: Work = async (stage) => {
     const scrolled = { p: 0.5 };
     const clampSpin = () => (spin.v = gsap.utils.clamp(-32, 32, spin.v));
 
-    const intro = gsap.timeline({ paused: true, defaults: { duration: 0.8, ease: 'soviet' } });
+    // The seesaw throws up a bare stool, and its wheel drops into it in the air.
+    const intro = gsap.timeline({ paused: true });
     intro
-      .addLabel('stool')
-      .from(stool.position, { y: 1.4, duration: 1.05, ease: 'bounce.out' }, 'stool')
-      .from(stool.rotation, { z: 0.3, y: -0.6, duration: 1.05, ease: 'power2.out' }, 'stool')
-      .addLabel('wheel', 'stool+=0.75')
-      .from(assembly.position, { y: '+=1.5', duration: 0.6, ease: 'power3.in' }, 'wheel')
-      .from(assembly.rotation, { y: 1.4, x: 0.4, duration: 0.6, ease: 'power2.out' }, 'wheel')
+      .from(assembly.position, { y: '+=1.5', duration: 0.6, ease: 'power3.in' }, 0)
+      .from(assembly.rotation, { y: 1.4, x: 0.4, duration: 0.6, ease: 'power2.out' }, 0)
       // Thunk: the fork bites into the seat.
-      .to(body.scale, { y: s * 0.97, duration: 0.07, yoyo: true, repeat: 1, ease: 'power2.out' }, 'wheel+=0.6')
-      .addLabel('spin', 'wheel+=0.7')
-      .to(spin, { v: 7, duration: 1.2, ease: 'power2.out' }, 'spin');
+      .to(body.scale, { y: s * 0.97, duration: 0.07, yoyo: true, repeat: 1, ease: 'power2.out' }, 0.6)
+      .to(spin, { v: 7, duration: 1.2, ease: 'power2.out' }, 0.62);
 
     return {
       intro,

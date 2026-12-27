@@ -1,8 +1,12 @@
 import {
+  BoxGeometry,
   BufferGeometry,
+  DataTexture,
+  DoubleSide,
   Float32BufferAttribute,
   LinearFilter,
   Mesh,
+  MeshStandardMaterial,
   NoBlending,
   OrthographicCamera,
   Scene,
@@ -11,6 +15,7 @@ import {
   Vector3,
   WebGLRenderTarget,
   type Camera,
+  type Material,
   type Object3D,
   type WebGLRenderer,
 } from 'three';
@@ -18,11 +23,16 @@ import {
 // The "photomontage print" pass. The 3D scene is rendered off-screen, then redrawn as if it had been cut out
 // of a two-colour newspaper photograph and pasted on the page:
 //
-// - tones are printed in even black ink, and red surfaces in red, as in a good magazine photograph. The dots of the screen
-//   are a gentle swell in its middle tones; pale parts and solid black have none, so that lettering stays easy to read;
-//   (`coarse` breaks both plates up into hard dots instead, black at 45° and red at 15°, like a cheap newspaper)
+// - tones are printed in even black ink, and red surfaces in red, as in a good magazine photograph. In the light the dots of the
+//   screen are only a gentle swell in the middle tones, so that lettering stays easy to read;
+// - where the light does not reach, the tone breaks up into crisp dots, which close into solid ink where it is darkest: that is
+//   how a newspaper prints a shadow;
+//   (`coarse` breaks both plates up into hard dots everywhere, black at 45° and red at 15°, like a cheap newspaper)
 // - a paper margin follows the silhouette with a wandering, hand-cut edge;
 // - a red halftone "shadow" sits under the cut-out, offset like a misregistered plate.
+//
+// A shadow and a dark colour look the same in a finished picture. So the materials of the scene do not hand over their colours, but
+// what the printer has to know: the tone, how much of it is red, and how much light falls on it, whatever its own colour is.
 //
 // Colours are plain sRGB (the pass writes straight to the canvas). The style sheet dims the whole canvas at night.
 
@@ -66,6 +76,27 @@ function rgb(hex: string) {
   const n = parseInt(hex.replace('#', ''), 16);
   return new Vector3(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
+
+// What a material writes instead of its colour, premultiplied by its coverage like any colour: the tone in red, the share of red ink in
+// green, and half the light in blue.
+const PLATES = /* glsl */ `
+  uniform float uCoarse;
+
+  vec3 aces(vec3 x) {
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  }
+
+  vec3 plates(vec3 seen, vec3 own) {
+    vec3 weight = vec3(0.299, 0.587, 0.114);
+    vec3 c = pow(aces(seen * 1.05), vec3(1.0 / 2.2));
+    // Red things print red, in the light and in the shade. Wood and brass are only warm, and in even ink they would turn pink, so they
+    // print black.
+    float warmth = c.r - max(c.g, c.b);
+    float red = smoothstep(0.4, 0.54, warmth / max(c.r, 0.001)) * smoothstep(0.03, 0.1, warmth);
+    red = mix(red, clamp(warmth * 2.6, 0.0, 1.0), uCoarse);
+    return vec3(dot(c, weight), red, min(1.0, 0.5 * dot(seen, weight) / max(dot(own, weight), 0.05)));
+  }
+`;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -140,8 +171,11 @@ const fragmentShader = /* glsl */ `
     return 0.5 * (cos(q.x) + cos(q.y));
   }
 
-  vec3 aces(vec3 x) {
-    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+  // How much black ink a point takes, which is less on a red thing, and how much light falls on it.
+  vec2 inkAndLight(vec4 point) {
+    vec3 plate = point.rgb / point.a;
+    float ink = 1.0 - pow(clamp((plate.x - uTone.x) / (uTone.y - uTone.x), 0.0, 1.0), uGamma);
+    return vec2(ink * (1.0 - plate.y * 0.7), plate.z * 2.0);
   }
 
   void main() {
@@ -156,26 +190,42 @@ const fragmentShader = /* glsl */ `
     float shadow = smoothstep(0.25, 0.6, reach(shadowUv, r * 1.2)) * uShadowStrength;
     float inside = smoothstep(0.18, 0.82, src.a);
 
-    vec3 c = src.a > 0.002 ? src.rgb / src.a : vec3(0.0);
-    c = pow(aces(c * 1.05), vec3(1.0 / 2.2));
-    float lum = dot(c, vec3(0.299, 0.587, 0.114));
-    // Red things print red, in the light and in the shade. Wood and brass are only warm, and in even ink they would turn pink, so they
-    // print black.
-    float warmth = c.r - max(c.g, c.b);
-    float redShare = smoothstep(0.4, 0.54, warmth / max(c.r, 0.001)) * smoothstep(0.03, 0.1, warmth);
-    float redness = mix(redShare, clamp(warmth * 2.6, 0.0, 1.0), uCoarse);
-    float tone = pow(clamp((lum - uTone.x) / (uTone.y - uTone.x), 0.0, 1.0), uGamma);
+    vec4 point = src.a > 0.002 ? src : vec4(0.0, 0.0, 0.0, 1.0);
+    float redness = point.g / point.a;
+    vec2 here = inkAndLight(point);
+    float ink = here.x;
+
+    // The ink and the light of the patch that one dot stands for, and the palest point in it. Beside dark lettering on a pale ground there is
+    // always something pale; in a real shadow there is not.
+    vec2 around = here;
+    float palest = ink;
+    float count = 1.0;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.7853982;
+      vec4 near = texture2D(tScene, vUv + vec2(cos(a), sin(a)) * uCell * uPx * uTexel);
+      if (near.a < 0.5) continue;
+      vec2 other = inkAndLight(near);
+      around += other;
+      palest = min(palest, other.x);
+      count += 1.0;
+    }
+    around /= count;
+    // Shade is where little light falls (a surface that faces the lamp has about 2), where nothing is pale, and where the ink is not solid yet.
+    float shade = (1.0 - smoothstep(0.75, 1.45, around.y)) * smoothstep(0.1, 0.3, palest) * (1.0 - smoothstep(0.58, 0.84, around.x));
 
     // Two plates on paper: red where the subject is red, black for the tones.
     vec3 col = uPaper;
-    float redInk = redness * (0.6 + 0.4 * (1.0 - tone));
+    float redInk = redness * (0.6 + 0.4 * ink / (1.0 - redness * 0.7));
     float red = mix(min(1.0, redInk * 1.3), screen(css + vec2(0.9, -0.6), 0.2618, redInk, 0.0), uCoarse);
     col = mix(col, uRed, red * 0.95);
-    float ink = (1.0 - tone) * (1.0 - redness * 0.7);
     float middle = smoothstep(0.1, 0.4, ink) * (1.0 - smoothstep(0.4, 0.85, ink));
-    float soft = clamp(ink + swell(css, 0.7854) * uDots * middle, 0.0, 1.0);
-    col = mix(col, uInk, mix(soft, screen(css, 0.7854, ink, 0.0), uCoarse));
-    col = mix(col, uInk, smoothstep(0.12, 0.035, lum));
+    float even = clamp(ink + swell(css, 0.7854) * uDots * middle, 0.0, 1.0);
+    // The dots of the shade are a quarter larger, and as big as the patch is dark. A paler ground stays between them, so that the photograph
+    // holds together.
+    float spot = smoothstep(-0.18, 0.18, swell(css / 1.25, 0.7854) - (0.5 - around.x) * 1.75);
+    float dotted = mix(ink * 0.47, mix(ink, 1.0, 0.78), spot);
+    col = mix(col, uInk, mix(mix(even, dotted, shade), screen(css, 0.7854, ink, 0.0), uCoarse));
+    col = mix(col, uInk, smoothstep(0.12, 0.035, point.r / point.a));
     col *= 1.0 - noise(css * 0.9) * 0.05;
 
     vec3 border = uBorder * (1.0 - noise(css * 0.7 + 3.1) * 0.05);
@@ -191,8 +241,11 @@ const fragmentShader = /* glsl */ `
 
 export interface PrintPass {
   setSize(width: number, height: number, pixelRatio: number): void;
-  // Has the shaders of both passes built in the background.
-  prepare(scene: Object3D, camera: Camera): Promise<void>;
+  // Has the programs of both passes built in the background, for the lights and the room of this scene. They do not depend on what will stand
+  // in it, so this need not wait for the models.
+  begin(scene: Scene, camera: Camera): Promise<void>;
+  // Brings the materials of an object into the form for which the programs were built, and has any other that they still need built as well.
+  ink(object: Object3D, scene: Scene, camera: Camera): Promise<unknown>;
   render(scene: Object3D, camera: Camera): void;
   dispose(): void;
 }
@@ -228,6 +281,48 @@ export function createPrintPass(renderer: WebGLRenderer, options: Partial<PrintO
     depthWrite: false,
   });
 
+  const writePlates: Material['onBeforeCompile'] = (shader) => {
+    shader.uniforms.uCoarse = material.uniforms.uCoarse;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', `${PLATES}\nvoid main() {`)
+      .replace('#include <colorspace_fragment>', 'gl_FragColor.rgb = plates(outgoingLight, diffuseColor.rgb);');
+  };
+
+  /// A graphics driver takes about half a second for each program, and three.js writes a new one for every mixture of maps, sides and lights, and
+  /// even for another name. The browser keeps finished programs, but knows them only by their text. So every material here is brought into one
+  /// form: pictures of a single point stand in for the maps that it does not have. The first piece of a visit then builds the one program that
+  /// all the others use, on whichever page they are.
+  const point = (red: number, green: number, blue: number) => {
+    const texture = new DataTexture(new Uint8Array([red, green, blue, 255]), 1, 1);
+    texture.needsUpdate = true;
+    return texture;
+  };
+  const white = point(255, 255, 255);
+  const flat = point(128, 128, 255);
+  const conform = (surface: Material) => {
+    surface.name = '';
+    surface.onBeforeCompile = writePlates;
+    if (!(surface instanceof MeshStandardMaterial)) return;
+    surface.map ??= white;
+    surface.alphaMap ??= white;
+    surface.normalMap ??= flat;
+    surface.roughnessMap ??= white;
+    surface.metalnessMap ??= white;
+    surface.alphaTest = 0.5;
+    surface.side = DoubleSide;
+  };
+  // Even whether a shape has normals is written into the program, so the sample that it is built for has everything that the scans have.
+  const sample = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+  conform(sample.material);
+
+  // A program depends on where it draws to, so those of the scene are built with the off-screen picture in place.
+  const build = (object: Object3D, scene: Scene, camera: Camera) => {
+    renderer.setRenderTarget(target);
+    const built = renderer.compileAsync(object, camera, scene);
+    renderer.setRenderTarget(null);
+    return built;
+  };
+
   // One triangle that covers the viewport.
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
@@ -245,12 +340,14 @@ export function createPrintPass(renderer: WebGLRenderer, options: Partial<PrintO
       material.uniforms.uTexel.value.set(1 / w, 1 / h);
       material.uniforms.uPx.value = pixelRatio;
     },
-    async prepare(scene, camera) {
-      // A shader depends on where it draws to, so each pass is prepared with its own target in place.
-      renderer.setRenderTarget(target);
-      const subject = renderer.compileAsync(scene, camera);
-      renderer.setRenderTarget(null);
-      await Promise.all([subject, renderer.compileAsync(quadScene, quadCamera)]);
+    async begin(scene, camera) {
+      await Promise.all([build(sample, scene, camera), renderer.compileAsync(quadScene, quadCamera)]);
+    },
+    ink(object, scene, camera) {
+      object.traverse((part) => {
+        if (part instanceof Mesh) ([] as Material[]).concat(part.material).forEach(conform);
+      });
+      return build(object, scene, camera);
     },
     render(scene, camera) {
       renderer.setRenderTarget(target);
@@ -264,6 +361,10 @@ export function createPrintPass(renderer: WebGLRenderer, options: Partial<PrintO
       target.dispose();
       material.dispose();
       geometry.dispose();
+      sample.geometry.dispose();
+      sample.material.dispose();
+      white.dispose();
+      flat.dispose();
     },
   };
 }

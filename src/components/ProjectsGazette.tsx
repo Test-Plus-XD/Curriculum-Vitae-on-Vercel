@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, PlayCircle } from './icons';
 import {
@@ -64,7 +64,11 @@ const FROM_BELOW = -4;
 const FROM_SIDE = -62;
 
 // Lissitzky's wedge through the nameplate (800 × 190 box): the two corners of its base and its tip.
-const WEDGE_PATH = 'M750 112 L50 50 L750 178 Z';
+const wedgeUpTo = (share: number) => `M${50 + 700 * share} ${50 + 62 * share} L50 50 L${50 + 700 * share} ${50 + 128 * share} Z`;
+const WEDGE_PATH = wedgeUpTo(1);
+// It is a printer's step wedge, the strip of flat tints that shows how a press lays its ink. Each step is drawn over the last and ends sooner, so
+// that no gap can open between them. A gradient would look much the same, but the first one in a shape holds a browser up for most of a second.
+const WEDGE_STEPS = Array.from({ length: 9 }, (_, step) => 1 - step / 9);
 // The middle of the wedge's base, which it is driven from.
 const WEDGE_BASE = '750 145';
 
@@ -845,10 +849,6 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
                     >
                       <circle cx="2.5" cy="2.5" r="1.3" />
                     </pattern>
-                    <linearGradient id={`${mastheadId}-wedge-ink`} gradientUnits="userSpaceOnUse" x1="50" y1="50" x2="750" y2="145">
-                      <stop offset="0" className="mast-wedge-tip" />
-                      <stop offset="1" className="mast-wedge-base" />
-                    </linearGradient>
                   </defs>
                   {/* The second colour: the name again as a red halftone screen, printed out of register. */}
                   <g transform="translate(5 4)">
@@ -860,7 +860,9 @@ export default function ProjectsGazette({ projects, facts, issueDate }: { projec
                   {NAMEPLATE.map((letter, index) => (index % 2 === 0 ? mastLetter(letter, index) : null))}
                   <g className="mast-wedge" data-mast-wedge="">
                     <path className="mast-wedge-shadow" d={WEDGE_PATH} transform="translate(8 10)" fill={`url(#${mastheadId}-screen)`} />
-                    <path d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-ink)`} />
+                    {WEDGE_STEPS.map((step) => (
+                      <path key={step} className="mast-wedge-step" d={wedgeUpTo(step)} style={{ '--step': step } as CSSProperties} />
+                    ))}
                     <path className="mast-wedge-dots" d={WEDGE_PATH} fill={`url(#${mastheadId}-wedge-screen)`} />
                   </g>
                   {NAMEPLATE.map((letter, index) => (index % 2 === 1 ? mastLetter(letter, index) : null))}

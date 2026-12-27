@@ -67,12 +67,12 @@ const IMPRESSIONS = 4;
 // How high the papers of the ransom letters stand, in type sizes (measured).
 const PAPER_HEIGHT = 1.13;
 
-// A scrap that can be picked up: placed by its class name, pasted on at the entrance and thrown out by the wedge.
+// A scrap that can be picked up: placed by its class name, and thrown out by the wedge.
 function Scrap({ name, children }: { name: string; children: ReactNode }) {
   return (
     <div className={`frag frag-${name}`} data-scatter="">
       <div className="frag-drag" data-drag="" data-cursor="">
-        <div className="frag-paper" data-paste="">
+        <div className="frag-paper">
           {children}
         </div>
       </div>
@@ -153,36 +153,39 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
           )
           // The horse bolts ahead of the wedge, the way it is facing.
           .to(q('.horse-stage'), { x: () => -window.innerWidth * 1.25, duration: 0.5, ease: 'power1.in' }, 0)
-          .to(q('.hero-foot'), { y: 120, opacity: 0, duration: 0.25 }, 0)
+          // It is faded and hidden in one step. Hidden in a later one, when it is already transparent, it would never come back: GSAP takes
+          // something without any opacity for hidden, and that is how it would leave it on the way up.
+          .to(q('.hero-foot'), { y: 120, autoAlpha: 0, duration: 0.25 }, 0)
           .to(q('.hero-impressions'), { opacity: 0, duration: 0.25 }, 0.05)
           // The hand comes in along its own finger, from beyond the edge of the window.
           .fromTo(q('.hero-hand'), { autoAlpha: 1, xPercent: 104, yPercent: -66 }, { xPercent: 0, yPercent: 0, duration: 0.3, ease: 'power2.out' }, 0.66)
           // Nothing may linger behind the CV sheet once the poster has been cleared.
-          .set(q('[data-half], .hero-scraps, .hero-foot'), { autoAlpha: 0 }, 0.94);
+          .set(q('[data-half], .hero-scraps'), { autoAlpha: 0 }, 0.94);
 
         // Entrance: the two halves of the name start closed up, and the wedge splits them as it is driven in.
-        const papers = q('[data-paste]');
+        // The name chop is pasted on. The Chinese poster has none, because the name itself stands there, and the lead type comes by itself.
+        const chop = q('.frag-seal .frag-paper');
         const channel = (q('.hero-channel')[0] as HTMLElement).offsetHeight;
         gsap.set(q('[data-half="above"]'), { y: channel * 0.52 });
         gsap.set(q('[data-half="below"]'), { y: channel * -0.52 });
         gsap.set(q('.hero-role > *'), { clipPath: 'inset(-10% 100% -20% 0%)' });
-        gsap.set(papers, { opacity: 0, scale: 1.5, rotation: () => random(-26, 26) });
+        if (chop.length) gsap.set(chop, { opacity: 0, scale: 1.5, rotation: random(-26, 26) });
         gsap.set(q('.hero-foot > *'), { opacity: 0, y: 26 });
         gsap.set(q('.horse-rider'), { x: () => window.innerWidth * 0.62 });
         markReady(root);
         return playOnReveal(safe, () => {
-          gsap
+          const entrance = gsap
             .timeline()
             .to(q('[data-half]'), { y: 0, duration: 0.95, ease: 'back.out(2.2)' }, 0.62)
             .to(q('.hero-role-title'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 0.8, ease: 'expo.out', clearProps: 'clipPath' }, 0.78)
             // The line under the title comes out of the typewriter a few letters at a time.
             .to(q('.hero-typed'), { clipPath: 'inset(-10% -4% -20% 0%)', duration: 1.1, ease: 'steps(30)', clearProps: 'clipPath' }, 1)
-            .to(papers, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'power4.in', stagger: 0.12 }, 0.95)
             .to(q('.hero-foot > *'), { opacity: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.1 }, 1.2)
             // It rides in from the right, da-da, da-da, and rocks itself to a standstill.
             .to(q('.horse-rider'), { x: 0, duration: 1.15, ease: 'power2.out' }, 0.7)
             .call(kick, [6], 0.75)
             .call(kick, [5], 1.5);
+          if (chop.length) entrance.to(chop, { opacity: 1, scale: 1, rotation: 0, duration: 0.4, ease: 'power4.in' }, 0.95);
         });
       });
 
@@ -209,22 +212,25 @@ export default function CollageHero({ label, name, above, below, seal, title, ty
 
       // The lead type has met the paper: leave its character exactly where it stood.
       const onPress = (event: Event) => {
-        const type = (event.target as HTMLElement).getBoundingClientRect();
+        const piece = event.target as HTMLElement;
+        const type = piece.getBoundingClientRect();
         const paper = pin.getBoundingClientRect();
+        // Whoever scrolls at that moment has the wedge throw the type about. The impression belongs where the type stands on the poster at rest.
+        const thrown = (axis: 'x' | 'y') => Number(gsap.getProperty(piece.closest('[data-scatter]'), axis)) || 0;
         setImpressions((before) => [
           ...before.slice(1 - IMPRESSIONS),
           {
             key: (before.at(-1)?.key ?? 0) + 1,
-            x: ((type.left + type.width / 2 - paper.left) / paper.width) * 100,
-            y: ((type.top + type.height / 2 - paper.top) / paper.height) * 100,
+            x: ((type.left + type.width / 2 - thrown('x') - paper.left) / paper.width) * 100,
+            y: ((type.top + type.height / 2 - thrown('y') - paper.top) / paper.height) * 100,
             angle: random(-7, 7),
           },
         ]);
         // It then steps aside, so the impression can be read and the next one lands beside it.
         const walker = root.querySelector('.lead-walk');
         if (walker && !prefersReducedMotion()) {
-          const step = Number(gsap.getProperty(walker, 'x')) > 0 ? 0 : type.width * 0.72;
-          gsap.to(walker, { x: step, y: step ? type.height * -0.12 : 0, duration: 0.7, delay: 0.2, ease: 'power3.inOut' });
+          const step = Number(gsap.getProperty(walker, 'x')) > 0 ? 0 : piece.offsetWidth * 0.72;
+          gsap.to(walker, { x: step, y: step ? piece.offsetHeight * -0.12 : 0, duration: 0.7, delay: 0.2, ease: 'power3.inOut' });
         }
       };
       pin.addEventListener(PRESS_EVENT, onPress);

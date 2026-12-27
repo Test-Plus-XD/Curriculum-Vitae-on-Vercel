@@ -6,8 +6,8 @@ export interface WorkEnv {
 
 // A readymade once its assets are loaded and its scene graph built (in its finished, assembled state).
 export interface Piece {
-  // Paused timeline that assembles the piece (built from `from` tweens, so reverting it leaves the piece assembled). The figure starts at
-  // its end, because the baked print has been standing there already; some actions take the piece apart and play it again.
+  // Paused timeline in which the piece makes its entrance and is put together (built from `from` tweens, so reverting it leaves the piece
+  // assembled). It is passed over if the baked print has been standing there already. Some actions take the piece apart and play it again.
   intro: gsap.core.Timeline;
   // Every frame while visible: elapsed seconds and the frame's delta in seconds.
   update(time: number, dt: number): void;
@@ -19,7 +19,7 @@ export interface Piece {
   scroll?(progress: number, velocity: number): void;
   // The figure's action: refit, spin, hammer…
   act(): void;
-  // What it does by itself when it comes alive, if that is to be quieter than its action.
+  // What it does by itself when it takes over from its print, if that is to be quieter than its action.
   greet?(): void;
 }
 
