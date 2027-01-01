@@ -167,8 +167,9 @@ describe('plain-text privacy', () => {
   // uncounted, and a name or a number would show up as a new word here: look at it before adding it.
   const KNOWN = new Set(
     [
-      'Since Supporting From Used HKT PCCW Group Primetech Hong Kong Chinese Microsoft Configuration Manager SCCM Teams',
+      'Since Supported From Used HKT PCCW Group Primetech Hong Kong Chinese Microsoft Configuration Manager SCCM Teams',
       'Windows 11 Enterprise 24H2 BeyondTrust KML Google My Maps PowerShell',
+      'SD WAN VLAN VLANs Wi Fi 5G Bash',
     ].flatMap((line) => line.split(' ')),
   );
 
