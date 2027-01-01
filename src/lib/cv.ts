@@ -67,6 +67,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       bi('PowerShell'),
       bi('Command Prompt (cmd)', '命令提示字元（cmd）'),
       bi('Remote user support', '遙距用戶支援'),
+      bi('SD-WAN installation & testing', 'SD-WAN 安裝及測試'),
     ],
   },
   {
@@ -111,20 +112,24 @@ export const EXPERIENCE: Experience[] = [
     period: bi('Sept 2026 – Present', '2026年9月 – 至今'),
     points: [
       bi(
-        'Since December 2026, deploying Windows 11 Enterprise 24H2 to a Hong Kong bank’s computers through Microsoft Configuration Manager (SCCM) in three stages: disk decryption, system upgrade and Chinese language packs.',
+        'Since January 2027, moving a retail group’s stores to SD-WAN: installing the firewall and 5G router, reconnecting the store’s network, then testing the VLANs, the Wi-Fi and the failover from fibre to 5G.',
+        '2027年1月起：為一個零售集團的門市轉用 SD-WAN 網絡，安裝網絡設備及 5G 路由器，重新連接店內網絡，並測試 VLAN、Wi-Fi 及固網中斷時自動切換至 5G 的後備連線。',
+      ),
+      bi(
+        'From December 2026, deployed Windows 11 Enterprise 24H2 to a Hong Kong bank’s computers through Microsoft Configuration Manager (SCCM) in three stages: disk decryption, system upgrade and Chinese language packs.',
         '2026年12月起：透過 Microsoft Configuration Manager（SCCM），為本港一間銀行的電腦部署 Windows 11 企業版 24H2，分磁碟解密、系統升級及安裝中文語言套件三個階段進行。',
       ),
       bi(
-        'Supporting the bank’s users remotely through BeyondTrust or direct remote access, fixing problems such as missing input methods, and handling everyday helpdesk requests over Microsoft Teams.',
+        'Supported the bank’s users remotely through BeyondTrust or direct remote access, fixed problems such as missing input methods, and handled everyday helpdesk requests over Microsoft Teams.',
         '透過 BeyondTrust 或直接遙距連線支援銀行用戶，處理輸入法缺失等問題，並以 Microsoft Teams 跟進日常技術支援查詢。',
       ),
       bi(
-        'From September to mid-December 2026, visited a retail group’s stores across Hong Kong to check the telephone lines each one used, and recorded them for the project.',
-        '2026年9月至12月中：走訪一個零售集團遍布全港的門市，核查各店使用的電話線路，並為項目作記錄。',
+        'From September to mid-December 2026, visited the same retail group’s stores across Hong Kong to check the telephone lines each one used, and recorded them for the project.',
+        '2026年9月至12月中：走訪同一零售集團遍布全港的門市，核查各店使用的電話線路，並為項目作記錄。',
       ),
       bi(
-        'Used tools to cut the manual work: KML routes in Google My Maps to find each day’s stores quickly, and a PowerShell script to sort the site photos by store.',
-        '善用工具減省人手工序：以 KML 路線檔配合 Google 我的地圖，快速找到每日到訪的門市，並以 PowerShell 指令碼將現場照片按門市分類。',
+        'Used tools to cut the manual work: KML routes in Google My Maps to find each day’s stores quickly, a PowerShell script to sort the site photos by store, and a Bash script to run and log the network tests.',
+        '善用工具減省人手工序：以 KML 路線檔配合 Google 我的地圖，快速找到每日到訪的門市，以 PowerShell 指令碼將現場照片按門市分類，並以 Bash 指令碼執行及記錄網絡測試。',
       ),
     ],
   },
